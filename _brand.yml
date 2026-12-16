@@ -1,0 +1,99 @@
+meta:
+  name:
+    short: Tomas Stevens
+    full: Tomas Stevens
+  link:
+    home: https://stevens.co.nl
+    github: https://github.com/tstev
+
+color:
+  palette:
+    plum: "#5B3A8E"
+    deep-plum: "#3B2358"
+    violet: "#6D28D9"
+    rose: "#C2255C"
+    rose-light: "#F08CB0"
+    leaf: "#3F5D43"
+    sage: "#7E9B7A"
+    amber: "#B7791F"
+    slate: "#4C6B8A"
+    grey: "#6B6575"
+    ink: "#2B2633"
+    paper: "#FFFFFF"
+    lilac: "#C9B6E4"
+    blush: "#F7E7EF"
+    mint: "#DFEDE2"
+    sand: "#F3EDE3"
+
+    # Bootstrap names, aliased so tools pick them up
+    purple: plum
+    pink: rose
+    green: leaf
+    orange: amber
+    black: ink
+    white: paper
+
+  foreground: ink
+  background: paper
+  primary: plum
+  secondary: grey
+  tertiary: rose
+  info: slate
+  success: leaf
+  warning: amber
+  danger: rose
+  light: paper
+  dark: ink
+
+typography:
+  fonts:
+    - family: Fraunces
+      source: bunny
+      weight: [400, 500, 600, 700]
+      style: [normal]
+    - family: Karla
+      source: bunny
+      weight: [400, 500, 700]
+      style: [normal, italic]
+    - family: Roboto Mono
+      source: bunny
+      weight: [400, 500]
+      style: [normal]
+  base:
+    family: Karla
+    line-height: 1.6
+  headings:
+    family: Fraunces
+    weight: 600
+    line-height: 1.2
+  monospace:
+    family: Roboto Mono
+    size: 0.9em
+  link:
+    color: primary
+    weight: 500
+
+defaults:
+  bootstrap:
+    # Things brand.yml's standard sections cannot reach: the light code
+    # background Quarto derives for dark themes, and the components that read
+    # SCSS variables rather than semantic colors (navbar, tables, callouts).
+    defaults:
+      code-bg: "#F3EDE3"
+      code-block-bg: "#F3EDE3"
+      navbar-bg: "$brand-plum"
+      navbar-fg: "$brand-paper"
+      navbar-hl: "$brand-lilac"
+      table-striped-bg: "rgba(43, 38, 51, 0.12)"
+      table-border-color: "rgba(201, 182, 228, 0.55)"
+      swatch-border: "#E0DEE2"
+      callout-color-note: "$brand-slate"
+      callout-color-tip: "$brand-leaf"
+      callout-color-caution: "$brand-amber"
+      callout-color-warning: "$brand-amber"
+      callout-color-important: "$brand-rose"
+    rules: |
+      .navbar-brand {
+        font-family: "Fraunces";
+        font-weight: 600;
+      }

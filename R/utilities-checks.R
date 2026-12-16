@@ -1,0 +1,496 @@
+check_numeric <- function(
+  x,
+  ...,
+  allow_na = FALSE,
+  allow_null = FALSE,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (!missing(x)) {
+    if (is.numeric(x)) {
+      if (!allow_na && anyNA(x)) {
+        cli::cli_abort(
+          "{.arg {arg}} can't contain NA values.",
+          arg = arg,
+          call = call
+        )
+      }
+
+      if (any(is.infinite(x))) {
+        cli::cli_abort(
+          "{.arg {arg}} can't contain infinite values.",
+          arg = arg,
+          call = call
+        )
+      }
+
+      return(invisible(NULL))
+    }
+
+    if (allow_null && rlang::is_null(x)) {
+      return(invisible(NULL))
+    }
+  }
+
+  rlang::stop_input_type(
+    x,
+    "a numeric vector",
+    ...,
+    allow_null = allow_null,
+    arg = arg,
+    call = call
+  )
+}
+
+check_positive_scalar <- function(
+  x,
+  ...,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  check_numeric(x, ..., arg = arg, call = call)
+
+  if (length(x) != 1L || x <= 0) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a positive numeric scalar.",
+      arg = arg,
+      call = call
+    )
+  }
+
+  invisible(NULL)
+}
+
+check_variance <- function(
+  x,
+  n = NULL,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  check_numeric(x, arg = arg, call = call)
+  if (is.null(dim(x)) && (is.null(n) || length(x) == n) && all(x >= 0)) {
+    return(invisible(NULL))
+  }
+
+  if (is.null(n)) {
+    msg <- "{.arg {arg}} must be a numeric vector of non-negative variances."
+  } else {
+    msg <- "{.arg {arg}} must be a numeric vector of {n} non-negative variances."
+  }
+  cli::cli_abort(msg, arg = arg, call = call)
+}
+
+check_matrix <- function(
+  x,
+  ...,
+  allow_na = FALSE,
+  allow_null = FALSE,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (!missing(x)) {
+    if (is.matrix(x)) {
+      if (!allow_na && anyNA(x)) {
+        cli::cli_abort(
+          "{.arg {arg}} can't contain NA values.",
+          arg = arg,
+          call = call
+        )
+      }
+
+      return(invisible(NULL))
+    }
+
+    if (allow_null && rlang::is_null(x)) {
+      return(invisible(NULL))
+    }
+  }
+
+  rlang::stop_input_type(
+    x,
+    "a matrix",
+    ...,
+    allow_null = allow_null,
+    arg = arg,
+    call = call
+  )
+}
+
+check_square_matrix <- function(
+  x,
+  ...,
+  allow_na = FALSE,
+  allow_null = FALSE,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  check_matrix(
+    x,
+    ...,
+    allow_na = allow_na,
+    allow_null = allow_null,
+    arg = arg,
+    call = call
+  )
+
+  if (allow_null && rlang::is_null(x)) {
+    return(invisible(NULL))
+  }
+
+  if (nrow(x) == ncol(x)) {
+    return(invisible(NULL))
+  }
+
+  cli::cli_abort(
+    "{.arg {arg}} must be a square matrix, not a {nrow(x)}x{ncol(x)} matrix.",
+    ...,
+    arg = arg,
+    call = call
+  )
+}
+
+check_symmetric_matrix <- function(
+  x,
+  ...,
+  allow_na = FALSE,
+  allow_null = FALSE,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  check_square_matrix(
+    x,
+    ...,
+    allow_na = allow_na,
+    allow_null = allow_null,
+    arg = arg,
+    call = call
+  )
+
+  if (allow_null && rlang::is_null(x)) {
+    return(invisible(NULL))
+  }
+
+  # symmetry is about the values and the row and column names: other
+  # attributes, such as the `"missing"` attribute of `fill_missing()`, are
+  # not compared
+  plain <- x
+  if (!all(names(attributes(x)) %in% c("dim", "dimnames"))) {
+    attributes(plain) <- list(dim = dim(x), dimnames = dimnames(x))
+  }
+  if (isSymmetric(plain, check.attributes = TRUE)) {
+    return(invisible(NULL))
+  }
+
+  cli::cli_abort(
+    c("{.arg {arg}} must be a symmetric matrix.", asymmetry_details(x, arg)),
+    ...,
+    arg = arg,
+    call = call
+  )
+}
+
+# how a square matrix `x` departs from symmetry: the largest difference
+# between the two triangles, with a hint for rounding error, or names that
+# differ between rows and columns
+asymmetry_details <- function(x, arg) {
+  if (!is.numeric(x)) {
+    return(NULL)
+  }
+
+  # an NA in one triangle and a value in the other: the 0 of a symmetric
+  # matrix with the same names, which would otherwise be read as equal
+  na_off <- is.na(x) != t(is.na(x))
+  if (any(na_off)) {
+    where <- sort(which(na_off, arr.ind = TRUE)[1, ])
+    return(c(
+      "x" = cli::format_inline(
+        "{.code {arg}[{where[[1]]}, {where[[2]]}]} is NA but {.code {arg}[{where[[2]]}, {where[[1]]}]} is not."
+      )
+    ))
+  }
+
+  diff <- abs(x - t(x))
+  largest <- suppressWarnings(max(diff, na.rm = TRUE))
+  if (!is.finite(largest) || largest == 0) {
+    return(c("x" = "Its row and column names differ."))
+  }
+
+  where <- sort(which(diff == largest, arr.ind = TRUE)[1, ])
+  c(
+    "x" = cli::format_inline(
+      "{.code {arg}[{where[[1]]}, {where[[2]]}]} and {.code {arg}[{where[[2]]}, {where[[1]]}]} differ by {format(largest, digits = 3)}."
+    ),
+    "i" = cli::format_inline(
+      "If that is rounding error, use {.code ({arg} + t({arg})) / 2}."
+    )
+  )
+}
+
+check_correlation_matrix <- function(
+  x,
+  ...,
+  allow_out_of_range = FALSE,
+  allow_na = FALSE,
+  allow_null = FALSE,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  check_symmetric_matrix(
+    x,
+    ...,
+    allow_na = allow_na,
+    allow_null = allow_null,
+    arg = arg,
+    call = call
+  )
+
+  check_numeric(x, ..., allow_na = allow_na, arg = arg, call = call)
+
+  if (allow_null && rlang::is_null(x)) {
+    return(invisible(NULL))
+  }
+
+  in_range <- allow_out_of_range || all(abs(x) <= 1, na.rm = TRUE)
+  if (has_unit_diagonal(x) && in_range) {
+    return(invisible(NULL))
+  }
+
+  cli::cli_abort(
+    c(
+      "{.arg {arg}} must be a correlation matrix.",
+      "i" = "All diagonals must be 1.",
+      "i" = if (!allow_out_of_range) {
+        "All off-diagonals must lie within the range [-1, 1]."
+      }
+    ),
+    ...,
+    call = call,
+    arg = arg
+  )
+}
+
+# check the matrix `bend()` and `fill_missing()` are given: symmetric and
+# numeric, with `NA` only off the diagonal and in a symmetric pattern
+check_partial_matrix <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  check_square_matrix(x, allow_na = TRUE, arg = arg, call = call)
+  check_numeric(x, allow_na = TRUE, arg = arg, call = call)
+
+  if (anyNA(x)) {
+    missing <- is.na(x)
+
+    if (any(diag(missing))) {
+      traits <- element_label(rownames(x), which(diag(missing)))
+      cli::cli_abort(
+        c(
+          "The diagonal of {.arg {arg}} can't contain NA values.",
+          "x" = "Missing on the diagonal: {traits}.",
+          "i" = "Only off-diagonal elements can be filled."
+        ),
+        arg = arg,
+        call = call
+      )
+    }
+
+    one_sided <- which(missing & !t(missing))
+    if (length(one_sided)) {
+      where <- arrayInd(one_sided[[1]], dim(x))
+      cli::cli_abort(
+        c(
+          "The missing elements of {.arg {arg}} must be symmetric.",
+          "x" = "{.code {arg}[{where[[1]]}, {where[[2]]}]} is NA, but {.code {arg}[{where[[2]]}, {where[[1]]}]} isn't."
+        ),
+        arg = arg,
+        call = call
+      )
+    }
+  }
+
+  check_symmetric_matrix(x, allow_na = TRUE, arg = arg, call = call)
+}
+
+# check you can multiply X * Y (i.e. elemement wise)
+check_shape_matrices <- function(
+  x,
+  y,
+  ...,
+  x_arg = rlang::caller_arg(x),
+  y_arg = rlang::caller_arg(y),
+  call = rlang::caller_env()
+) {
+  check_matrix(x, ..., arg = x_arg, call = call)
+  check_matrix(y, ..., arg = y_arg, call = call)
+
+  if (identical(dim(x), dim(y))) {
+    return(invisible(NULL))
+  }
+
+  cli::cli_abort(
+    c(
+      "{.arg {x_arg}} must have the same dimensions as {.arg {y_arg}}.",
+      "i" = "{.arg {y_arg}} is a {nrow(y)}x{ncol(y)} matrix.",
+      "x" = "{.arg {x_arg}} is a {nrow(x)}x{ncol(x)} matrix."
+    ),
+    ...,
+    arg = x_arg,
+    call = call
+  )
+}
+
+# check that `x` is an object of `class`, e.g. a bend method
+check_inherits <- function(
+  x,
+  class,
+  what,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (inherits(x, class)) {
+    return(invisible(NULL))
+  }
+
+  rlang::stop_input_type(x, what, arg = arg, call = call)
+}
+
+# check that `x` is a function that `bend()` can call: it has the `required`
+# arguments (or `...`), and it doesn't require arguments other than
+# `required` and `optional`
+check_function_args <- function(
+  x,
+  required = character(),
+  optional = character(),
+  ...,
+  allow_null = FALSE,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  check_function(x, ..., allow_null = allow_null, arg = arg, call = call)
+
+  if (is.null(x)) {
+    return(invisible(NULL))
+  }
+
+  fmls <- formals(args(x))
+  nms <- names(fmls)
+
+  missing_args <- if ("..." %in% nms) character() else setdiff(required, nms)
+
+  needed <- nms[vapply(fmls, rlang::is_missing, logical(1))]
+  extra_args <- setdiff(needed, c(required, optional, "..."))
+
+  if (length(missing_args) == 0L && length(extra_args) == 0L) {
+    return(invisible(NULL))
+  }
+
+  must <- if (length(required)) {
+    cli::format_inline("must have {.arg {required}}")
+  }
+  can <- if (length(optional)) {
+    cli::format_inline("can have {.arg {optional}}")
+  }
+  info <- paste0("It ", paste(c(must, can), collapse = " and "), ".")
+
+  cli::cli_abort(
+    c(
+      "{.arg {arg}} must be a function that {.fn bend} can call.",
+      "x" = if (length(missing_args)) "It lacks {.arg {missing_args}}.",
+      "x" = if (length(extra_args)) {
+        "It requires {.arg {extra_args}}, which {.fn bend} doesn't supply."
+      },
+      "i" = "{info}"
+    ),
+    call = call
+  )
+}
+
+# check a matrix returned by a user-supplied function against the matrix
+# being bent; `what` describes where it came from
+check_returned_matrix <- function(x, mat, what, call = rlang::caller_env()) {
+  if (!is.matrix(x) || !is.numeric(x)) {
+    cli::cli_abort(
+      "{what} must be a numeric matrix, not {obj_type_friendly(x)}.",
+      call = call
+    )
+  }
+
+  if (!identical(dim(x), dim(mat))) {
+    cli::cli_abort(
+      "{what} must be a {nrow(mat)}x{ncol(mat)} matrix, not a {nrow(x)}x{ncol(x)} matrix.",
+      call = call
+    )
+  }
+
+  if (!all(is.finite(x))) {
+    cli::cli_abort("{what} must contain only finite values.", call = call)
+  }
+
+  invisible(NULL)
+}
+
+# `NULL`, `Inf` (both: no limit, returned as `NULL`) or a number greater than 1
+check_condition_limit <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  rlang::check_number_decimal(
+    x,
+    allow_infinite = TRUE,
+    allow_null = TRUE,
+    arg = arg,
+    call = call
+  )
+
+  if (!is.null(x) && x <= 1) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a number greater than 1, not {x}.",
+      arg = arg,
+      call = call
+    )
+  }
+
+  # `Inf` is another way to say "no limit"
+  if (identical(x, Inf)) {
+    return(NULL)
+  }
+  x
+}
+
+# `NULL` (no limit) or a number strictly between 0 and 1
+check_correlation_limit <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  rlang::check_number_decimal(
+    x,
+    allow_infinite = FALSE,
+    allow_null = TRUE,
+    arg = arg,
+    call = call
+  )
+
+  if (!is.null(x) && x >= 1) {
+    cli::cli_abort(
+      c(
+        "{.arg {arg}} must be a number between 0 and 1, not {x}.",
+        "i" = "Use {.code {arg} = NULL} for no limit."
+      ),
+      arg = arg,
+      call = call
+    )
+  }
+
+  if (!is.null(x) && x <= 0) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a number between 0 and 1, not {x}.",
+      arg = arg,
+      call = call
+    )
+  }
+
+  invisible(NULL)
+}

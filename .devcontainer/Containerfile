@@ -1,0 +1,75 @@
+# Development container for bendR
+#
+# Used by VS Code / GitHub Codespaces (see devcontainer.json). Build and run
+# it directly with podman or docker from the repository root:
+#
+#   podman build -f .devcontainer/Containerfile -t bendr-dev .
+#   podman run --rm -it -v "$PWD":/workspace -w /workspace bendr-dev R
+#
+# r-lib's minimal rig image: Ubuntu 24.04 with the latest R release, build
+# tools (gcc, gfortran, make), pak, and binary packages from Posit Package
+# Manager. Other R versions can be added in the container with `rig add`.
+FROM ghcr.io/r-lib/rig/ubuntu-24.04-release:latest
+
+# git for version control inside the container, ssh for git over SSH and
+# SSH commit signing, curl to download air.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+      ca-certificates curl git openssh-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# air: the R code formatter configured in air.toml.
+# Pin with e.g. `--build-arg AIR_VERSION=0.13.0`.
+ARG AIR_VERSION=latest
+RUN set -eux; \
+    arch="$(uname -m)"; \
+    if [ "${AIR_VERSION}" = "latest" ]; then \
+      base="https://github.com/posit-dev/air/releases/latest/download"; \
+    else \
+      base="https://github.com/posit-dev/air/releases/download/${AIR_VERSION}"; \
+    fi; \
+    curl -fsSL --retry 5 --retry-all-errors -o /tmp/air.tar.gz \
+      "${base}/air-${arch}-unknown-linux-gnu.tar.gz"; \
+    tar -xzf /tmp/air.tar.gz -C /usr/local/bin --strip-components=1 \
+      "air-${arch}-unknown-linux-gnu/air"; \
+    rm /tmp/air.tar.gz; \
+    air --version
+
+# Quarto CLI, from the release .deb (amd64 and arm64).
+# Pin with e.g. `--build-arg QUARTO_VERSION=1.8.25`.
+ARG QUARTO_VERSION=latest
+RUN set -eux; \
+    arch="$(dpkg --print-architecture)"; \
+    if [ "${QUARTO_VERSION}" = "latest" ]; then \
+      url="$(curl -fsSL --retry 5 --retry-all-errors \
+          https://quarto.org/docs/download/_download.json \
+        | grep -oP "(?<=\"download_url\":\s\")https.*${arch}\.deb")"; \
+    else \
+      url="https://github.com/quarto-dev/quarto-cli/releases/download/v${QUARTO_VERSION}/quarto-${QUARTO_VERSION}-linux-${arch}.deb"; \
+    fi; \
+    curl -fsSL --retry 5 --retry-all-errors -o /tmp/quarto.deb "${url}"; \
+    dpkg -i /tmp/quarto.deb; \
+    rm /tmp/quarto.deb; \
+    quarto --version
+
+# TinyTeX: a small LaTeX distribution for PDF output from Quarto and R
+# Markdown. `--update-path` links its programs (pdflatex, tlmgr, ...) into the
+# PATH so R finds them too. Missing LaTeX packages are installed on demand.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libfontconfig1 xz-utils \
+    && rm -rf /var/lib/apt/lists/* \
+    && quarto install tinytex --update-path --no-prompt \
+    && pdflatex --version
+
+# R development tools (devtools, rcmdcheck), what the VS Code R extension
+# needs (processx, later, jsonlite and rstudioapi for its session watcher,
+# languageserver for code analysis, httpgd and jgd for its plot viewers) and
+# all of bendR's dependencies (Imports and Suggests) from DESCRIPTION. pak
+# installs the system libraries they need. Only DESCRIPTION is copied, so
+# this layer is rebuilt only when it changes.
+COPY DESCRIPTION /tmp/bendR/DESCRIPTION
+RUN Rscript \
+      -e 'pak::pak(c("devtools", "rcmdcheck", "processx", "later", "jsonlite", "rstudioapi", "languageserver", "httpgd", "jgd"))' \
+      -e 'pak::local_install_dev_deps("/tmp/bendR", upgrade = FALSE)' \
+      -e 'pak::cache_clean()' \
+    && rm -rf /tmp/bendR /var/lib/apt/lists/*

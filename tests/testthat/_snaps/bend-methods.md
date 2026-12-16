@@ -1,0 +1,61 @@
+# a step() with `state` must return it
+
+    Code
+      bend(V, method = method_no_state())
+    Condition
+      Error in `method_no_state()`:
+      ! `step()` of the bend method must return `list(target = , state = )`, because it has a `state` argument.
+      x It returned a double matrix.
+      i Return the state for the next call as `state`, or remove the `state` argument and return the target matrix.
+
+# bend method constructors check their input
+
+    Code
+      new_bend_method(step = "not a function")
+    Condition
+      Error in `new_bend_method()`:
+      ! `step` must be a function, not the string "not a function".
+    Code
+      new_bend_method(step = function(mat) NULL, supports = "C")
+    Condition
+      Error in `new_bend_method()`:
+      ! `supports` must be one of "V" or "R", not "C".
+
+# bend methods only support the declared types
+
+    Code
+      new_bend_method(step = function(mat) NULL, supports = character())
+    Condition
+      Error in `new_bend_method()`:
+      ! `supports` must contain "V", "R" or both.
+    Code
+      new_bend_method(step = function(mat) NULL, supports = 1)
+    Condition
+      Error in `new_bend_method()`:
+      ! `supports` must be a character vector, not the number 1.
+
+# user-supplied functions are checked when methods are created
+
+    Code
+      new_bend_method(step = function(x) x)
+    Condition
+      Error in `new_bend_method()`:
+      ! `step` must be a function that `bend()` can call.
+      x It lacks `mat`.
+      x It requires `x`, which `bend()` doesn't supply.
+      i It must have `mat` and can have `type` and `state`.
+    Code
+      new_bend_method(step = function(mat, type, state, extra) mat)
+    Condition
+      Error in `new_bend_method()`:
+      ! `step` must be a function that `bend()` can call.
+      x It requires `extra`, which `bend()` doesn't supply.
+      i It must have `mat` and can have `type` and `state`.
+    Code
+      new_bend_method(step = function(...) NULL, init = function(x) NULL)
+    Condition
+      Error in `new_bend_method()`:
+      ! `init` must be a function that `bend()` can call.
+      x It requires `x`, which `bend()` doesn't supply.
+      i It can have `mat`, `type`, and `missing`.
+

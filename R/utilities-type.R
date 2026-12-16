@@ -1,0 +1,79 @@
+# The type of a matrix: a correlation matrix (`"R"`) or a (co)variance
+# matrix (`"V"`), given or detected from its known elements
+
+resolve_type <- function(mat, type, call) {
+  # a single string first: `arg_match()` takes the first of several values
+  rlang::check_string(type, allow_null = TRUE, call = call)
+  if (!is.null(type)) {
+    type <- rlang::arg_match(type, c("R", "V"), error_call = call)
+  }
+  if (is.null(type)) {
+    type <- if (is_correlation_matrix(mat)) "R" else "V"
+    if (identical(type, "R")) {
+      inform_correlation_type()
+    }
+  }
+  # a correlation matrix may have estimates outside [-1, 1], which bending
+  # brings back into range
+  if (identical(type, "R")) {
+    check_correlation_matrix(
+      mat,
+      allow_out_of_range = TRUE,
+      allow_na = TRUE,
+      arg = "mat",
+      call = call
+    )
+    warn_out_of_range(mat, call)
+  }
+  type
+}
+
+# missing elements are ignored: the known ones decide
+is_correlation_matrix <- function(x) {
+  has_unit_diagonal(x) && all(abs(x) <= 1, na.rm = TRUE)
+}
+
+has_unit_diagonal <- function(x) {
+  isTRUE(all.equal(unname(diag(x)), rep(1, nrow(x))))
+}
+
+# warn that a correlation matrix has estimates outside [-1, 1]: bending brings
+# them into range, but they can also be errors in the input
+warn_out_of_range <- function(mat, call) {
+  out <- which(abs(mat) > 1 & upper.tri(mat), arr.ind = TRUE)
+  n <- nrow(out)
+  if (n == 0L) {
+    return(invisible(NULL))
+  }
+
+  elements <- cli::cli_vec(
+    sprintf(
+      "[%s, %s] = %s",
+      element_label(rownames(mat), out[, 1]),
+      element_label(colnames(mat), out[, 2]),
+      format(mat[out], digits = 3)
+    ),
+    list("vec-trunc" = 5, "vec-trunc-style" = "head")
+  )
+
+  cli::cli_warn(
+    c(
+      "{.arg mat} has {n} correlation{?s} outside [-1, 1]: {elements}.",
+      "i" = "Bending continues and brings {cli::qty(n)}{?it/them} into range, but check the result: an estimate outside [-1, 1] can also be an error in the input."
+    ),
+    class = "bendR_warning_out_of_range",
+    call = call
+  )
+}
+
+# say that `bend()` detected a correlation matrix, which keeps its unit
+# diagonal; a (co)variance matrix is the default and isn't announced
+inform_correlation_type <- function() {
+  cli::cli_inform(
+    c(
+      "Detected a correlation matrix ({.code type = \"R\"}).",
+      "i" = "Pass {.arg type} to skip the detection and this message."
+    ),
+    class = "bendR_message_type"
+  )
+}

@@ -1,0 +1,81 @@
+template:
+  bootstrap: 5
+  bslib:
+    brand: "_brand.yml"
+
+url: https://tstev.github.io/bendR
+
+articles:
+- title: Articles
+  navbar: ~
+  contents:
+  - bendR
+  - condition-number
+  - covariance-or-correlation
+  - weighting
+  - extending-bendR
+
+reference:
+- title: Bending
+  desc: >
+    Make a matrix positive-definite, see how much it changed, and check how
+    much the result depends on the choices you made.
+  contents:
+  - bend
+  - bend_control
+  - summary.bend
+  - bend_sensitivity
+
+- title: Bend methods
+  desc: How a positive-definite target is proposed in each iteration.
+  contents:
+  - method_jorjani
+  - method_schaeffer
+  - method_scaled_clip
+
+- title: Weight methods
+  desc: How far each element moves towards the target.
+  contents:
+  - weights_none
+  - weights_hadamard
+
+- title: Missing elements
+  desc: >
+    Fill the missing elements of a matrix before bending, and see what the
+    known correlations allow for them.
+  contents:
+  - fill_missing
+  - fill_none
+  - fill_trio
+  - fill_mean
+  - fill_value
+  - fill_within_bounds
+  - correlation_bounds
+
+- title: Writing results
+  desc: Write a bent matrix to disk for other software.
+  contents:
+  - write_matrix
+
+- title: Matrix tools
+  contents:
+  - is_pd
+  - cor2cov
+
+- title: Extending bendR
+  desc: Write your own bend, weight or fill method.
+  contents:
+  - bendR-extending
+  - new_bend_method
+  - new_weight_method
+  - new_fill_method
+  - reconstruct
+
+- title: Example data
+  contents:
+  - matrices_jorjani
+  - matrices_ren
+
+- title: Package
+  contents:
+  - bendR-package

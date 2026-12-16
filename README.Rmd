@@ -1,0 +1,79 @@
+---
+output: github_document
+bibliography: inst/REFERENCES.bib
+---
+
+<!-- README.md is generated from README.Rmd. Please edit that file -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.path = "man/figures/README-",
+  out.width = "100%"
+)
+```
+
+# bendR <a href="https://tstev.github.io/bendR"><img src="man/figures/logo.png" align="right" height="138" alt="bendR website" /></a>
+
+<!-- badges: start -->
+
+[![R-CMD-check](https://github.com/tstev/bendR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/tstev/bendR/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
+
+## Overview
+
+bendR makes symmetric matrices that are not positive-definite (PD) PD again,
+changing them as little as possible ("bending").
+
+In animal breeding, genetic parameters come from the literature or from
+separate analyses with varying amounts of data. Combined in one covariance
+matrix, for example for breeding value estimation, they often give a matrix
+that is not PD. bendR bends such matrices with unweighted [@schaeffer2014] or
+weighted [@jorjani2003] methods, fills missing elements, and shows how much
+the result depends on these choices.
+
+## Installation
+
+You can install the development version of bendR from
+[GitHub](https://github.com/tstev/bendR) with:
+
+``` r
+# install.packages("pak")
+pak::pak("tstev/bendR")
+```
+
+## Usage
+
+`V` is a small covariance matrix that is not PD, from the example of
+@jorjani2003. `bend()` returns a PD matrix close to it:
+
+```{r usage}
+library(bendR)
+
+fit <- bend(V)
+fit
+```
+
+## Learn more
+
+- `vignette("bendR")` starts from this example and then works through a
+  published genetic correlation matrix [@ren2024]: weighting, the condition
+  number, missing elements, writing the result and checking how much your
+  choices matter.
+- `vignette("condition-number")` explains why a PD matrix can still be too
+  close to singular.
+- `vignette("covariance-or-correlation")` compares bending a covariance
+  matrix with bending its correlation matrix.
+- `vignette("extending-bendR")` shows how to write your own bend, weight or
+  fill method.
+
+## Citation
+
+```{r, echo = FALSE, comment = ""}
+citation("bendR")
+```
+
+## References
+
+<div id="refs"></div>

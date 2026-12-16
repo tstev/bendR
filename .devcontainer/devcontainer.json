@@ -1,0 +1,28 @@
+{
+  "name": "bendR",
+  "build": {
+    "dockerfile": "Containerfile",
+    "context": ".."
+  },
+  // Keep dependencies in sync when DESCRIPTION changes without a rebuild.
+  "postCreateCommand": "Rscript -e 'pak::local_install_dev_deps(upgrade = FALSE)'",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "REditorSupport.r",
+        "Posit.air-vscode",
+        "quarto.quarto",
+        "mhutchie.git-graph",
+        "fortran-lang.linter-gfortran"
+      ],
+      "settings": {
+        "r.plot.backend": "auto",
+        "[r]": {
+          "editor.wordSeparators": "`~!@#%$^&*()-=+[{]}\\|;:'\",<>/?",
+          "editor.defaultFormatter": "Posit.air-vscode",
+          "editor.formatOnSave": true
+        }
+      }
+    }
+  }
+}

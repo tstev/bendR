@@ -1,0 +1,710 @@
+#' Bend a matrix to positive-definiteness
+#'
+#' Turns a symmetric (co)variance or correlation matrix that isn't
+#' positive-definite into one that is, changing it as little as possible.
+#' The default is unweighted bending; give `weights` (e.g.
+#' [weights_hadamard()]) to let less reliable elements change more. Use
+#' [summary.bend()] to see how much the matrix changed.
+#'
+#' Bending is iterative: [bend()] repeats a bend method, optionally combined
+#' with weights, until the matrix is positive-definite (and, optionally,
+#' well-conditioned) or the maximum number of iterations is reached. Set
+#' the limits with [bend_control()].
+#'
+#' Rounding a bent matrix can undo the bend. If you will use the result with
+#' a limited number of digits, e.g. in the parameter file of other software,
+#' set `bend_control(digits = )`: the result is then rounded, and
+#' positive-definite as rounded.
+#'
+#' With `type = NULL`, a matrix with a unit diagonal and all values in
+#' \[-1, 1\] is treated as a correlation matrix and anything else as a
+#' (co)variance matrix. `bend()` says so when it detects a correlation matrix;
+#' pass `type` to skip the message.
+#'
+#' @param mat A symmetric numeric matrix (covariance or correlation). It
+#'   can have `NA` at missing off-diagonal elements if you choose a fill
+#'   method with `fill`.
+#' @param method A bend method, created by a `method_*()` function or
+#'   [new_bend_method()].
+#' @param weights A weight method that decides how far each element moves
+#'   towards the target in each iteration: [weights_none()] (the default,
+#'   unweighted bending), [weights_hadamard()] or one created by
+#'   [new_weight_method()]. See [weights_hadamard()] for how the multipliers
+#'   work.
+#' @param fill A fill method that proposes a value for each missing element
+#'   (`NA`) of `mat` before bending: [fill_none()] (the default, which
+#'   doesn't accept missing elements), [fill_trio()], [fill_mean()],
+#'   [fill_value()] or one created by [new_fill_method()]. See "Missing
+#'   elements".
+#' @param type `"V"` for a (co)variance matrix or `"R"` for a correlation
+#'   matrix, which keeps its unit diagonal. With `"R"`, estimates outside
+#'   \[-1, 1\] are allowed: bending brings them back into range, with a
+#'   warning to check the result. With `NULL` (the default), the type is
+#'   detected.
+#' @param control Iteration settings, created by [bend_control()].
+#'
+#' @return An object of class `bend`: a list with
+#'   * `result`: the bent matrix (also available with `as.matrix()`), rounded
+#'     if `bend_control(digits = )` is set.
+#'   * `input`: the input matrix, `mat`, as given.
+#'   * `missing`: a logical matrix that is `TRUE` at the missing elements of
+#'     `mat`, or `NULL` when it has none.
+#'   * `filled`: `mat` with its missing elements filled by the fill method,
+#'     the matrix that bending started from, or `NULL` when `mat` has no
+#'     missing elements.
+#'   * `iterations`: the number of iterations performed.
+#'   * `positive_definite`: whether all eigenvalues of `result` are above
+#'     `bend_control(tol = )`, the rule of [is_pd()].
+#'   * `converged`: whether `result` is positive-definite and, if
+#'     `max_condition` is set, has a condition number of at most
+#'     `max_condition` (see [bend_control()]). Without `max_condition` it is
+#'     the same as `positive_definite`; with it, `positive_definite` tells you
+#'     whether a result that hasn't converged is at least positive-definite.
+#'     When it hasn't converged, `bend()` warns.
+#'   * `type`: the matrix type used, `"V"` or `"R"`.
+#'   * `method`, `weights`, `fill`: the calls that created the bend, weight
+#'     and fill methods, e.g. `method_jorjani()`; see [new_bend_method()].
+#'   * `control`: the settings used, from [bend_control()]. With `digits`, its
+#'     `rounding` is the one that was used, also when you left the choice to
+#'     `bend()`.
+#'   * `eigenvalues`: a list with the eigenvalues `before`, of `mat` as given
+#'     (before capping with `bend_control(max_correlation = )` and rounding
+#'     with `bend_control(digits = )`) or of `filled` when `mat` has missing
+#'     elements, and `after`, of `result`.
+#'   * `trace`: unless `bend_control(trace = FALSE)`, a data frame with one row
+#'     per iteration; see "Iteration trace". `NULL` otherwise.
+#'
+#' @section Missing elements:
+#'
+#' A matrix assembled from separate analyses can lack elements. Bending
+#' can't supply them, so by default `bend()` stops when `mat` has `NA`. With a
+#' fill method in `fill`, `bend()` fills the missing elements once, before
+#' the first iteration, and says so. Bending starts from the filled matrix
+#' and moves the filled values like any other element; [weights_hadamard()]
+#' lets you choose how freely. [fill_missing()]
+#' explains what can be missing and how it is filled, and shows the filled
+#' matrix without bending it.
+#'
+#' The result keeps the stages apart: `input` is the matrix as given,
+#' `filled` the matrix after filling and `result` the bent matrix, with
+#' `missing` marking the filled elements. A filled value is an assumption,
+#' not an estimate, so the distances of the iteration trace and of
+#' [summary.bend()] are measured from `filled` over the known elements only:
+#' they say how far the estimates moved.
+#'
+#' @section Iteration trace:
+#'
+#' Unless `bend_control(trace = FALSE)`, the result has a `trace` data frame
+#' with one row per iteration (iteration 0 is the input, after capping with
+#' `bend_control(max_correlation = )`) and the columns
+#'
+#' * `iteration`: the iteration number.
+#' * `min_eigenvalue`: the smallest eigenvalue. It is negative until the
+#'   matrix is positive-definite, and shows how far it is from that.
+#' * `condition`: the condition number, the largest eigenvalue divided by the
+#'   smallest. It is `NA` until the matrix is positive-definite. See
+#'   `vignette("condition-number")` for why it matters.
+#' * `max_change`: the largest absolute change of any element in that
+#'   iteration.
+#' * `distance`: the total change from `mat` so far, 0 at the start, as the
+#'   Frobenius norm of the difference. Filled elements are left out of this
+#'   and the next two columns; see "Missing elements".
+#' * `relative_distance`: `distance` as a fraction of the Frobenius norm of
+#'   `mat`. It is unit-free, so it can be compared across matrices: 0.02
+#'   means the matrix changed by 2%.
+#' * `weighted_distance`: like `distance`, but a change in a reliable element
+#'   counts more than the same change in an unreliable one; see "Weighted
+#'   distance". Without weights it equals `distance`.
+#'
+#' [summary.bend()] explains `distance` and `relative_distance` and reports
+#' them for the final result, with the effect of the change on the variance of
+#' combinations of traits.
+#'
+#' With `bend_control(digits = )` the rows describe the rounded matrix, which
+#' is the one that `bend()` checks and returns. Only `max_change` is that of
+#' the matrix at full precision, from which the iterations continue.
+#'
+#' @section Weighted distance:
+#'
+#' `weighted_distance` is \eqn{\sqrt{\sum (m_{ij} - a_{ij})^2 / w_{ij}}},
+#' where \eqn{m} is the current matrix, \eqn{a} is `mat` and \eqn{w} the
+#' multipliers of the weight method. The multipliers are proportional to the
+#' sampling variance of each element (\eqn{1 / n} for record counts,
+#' \eqn{se^2} for standard errors; see [weights_hadamard()]), so dividing the
+#' squared changes by them is inverse-variance weighting. Elements with a
+#' multiplier of 0 are fixed and left out.
+#'
+#' Because the multipliers are only known up to a constant, e.g. after
+#' `scale = TRUE`, compare weighted distances within one weighting, not across
+#' weightings. With a custom `update()` the multipliers aren't known, and
+#' `weighted_distance` is `NA`.
+#'
+#' @section Conditions:
+#'
+#' To handle its messages and warnings in code, `bend()` signals:
+#'
+#' * a message of class `bendR_message_type` when it detects a correlation
+#'   matrix;
+#' * a message of class `bendR_message_filled` when it fills missing
+#'   elements;
+#' * a warning of class `bendR_warning_out_of_range` when a correlation
+#'   matrix has estimates outside \[-1, 1\];
+#' * a warning of class `bendR_warning_not_converged` when it hasn't
+#'   converged, and, more specifically, `bendR_warning_stalled` when a step no
+#'   longer changes the matrix or `bendR_warning_max_iter` when it reached
+#'   `bend_control(max_iter = )`.
+#'
+#' @family bending functions
+#' @seealso [is_pd()] to check a matrix, [summary.bend()] for how much bending
+#'   changed it, [bend_sensitivity()] for how much the result depends on
+#'   the methods you chose, [fill_missing()] for matrices with missing
+#'   elements, `vignette("bendR")` for a worked example, and
+#'   [bendR-extending] to write your own bend or weight method.
+#'
+#' @examples
+#' # Unweighted bending
+#' bend(V)
+#'
+#' # Weighted bending with the number of records behind each element
+#' fit <- bend(V, weights = weights_hadamard(n = W))
+#' fit
+#' as.matrix(fit)
+#' summary(fit)
+#'
+#' # Schaeffer's method on a correlation matrix
+#' bend(RG, method = method_schaeffer())
+#'
+#' # The iteration trace
+#' fit <- bend(V, weights = weights_hadamard(n = W))
+#' head(fit$trace)
+#'
+#' # A matrix with a missing element: choose how to fill it
+#' RG_gaps <- RG
+#' RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
+#' fit <- bend(RG_gaps, fill = fill_mean())
+#' fit$filled["MAS", "MY305"]
+#' fit$result["MAS", "MY305"]
+#'
+#' @export
+bend <- function(
+  mat,
+  method = method_jorjani(),
+  weights = weights_none(),
+  fill = fill_none(),
+  type = NULL,
+  control = bend_control()
+) {
+  input <- mat
+  check_partial_matrix(mat)
+  check_inherits(method, "bendR_method", "a bend method")
+  check_inherits(weights, "bendR_weights", "a weight method")
+  check_inherits(fill, "bendR_fill", "a fill method")
+  check_inherits(control, "bendR_control", "a `bend_control()` object")
+
+  type <- resolve_type(mat, type, rlang::current_env())
+
+  if (!type %in% method$supports) {
+    cli::cli_abort(
+      c(
+        "{.arg method}, {.code {call_label(method$call)}}, doesn't support matrix type {.val {type}}.",
+        "i" = "Supported types: {.val {method$supports}}."
+      )
+    )
+  }
+
+  call <- rlang::current_env()
+
+  # bending starts from the filled matrix; `input` keeps the missing elements
+  fill_out <- fill_input(mat, type, fill, call)
+  missing <- fill_out$missing
+  filled <- fill_out$filled
+  if (!is.null(filled)) {
+    mat <- filled
+  }
+
+  # the labels are only needed in error messages, and formatting them with cli
+  # takes most of the time of a call on a small matrix (18.5 ms of a call on a
+  # 10 x 10 matrix, against 0.40 ms without). The arguments that use them are
+  # only evaluated when an error occurs, so they are built on first use.
+  delayedAssign("labels", plugin_labels())
+
+  # the methods are told which elements were filled; none without `NA`
+  was_missing <- if (is.null(missing)) is.na(mat) else missing
+
+  weights_state <- call_weights_init(
+    weights,
+    mat,
+    type,
+    was_missing,
+    labels,
+    weights$call
+  )
+  # with the default update the state is the multipliers; with a custom
+  # `update()` they aren't known
+  multipliers <- if (is.null(weights$update)) weights_state
+
+  max_correlation <- control$max_correlation
+  fixed <- NULL
+  if (!is.null(max_correlation)) {
+    check_positive_variances(mat, type, call)
+    fixed <- fixed_elements(mat, multipliers)
+  }
+
+  state <- call_init(method, mat, type, was_missing, labels, method$call)
+
+  eigenvalues <- function(x) {
+    eigen(x, symmetric = TRUE, only.values = TRUE)$values
+  }
+
+  weighted_distance <- weighted_distance_fn(mat, multipliers, missing)
+  # distances are those of the estimates: filled elements are left out
+  known_change <- function(x) {
+    delta <- x - mat
+    if (!is.null(missing)) {
+      delta[missing] <- 0
+    }
+    delta
+  }
+  mat_norm <- sqrt(sum((if (is.null(missing)) mat else mat[!missing])^2))
+
+  # a row of the trace; the eigenvalues `ev` of `x` are already known
+  trace_row <- function(iteration, x, ev, max_change) {
+    distance <- sqrt(sum(known_change(x)^2))
+    c(
+      iteration,
+      min(ev),
+      condition_number(ev),
+      max_change,
+      distance,
+      if (mat_norm > 0) distance / mat_norm else NA_real_,
+      weighted_distance(x)
+    )
+  }
+
+  # positive-definite and well-conditioned
+  done <- function(ev) {
+    is_pd_values(ev, control$tol) &&
+      (is.null(control$max_condition) ||
+        condition_number(ev) <= control$max_condition)
+  }
+
+  # with `digits`, the matrix as it will be returned: a rounded copy. It is
+  # what is checked and traced, while the iterations go on from `current` at
+  # full precision. Rounding `current` itself would throw away every step
+  # smaller than half a unit of the last digit, and weighted bending takes
+  # many such steps.
+  digits <- control$digits
+  if (!is.null(digits) && is.null(control$rounding)) {
+    # the elements of a correlation matrix are on one scale; those of a
+    # (co)variance matrix follow the units of the traits
+    control$rounding <- if (identical(type, "R")) "decimals" else "significant"
+    check_digits(digits, control$rounding, call = call)
+  }
+  rounded <- if (is.null(digits)) {
+    identity
+  } else if (identical(control$rounding, "significant")) {
+    \(x) signif(x, digits)
+  } else {
+    \(x) round(x, digits)
+  }
+
+  # the input is capped before the first iteration, so the result always
+  # satisfies the limit, even without iterating
+  current <- cap_correlation(mat, max_correlation, fixed)
+  check_fixed_correlation(current, fixed, max_correlation, mat, 0L, call)
+  iterations <- 0L
+  stalled <- FALSE
+  result <- rounded(current)
+  ev <- eigenvalues(result)
+  # the eigenvalues of the input, before capping and rounding
+  ev_before <- if (is.null(max_correlation) && is.null(digits)) {
+    ev
+  } else {
+    eigenvalues(mat)
+  }
+
+  # one row per iteration, added as bending goes: most runs need far fewer
+  # than `max_iter` rows
+  steps <- NULL
+  if (control$trace) {
+    steps <- list(trace_row(0L, result, ev, 0))
+  }
+
+  while (!done(ev) && iterations < control$max_iter) {
+    out <- call_step(
+      method,
+      current,
+      type,
+      state,
+      labels,
+      method$call
+    )
+    state <- out[["state"]]
+    nxt <- call_update(
+      weights,
+      current,
+      out[["target"]],
+      weights_state,
+      labels,
+      weights$call
+    )
+
+    if (identical(type, "R")) {
+      nxt <- rescale_correlation(nxt, iterations + 1L, method)
+    }
+    # guard against small asymmetries from floating point arithmetic
+    nxt <- (nxt + t(nxt)) / 2
+    nxt <- cap_correlation(nxt, max_correlation, fixed)
+
+    iterations <- iterations + 1L
+    check_fixed_correlation(nxt, fixed, max_correlation, mat, iterations, call)
+    max_change <- max(abs(nxt - current))
+    current <- nxt
+    result <- rounded(current)
+    ev <- eigenvalues(result)
+
+    if (control$trace) {
+      steps[[iterations + 1L]] <- trace_row(iterations, result, ev, max_change)
+    }
+
+    # stop when a step no longer changes the matrix beyond rounding error,
+    # e.g. a positive-definite matrix whose condition number the method
+    # can't reduce
+    if (max_change <= 64 * .Machine$double.eps * max(abs(current))) {
+      stalled <- TRUE
+      break
+    }
+  }
+
+  converged <- done(ev)
+  if (!converged) {
+    warn_not_converged(
+      ev,
+      # to tell whether rounding is what keeps the result from converging
+      if (!is.null(digits)) eigenvalues(current),
+      iterations,
+      stalled,
+      multipliers,
+      method,
+      weights,
+      control,
+      call
+    )
+  }
+
+  dimnames(result) <- dimnames(mat)
+
+  if (control$trace) {
+    steps <- as.data.frame(do.call(rbind, steps))
+    names(steps) <- c(
+      "iteration",
+      "min_eigenvalue",
+      "condition",
+      "max_change",
+      "distance",
+      "relative_distance",
+      "weighted_distance"
+    )
+    steps$iteration <- as.integer(steps$iteration)
+  }
+
+  structure(
+    list(
+      result = result,
+      input = input,
+      missing = missing,
+      filled = filled,
+      iterations = iterations,
+      positive_definite = is_pd_values(ev, control$tol),
+      converged = converged,
+      type = type,
+      method = method$call,
+      weights = weights$call,
+      fill = fill$call,
+      control = control,
+      eigenvalues = list(before = ev_before, after = ev),
+      trace = steps
+    ),
+    class = "bend"
+  )
+}
+
+#' @export
+as.matrix.bend <- function(x, ...) {
+  x$result
+}
+
+# cap the absolute (implied) correlations at `max_correlation`, keeping the
+# sign; the diagonal and fixed elements are never changed
+cap_correlation <- function(x, max_correlation, fixed = NULL) {
+  if (is.null(max_correlation)) {
+    return(x)
+  }
+
+  limit <- correlation_limit(x, max_correlation)
+  out <- pmin(pmax(x, -limit), limit)
+  if (!is.null(fixed)) {
+    out[fixed] <- x[fixed]
+  }
+  out
+}
+
+# the largest absolute value of each element allowed by `max_correlation`
+correlation_limit <- function(x, max_correlation) {
+  sd <- sqrt(pmax(diag(x), 0))
+  limit <- max_correlation * outer(sd, sd)
+  diag(limit) <- Inf
+  limit
+}
+
+check_positive_variances <- function(mat, type, call) {
+  if (identical(type, "V") && any(diag(mat) <= 0)) {
+    cli::cli_abort(
+      c(
+        "Can't cap correlations with {.arg max_correlation} when a variance isn't positive.",
+        "i" = "The diagonal of {.arg mat} must be positive."
+      ),
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
+# a correlation matrix keeps its unit diagonal. After each update, bend()
+# rescales it to D^-1/2 M D^-1/2, step 4 of Jorjani et al. (2003), which keeps
+# a positive-definite matrix positive-definite. A matrix whose diagonal is
+# already exactly 1 is returned as it is, which is what the rescaling would
+# give, for example after the unit-diagonal targets of a projection method
+rescale_correlation <- function(x, iteration, method) {
+  d <- diag(x)
+  if (all(d == 1)) {
+    return(x)
+  }
+
+  if (!all(d > 0)) {
+    cli::cli_abort(
+      c(
+        "Can't rescale the correlation matrix to a unit diagonal after iteration {iteration}.",
+        "x" = "The smallest element of its diagonal is {format(min(d), digits = 4)}.",
+        "i" = "The targets of a bend method for correlation matrices must have a positive diagonal."
+      ),
+      call = method$call
+    )
+  }
+
+  stats::cov2cor(x)
+}
+
+# off-diagonal elements the weight method keeps fixed (a multiplier of 0), or
+# NULL when the multipliers aren't known (`NULL`, with a custom `update()`)
+fixed_elements <- function(mat, multipliers) {
+  if (is.null(multipliers)) {
+    return(NULL)
+  }
+
+  fixed <- matrix(multipliers, nrow = nrow(mat), ncol = ncol(mat)) == 0
+  diag(fixed) <- FALSE
+  if (!any(fixed)) {
+    return(NULL)
+  }
+  fixed
+}
+
+# fixed elements can't be capped, so their implied correlation must stay
+# within the limit: in the input (`iteration` 0) and after every iteration,
+# as bending can change the variances
+check_fixed_correlation <- function(
+  x,
+  fixed,
+  max_correlation,
+  mat,
+  iteration,
+  call
+) {
+  if (is.null(fixed)) {
+    return(invisible(NULL))
+  }
+
+  # tolerate rounding errors at the limit
+  tolerance <- 1 + sqrt(.Machine$double.eps)
+  over <- abs(x) > correlation_limit(x, max_correlation) * tolerance
+  conflict <- upper.tri(x) & fixed & over
+
+  if (!any(conflict)) {
+    return(invisible(NULL))
+  }
+
+  where <- which(conflict, arr.ind = TRUE)
+  elements <- sprintf(
+    "[%s, %s]",
+    element_label(rownames(mat), where[, 1]),
+    element_label(colnames(mat), where[, 2])
+  )
+  n <- length(elements)
+
+  problem <- if (iteration == 0L) {
+    "{cli::qty(n)}Element{?s} {elements} {?has/have} a multiplier of 0 and an absolute correlation above {max_correlation} in the input."
+  } else {
+    "{cli::qty(n)}Element{?s} {elements} {?has/have} a multiplier of 0, and {?its/their} absolute correlation went above {max_correlation} after iteration {iteration} because bending changed the variances."
+  }
+
+  cli::cli_abort(
+    c(
+      "Can't cap fixed elements at {.code max_correlation = {max_correlation}}.",
+      "x" = problem,
+      "i" = "Increase {.arg max_correlation} in {.fn bend_control}, or give {cli::qty(n)}{?this element/these elements} a positive multiplier."
+    ),
+    call = call
+  )
+}
+
+# warn that bending stopped changing the matrix before it converged. `ev` are
+# the eigenvalues of the result; `ev_unrounded` those of the matrix at full
+# precision when the result is rounded (`digits`), and `NULL` otherwise
+warn_not_converged <- function(
+  ev,
+  ev_unrounded,
+  iterations,
+  stalled,
+  multipliers,
+  method,
+  weights,
+  control,
+  call
+) {
+  ev_min <- min(ev)
+  positive_definite <- is_pd_values(ev, control$tol)
+  digits <- control$digits
+  # positive-definite until it is rounded
+  undone_by_rounding <- !positive_definite &&
+    !is.null(ev_unrounded) &&
+    is_pd_values(ev_unrounded, control$tol)
+  methods <- cli::format_inline(
+    "{.code {call_label(method$call)}} and {.code {call_label(weights$call)}}"
+  )
+
+  problem <- if (stalled) {
+    "Bending with {methods} stalled at iteration {iterations} before converging."
+  } else {
+    "Bending with {methods} didn't converge in {iterations} iteration{?s}."
+  }
+
+  reason <- if (positive_definite) {
+    cli::format_inline(
+      "The condition number of the result, {format_condition(condition_number(ev), 4)}, is above {.code max_condition = {control$max_condition}}."
+    )
+  } else if (undone_by_rounding) {
+    cli::format_inline(
+      "The matrix is positive-definite, but not when rounded to {rounding_label(digits, control$rounding)}: its smallest eigenvalue is then {format(ev_min, digits = 4)}, and {format(min(ev_unrounded), digits = 4)} before rounding."
+    )
+  } else if (ev_min > 0) {
+    cli::format_inline(
+      "The smallest eigenvalue of the result, {format(ev_min, digits = 4)}, is positive but not above {.code tol = {format(control$tol, digits = 4)}}."
+    )
+  } else {
+    cli::format_inline(
+      "The result isn't positive-definite: its smallest eigenvalue is {format(ev_min, digits = 4)}."
+    )
+  }
+
+  hints <- c(
+    character(),
+    if (!stalled) {
+      "Increase {.arg max_iter} in {.fn bend_control}."
+    },
+    if (stalled && positive_definite) {
+      "The bend method doesn't lower the condition number any further. Use a bend method with a higher floor for the eigenvalues, or a larger {.arg max_condition}."
+    },
+    if (undone_by_rounding) {
+      rounding_hint(digits, control$rounding, max(ev_unrounded))
+    },
+    if (!positive_definite && ev_min > 0 && !undone_by_rounding) {
+      "Lower {.arg tol} in {.fn bend_control} if eigenvalues this small are acceptable."
+    },
+    if (!is.null(control$max_correlation)) {
+      "Capping at {.code max_correlation = {control$max_correlation}} may undo the bending steps."
+    },
+    dominated_hint(multipliers)
+  )
+  names(hints) <- rep("i", length(hints))
+
+  cli::cli_warn(
+    c(problem, "x" = reason, hints),
+    class = c(
+      if (stalled) "bendR_warning_stalled" else "bendR_warning_max_iter",
+      "bendR_warning_not_converged"
+    ),
+    call = call
+  )
+}
+
+# a hint for when rounding undoes the bend: the floor under the eigenvalues
+# that fits the digits. Decimals change every element by the same absolute
+# amount, so the floor is absolute; significant digits change it by the same
+# relative amount, so the floor follows the largest eigenvalue, `ev_max`
+rounding_hint <- function(digits, rounding, ev_max) {
+  label <- rounding_label(digits, rounding)
+
+  if (identical(rounding, "significant")) {
+    # the rule of thumb is `eps` of 10^-digits, but a floor just at that
+    # value can fail narrowly, so suggest a few times more
+    eps <- 10^(1 - digits)
+    unit <- format(eps, scientific = FALSE)
+    floor <- format(signif(eps * ev_max, 2), scientific = FALSE)
+    cli::format_inline(
+      "Increase {.arg digits} in {.fn bend_control}, or use a bend method with a higher floor for the eigenvalues: about {floor} or more for {label}, {unit} times the largest eigenvalue, as with {.code method_scaled_clip(eps = {unit})}."
+    )
+  } else {
+    unit <- format(10^-digits, scientific = FALSE)
+    cli::format_inline(
+      "Increase {.arg digits} in {.fn bend_control}, or use a bend method with a higher floor for the eigenvalues: about {unit} or more for {label}."
+    )
+  }
+}
+
+# a hint for when most multipliers are tiny compared to the largest, e.g.
+# when one outlying standard error dominates the scaling, so that most
+# elements barely move
+dominated_hint <- function(multipliers) {
+  free <- multipliers[multipliers > 0]
+  if (!is.matrix(multipliers) || length(free) == 0L) {
+    return(NULL)
+  }
+
+  ratio <- stats::median(free) / max(free)
+  if (ratio >= 0.01) {
+    return(NULL)
+  }
+
+  cli::format_inline(
+    "The median multiplier is {format(ratio, digits = 2)} times the largest, so most elements barely move. An outlying weight may dominate the scaling; see {.fn weights_hadamard}."
+  )
+}
+
+# largest / smallest eigenvalue; NA when the matrix isn't positive-definite
+condition_number <- function(values) {
+  ev_min <- min(values)
+  if (ev_min <= 0) {
+    return(NA_real_)
+  }
+  max(values) / ev_min
+}
+
+# a function computing the distance from `mat` in units of each element's
+# uncertainty, or NA when the multipliers aren't known
+weighted_distance_fn <- function(mat, multipliers, missing = NULL) {
+  if (is.null(multipliers)) {
+    return(\(x) NA_real_)
+  }
+
+  w <- matrix(multipliers, nrow = nrow(mat), ncol = ncol(mat))
+  free <- w > 0
+  # filled elements have no estimate to be far from
+  if (!is.null(missing)) {
+    free <- free & !missing
+  }
+
+  function(x) {
+    sqrt(sum((x - mat)[free]^2 / w[free]))
+  }
+}

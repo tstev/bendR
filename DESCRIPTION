@@ -1,0 +1,36 @@
+Package: bendR
+Title: Bend Covariance and Correlation Matrices into Shape
+Version: 0.1.0
+Authors@R:
+    person("Tomas", "Stevens", , "tomas@stevens.co.nl", role = c("aut", "cre"))
+Description: Provides methods for "bending" non-positive-definite covariance
+    or correlation matrices, often arising from experimental or block-wise 
+    estimates. Particularly useful in genetic evaluations and other 
+    applications requiring valid covariance matrices derived from empirical data.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Language: en-GB
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.1.0)
+LazyData: true
+Suggests:
+    knitr,
+    mirai (>= 2.3.0),
+    rmarkdown,
+    rprojroot,
+    spelling,
+    testthat (>= 3.3.0),
+    withr
+Imports:
+    cli,
+    Rdpack,
+    rlang (>= 1.2.0)
+RdMacros: Rdpack
+Config/testthat/edition: 3
+Config/testthat/parallel: true
+URL: https://tstev.github.io/bendR,
+    https://github.com/tstev/bendR
+BugReports: https://github.com/tstev/bendR/issues
+Config/roxygen2/version: 8.1.2
+VignetteBuilder: knitr

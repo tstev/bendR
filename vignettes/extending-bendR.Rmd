@@ -1,0 +1,345 @@
+---
+title: "Extending bendR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Extending bendR}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+bendR bends a matrix with a *bend method*, which proposes a positive-definite
+*target* in each iteration, and a *weight method*, which decides how far each
+element moves towards it. A *fill method* supplies values for missing
+elements before bending starts. Any bend method works with any weight method
+and any fill method, and
+`bend()` does the rest: it checks the input and the results of your functions,
+counts iterations and decides when to stop. The built-in methods, such as
+`method_jorjani()` and `weights_hadamard()`, are built with the functions used
+here, so you can write your own the same way. This article assumes you have
+read `vignette("bendR")` and can write R functions that return functions.
+`?bendR-extending` is the reference for everything it shows.
+
+```{r setup}
+library(bendR)
+```
+
+## Your first bend method
+
+The simplest idea is to floor the eigenvalues: replace every eigenvalue below
+a floor with the floor, and rebuild the matrix. `new_bend_method()` takes a
+`step()` function that does this and returns the target:
+
+```{r method-floor}
+method_floor <- function(floor = 1e-6) {
+  force(floor)
+  new_bend_method(
+    step = function(mat) {
+      eig <- eigen(mat, symmetric = TRUE)
+      reconstruct(eig, pmax(eig$values, floor))
+    },
+    supports = "V"
+  )
+}
+
+fit <- bend(V, method = method_floor())
+fit
+```
+
+- `step()` receives the current matrix as `mat` and returns the target. It
+  gets only the arguments it asks for: it could also ask for `type`, `"V"` or
+  `"R"`, and for `state`, used below. `reconstruct()` rebuilds a matrix from an
+  eigen-decomposition and new eigenvalues.
+- `supports = "V"` says the method is for (co)variance matrices only. With a
+  correlation matrix, `bend()` stops with an error that names the method.
+- `force(floor)` fixes the value when the method is created, not when `bend()`
+  first uses it, so that methods created in a loop each keep their own value.
+
+Checking the arguments forces them too, and reports a mistake where it is
+made, not in the middle of `bend()`:
+
+```{r check-args, error = TRUE}
+method_checked <- function(floor = 1e-6) {
+  if (!is.numeric(floor) || length(floor) != 1 || floor <= 0) {
+    stop("`floor` must be a single positive number.", call. = FALSE)
+  }
+  method_floor(floor)
+}
+
+method_checked(-1)
+```
+
+## Correlation matrices
+
+A correlation matrix must keep its unit diagonal. After each update, `bend()`
+rescales it to a unit diagonal, as `method_jorjani()` does, so your method
+doesn't have to. Rescaling keeps a positive-definite matrix positive-definite,
+and a matrix whose diagonal is already 1 is left as it is. The same floor
+therefore works for correlation matrices once you drop `supports = "V"`:
+
+```{r method-clip}
+method_clip <- function(floor = 1e-6) {
+  force(floor)
+  new_bend_method(
+    step = function(mat) {
+      eig <- eigen(mat, symmetric = TRUE)
+      reconstruct(eig, pmax(eig$values, floor))
+    }
+  )
+}
+
+fit_r <- bend(RG, method = method_clip(), type = "R")
+range(diag(as.matrix(fit_r)))
+```
+
+## Carrying state
+
+A floor in the units of the matrix is hard to choose. A floor relative to the
+largest eigenvalue $\lambda_{\max}$ is easier: $\epsilon \, \lambda_{\max}$,
+with $\epsilon$ the argument `eps`. With `eps = 1e-3` the condition number of
+the target is at most 1000, for any matrix. The largest eigenvalue of the
+input is needed in every iteration, but `step()` only sees the current matrix,
+so `init()` computes it once, before the first iteration, and every `step()`
+passes it on as `state`. The built-in `method_scaled_clip()` works this way; written
+as a method of your own it is:
+
+```{r method-relative-floor}
+method_relative_floor <- function(eps = 1e-3) {
+  if (!is.numeric(eps) || length(eps) != 1 || eps <= 0) {
+    stop("`eps` must be a single positive number.", call. = FALSE)
+  }
+
+  new_bend_method(
+    init = function(mat) {
+      lambda_max <- max(eigen(mat, symmetric = TRUE, only.values = TRUE)$values)
+      if (lambda_max <= 0) {
+        stop("The largest eigenvalue of `mat` must be positive.", call. = FALSE)
+      }
+      eps * lambda_max
+    },
+    step = function(mat, state) {
+      eig <- eigen(mat, symmetric = TRUE)
+      target <- reconstruct(eig, pmax(eig$values, state))
+      list(target = target, state = state)
+    }
+  )
+}
+
+fit_scaled <- bend(V, method = method_relative_floor())
+summary(fit_scaled)$condition
+```
+
+A `step()` with a `state` argument returns `list(target = , state = )`, and
+the next call gets exactly that state, so a value that every call needs must
+be returned by every call. An error in `init()`, here when the largest
+eigenvalue isn't positive, is reported by `bend()` with the call that created
+the method. Compare the condition number with that of `method_floor()`:
+
+```{r compare-condition}
+summary(fit)$condition
+```
+
+With a weight method the matrix moves only part of the way to the target, and
+`bend()` stops as soon as it is positive-definite, so a weighted result can
+have a much larger condition number than its target. Ask for the bound with
+`bend_control(max_condition = )`.
+
+### A state that changes
+
+The state can also change in every iteration. Higham's method for the nearest
+correlation matrix alternates between flooring the eigenvalues and setting the
+diagonal to 1. Dykstra's correction, the change the floor made in the last
+iteration, is undone before the next floor, and it is the state:
+
+<!-- When method_higham() is added to bendR, delete this chunk. -->
+
+```{r method-higham}
+method_higham <- function(eps = 1e-4) {
+  force(eps)
+  new_bend_method(
+    supports = "R",
+    init = \(mat) 0 * mat,
+    step = function(mat, state) {
+      r <- mat - state
+      eig <- eigen(r, symmetric = TRUE)
+      x <- reconstruct(eig, pmax(eig$values, eps))
+      correction <- x - r
+      diag(x) <- 1
+      list(target = x, state = correction)
+    }
+  )
+}
+
+fit_higham <- bend(RG, method = method_higham(), type = "R")
+fit_higham$iterations
+```
+
+Here `step()` sets the diagonal to 1 itself, because the method needs a
+projection, and the rescaling that `bend()` does isn't one. A target with a
+unit diagonal is left as it is by that rescaling. `bend()` stops at
+the first positive-definite iterate, after `r fit_higham$iterations`
+iterations here, which isn't necessarily the nearest matrix.
+
+## Your first weight method
+
+The simplest weight method gives every element the same *multiplier*, the
+fraction of the way it moves towards the target. `init()` returns it once,
+before the first iteration:
+
+```{r weights-half}
+weights_half <- function() {
+  new_weight_method(init = \() 0.5)
+}
+
+bend(V, method = method_relative_floor(), weights = weights_half())
+```
+
+`init()` can instead return a matrix of multipliers between 0 and 1, as
+`weights_hadamard()` does from record counts or standard errors.
+
+For full control, give `new_weight_method()` an `update()` function, which
+computes the next matrix itself from the current matrix `mat`, the `target`
+and the `state`, the result of `init()`. Unlike the state of a bend method, it
+is the same in every iteration. This weight method limits how much any element
+can change in one iteration:
+
+```{r weights-capped}
+weights_capped <- function(fraction = 0.05) {
+  force(fraction)
+  new_weight_method(
+    init = function(mat) fraction * max(abs(mat)),
+    update = function(mat, target, state) {
+      mat + pmax(pmin(target - mat, state), -state)
+    }
+  )
+}
+
+fit_capped <- bend(V, method = method_relative_floor(), weights = weights_capped())
+fit_capped$iterations
+```
+
+With a custom `update()`, `bend()` doesn't know the multipliers, so the
+`weighted_distance` column of the trace is `NA`.
+
+A bend method can also weight the change itself: it takes its weight data as
+arguments of its constructor, returns the weighted next matrix as its target,
+and is used with the default `weights = weights_none()`. Don't combine it
+with another weight method, or the change is weighted twice.
+
+## Your first fill method
+
+A matrix can lack elements, e.g. a correlation that no analysis estimated.
+`bend()` doesn't accept `NA` unless you give it a *fill method*, which
+proposes a value for each missing element once, before bending. A fill method
+has one function, `fill()`. It gets the matrix as correlations, with `NA` at
+the missing elements, and returns it with those elements filled:
+
+```{r fill-zero}
+fill_zero <- function() {
+  new_fill_method(
+    fill = function(mat) {
+      mat[is.na(mat)] <- 0
+      mat
+    }
+  )
+}
+
+V_gaps <- V
+V_gaps[1, 3] <- V_gaps[3, 1] <- NA
+
+fit_zero <- bend(V_gaps, method = method_scaled_clip(), fill = fill_zero())
+fit_zero$filled[1, 3]
+```
+
+`fill()` always works with correlations: `bend()` converts a (co)variance
+matrix and scales the filled values back, so the same method serves both
+matrix types. It must leave the known elements as they are, and fill with
+values between -1 and 1; `bend()` checks both.
+
+`fill()` can also have the argument `missing`, a logical matrix that is `TRUE`
+at the missing elements. This method fills with a quantile of the known
+correlations:
+
+```{r fill-quantile}
+fill_quantile <- function(prob = 0.5) {
+  force(prob)
+  new_fill_method(
+    fill = function(mat, missing) {
+      known <- !missing & row(mat) != col(mat)
+      mat[missing] <- quantile(mat[known], prob)
+      mat
+    }
+  )
+}
+
+filled <- fill_missing(V_gaps, fill = fill_quantile(0.25))
+filled[1, 3]
+```
+
+`fill_missing()` runs a fill method without bending, to look at what it
+does. The same logical matrix reaches the other methods: `init()` of a bend
+or a weight method can have a `missing` argument, to treat the filled
+elements differently. `weights_hadamard()` uses it to let them move fully to
+the target.
+
+A filled value is an assumption, not an estimate. `correlation_bounds()`
+shows the interval that the known correlations leave for a missing one, which
+the built-in `fill_trio()` uses. A method of your own doesn't have to look at
+those bounds: wrap it in `fill_within_bounds()`, which moves a fill that
+contradicts the known correlations to the nearest value they allow:
+
+```{r fill-within-bounds}
+filled <- fill_missing(V_gaps, fill = fill_within_bounds(fill_quantile(0.25)))
+filled[1, 3]
+```
+
+## Compare your method
+
+Does your method give a different result from the built-in ones, and where?
+`bend_sensitivity()` takes the arguments of `bend()`, each of which can be a
+list, bends once for every combination, and shows how much the bent
+correlations differ. Your methods go into those lists like any other:
+
+```{r compare-methods}
+bend_sensitivity(
+  V_gaps,
+  method = list(jorjani = method_jorjani(), scaled = method_scaled_clip()),
+  fill = list(trio = fill_trio(), zero = fill_zero())
+)
+```
+
+The first entry of a list is the reference. The columns `method` and `fill`
+give the range over that list alone, with the other at its reference, so
+they say whether a correlation depends more on the bend method or on the
+fill. A large range doesn't say which method is right, only that the choice
+matters there.
+
+## Test your method
+
+`bend()` checks the results of your functions every time it calls them, so a
+method that breaks the contract fails on the first call, with an error that
+names it. What is left to test is whether the method does what you want, on a
+matrix that needs bending: a positive-definite matrix is returned unchanged
+without calling your method. In the tests of your own package, with testthat:
+
+```{r test-method-testthat, eval = FALSE}
+test_that("method_floor() bends V", {
+  fit <- bend(V, method = method_floor())
+
+  expect_true(fit$converged)
+  expect_true(is_pd(as.matrix(fit)))
+})
+
+test_that("method_clip() keeps the unit diagonal of RG", {
+  fit <- bend(RG, method = method_clip(), type = "R")
+
+  expect_true(fit$converged)
+  expect_equal(diag(as.matrix(fit)), rep(1, nrow(RG)))
+})
+```

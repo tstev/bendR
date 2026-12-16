@@ -1,0 +1,119 @@
+
+<!-- README.md is generated from README.Rmd. Please edit that file -->
+
+# bendR <a href="https://tstev.github.io/bendR"><img src="man/figures/logo.png" align="right" height="138" alt="bendR website" /></a>
+
+<!-- badges: start -->
+
+[![R-CMD-check](https://github.com/tstev/bendR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/tstev/bendR/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
+
+## Overview
+
+bendR makes symmetric matrices that are not positive-definite (PD) PD
+again, changing them as little as possible (“bending”).
+
+In animal breeding, genetic parameters come from the literature or from
+separate analyses with varying amounts of data. Combined in one
+covariance matrix, for example for breeding value estimation, they often
+give a matrix that is not PD. bendR bends such matrices with unweighted
+(Schaeffer 2014) or weighted (Jorjani, Klei, and Emanuelson 2003)
+methods, fills missing elements, and shows how much the result depends
+on these choices.
+
+## Installation
+
+You can install the development version of bendR from
+[GitHub](https://github.com/tstev/bendR) with:
+
+``` r
+# install.packages("pak")
+pak::pak("tstev/bendR")
+```
+
+## Usage
+
+`V` is a small covariance matrix that is not PD, from the example of
+Jorjani, Klei, and Emanuelson (2003). `bend()` returns a PD matrix close
+to it:
+
+``` r
+library(bendR)
+
+fit <- bend(V)
+fit
+#> <bend> 5x5 (co)variance matrix, method_jorjani(), weights_none()
+#> positive-definite after 1 iteration; smallest eigenvalue -18.52 -> 1e-04; condition number 3.995e+06
+#> Iteration trace in `$trace`
+#> 
+#>        [,1]   [,2]   [,3]   [,4]   [,5]
+#> [1,] 103.17  90.83  79.47  44.54  37.07
+#> [2,]  90.83 106.50  94.19  74.07  44.54
+#> [3,]  79.47  94.19 102.31  94.19  79.47
+#> [4,]  44.54  74.07  94.19 106.50  90.83
+#> [5,]  37.07  44.54  79.47  90.83 103.17
+```
+
+## Learn more
+
+- `vignette("bendR")` starts from this example and then works through a
+  published genetic correlation matrix (Ren et al. 2024): weighting, the
+  condition number, missing elements, writing the result and checking
+  how much your choices matter.
+- `vignette("condition-number")` explains why a PD matrix can still be
+  too close to singular.
+- `vignette("covariance-or-correlation")` compares bending a covariance
+  matrix with bending its correlation matrix.
+- `vignette("extending-bendR")` shows how to write your own bend, weight
+  or fill method.
+
+## Citation
+
+    To cite package 'bendR' in publications use:
+
+      Stevens T (2026). _bendR: Bend Covariance and Correlation Matrices
+      into Shape_. R package version 0.1.0,
+      <https://tstev.github.io/bendR>.
+
+    A BibTeX entry for LaTeX users is
+
+      @Manual{,
+        title = {{bendR}: Bend Covariance and Correlation Matrices into Shape},
+        author = {Tomas Stevens},
+        year = {2026},
+        note = {R package version 0.1.0},
+        url = {https://tstev.github.io/bendR},
+      }
+
+## References
+
+<div id="refs" class="references csl-bib-body hanging-indent"
+entry-spacing="0">
+
+<div id="ref-jorjani2003" class="csl-entry">
+
+Jorjani, H., L. Klei, and U. Emanuelson. 2003. “A Simple Method for
+Weighted Bending of Genetic (Co)variance Matrices.” *Journal of Dairy
+Science* 86 (2): 677–79.
+<https://doi.org/10.3168/jds.S0022-0302(03)73646-7>.
+
+</div>
+
+<div id="ref-ren2024" class="csl-entry">
+
+Ren, Xiaoli, Haibo Lu, Yachun Wang, Lei Yan, Changlei Liu, Chu Chu, Zhuo
+Yang, et al. 2024. “Phenotypic and Genetic Analyses of Mastitis,
+Endometritis, and Ketosis on Milk Production and Reproduction Traits in
+Chinese Holstein Cattle.” *Animals* 14 (16): 2372.
+<https://doi.org/10.3390/ani14162372>.
+
+</div>
+
+<div id="ref-schaeffer2014" class="csl-entry">
+
+Schaeffer, L. R. 2014. “Making Covariance Matrices Positive Definite.”
+<https://animalbiosciences.uoguelph.ca/~lrs/ELARES/PDforce.pdf>.
+
+</div>
+
+</div>

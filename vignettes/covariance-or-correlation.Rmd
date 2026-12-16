@@ -1,0 +1,286 @@
+---
+title: "Covariance or correlation matrix?"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Covariance or correlation matrix?}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+A mixed model needs a covariance matrix. Its correlation matrix is easier to
+interpret, because it has no units. So there are two ways to bend a
+covariance matrix that is not positive-definite: bend it directly, or bend its
+correlation matrix and put the variances back afterwards. bendR gives you the
+tools for both, and which one suits you depends on what must stay fixed, so it
+does not recommend either. This article shows what each route changes and how
+to read `summary()` to compare them. `vignette("bendR")` shows the basic use.
+
+```{r setup}
+library(bendR)
+```
+
+## The two routes
+
+The example is `V`, a small covariance matrix used to illustrate bending
+(see `?matrices_jorjani`). The first route bends it as it is. The second removes
+the variances with `cov2cor()`, bends the correlation matrix, and puts the
+original variances back with `cor2cov()`:
+
+```{r routes}
+# 1. Bend the covariance matrix directly
+fit_v <- bend(V)
+
+# 2. Bend its correlation matrix, then scale back with the original variances
+fit_r <- bend(stats::cov2cor(V), type = "R")
+V_r <- cor2cov(as.matrix(fit_r), diag(V))
+
+c(direct = is_pd(as.matrix(fit_v)), via_correlation = is_pd(V_r))
+```
+
+Both results are positive-definite. They are different matrices, though.
+
+## What each route changes
+
+The direct route is free to change the variances. The correlation route cannot,
+because the correlation matrix has no variances to change:
+
+```{r variances}
+round(
+  data.frame(
+    input = diag(V),
+    direct = diag(as.matrix(fit_v)),
+    via_correlation = diag(V_r)
+  ),
+  2
+)
+```
+
+On the direct route the variances moved by up to
+`r round(100 * max(abs(summary(fit_v)$variances$relative)), 1)`%. If the
+variances feed heritability estimates or other ratios, this is the difference
+that matters.
+
+The correlations change by almost the same amount on both routes. The
+statistics below are on the correlation scale, so they can be compared:
+
+```{r correlations}
+changes <- function(x) c(mean_absolute = x$aad, largest = x$max_change)
+round(
+  rbind(
+    direct = changes(summary(fit_v)$correlation),
+    via_correlation = changes(summary(fit_r)$deviation)
+  ),
+  4
+)
+```
+
+So here keeping the variances fixed costs almost nothing in the correlations.
+That need not hold for every matrix, so it is worth checking for yours.
+
+## When the variances differ greatly
+
+Variances often differ by orders of magnitude, for example between traits
+with a low and a high heritability. `RG` holds the genetic correlations of 14
+traits of Chinese Holstein cows and `ren_traits` their heritabilities (see
+`?matrices_ren`). The paper reports no variances, but on the scale of
+phenotypic standard deviations, where every trait has a phenotypic variance of
+1, the genetic variance of trait $i$ is its heritability $h^2_i$ and the
+genetic covariance of traits $i$ and $j$ is $r_G \sqrt{h^2_i h^2_j}$, where
+$r_G$ is their genetic correlation:
+
+```{r ren-g}
+h2 <- setNames(ren_traits$heritability, ren_traits$trait)
+G <- RG * sqrt(outer(h2, h2))
+range(diag(G))
+```
+
+The genetic variances range from 0.01 for the fertility traits to 0.58 for
+protein percentage. `G` is derived, not published: its heritabilities come
+from single-trait models and its correlations from separate two-trait models,
+which is also why it isn't positive-definite. The heritabilities are rounded
+to two decimals, so 0.01 can be anything from 0.005 to 0.015, but that doesn't
+affect the comparison. The two routes now behave very differently:
+
+```{r wide}
+direct <- bend(G, type = "V")
+via <- bend(RG, type = "R")
+G_via <- cor2cov(as.matrix(via), diag(G))
+
+variance <- function(after, i) {
+  before <- diag(G)[i]
+  change <- 100 * (after[i] - before) / before
+  sprintf("%.3f (%+.1f%%)", after[i], change)
+}
+traits <- c("CI", "NUMS", "FSTC", "MY305", "APROPER")
+
+knitr::kable(
+  data.frame(
+    c(
+      sprintf("Variance of %s (input %.2f)", traits, diag(G)[traits]),
+      "Mean absolute change in the correlations",
+      "Largest change in a correlation"
+    ),
+    c(
+      variance(diag(as.matrix(direct)), traits),
+      format(round(summary(direct)$correlation$aad, 3)),
+      sprintf("%.2f", summary(direct)$correlation$max_change)
+    ),
+    c(
+      variance(diag(G_via), traits),
+      format(round(summary(via)$deviation$aad, 3)),
+      sprintf("%.2f", summary(via)$deviation$max_change)
+    )
+  ),
+  col.names = c("", "Direct route", "Via correlation")
+)
+```
+
+On the direct route the change that is needed is small in absolute terms, since
+the smallest eigenvalue is `r round(min(eigen(G)$values), 3)` against variances
+up to `r max(diag(G))`, but it falls on the traits with the small variances. The variance of the calving interval (CI) changes by
+`r round(100 * summary(direct)$variances["CI", "relative"])`%, while that of
+protein percentage changes by
+`r round(100 * summary(direct)$variances["APROPER", "relative"], 1)`%. A
+correlation changes by up to
+`r sprintf("%.2f", summary(direct)$correlation$max_change)`, against
+`r sprintf("%.2f", summary(via)$deviation$max_change)` on the correlation route. That
+route does not care about scale: it keeps every heritability exactly.
+
+The distance is in the units of the matrix, so the large variances dominate it:
+
+```{r wide-shares}
+low <- names(h2)[h2 <= 0.02]
+share <- function(change) 100 * sum(change[low, ]^2) / sum(change^2)
+round(c(
+  direct = share(as.matrix(direct) - G),
+  via_correlation = share(G_via - G)
+))
+```
+
+That is the percentage of the squared distance that lies in the rows and
+columns of the `r length(low)` traits with a heritability of at most 0.02. On
+the direct route their variances change the most, by up to
+`r round(100 * max(summary(direct)$variances$relative))`%, yet they account for
+only a small part of the distance. A distance in absolute units therefore says
+little about what happens to the small variances, and with variances like these
+it is not a guide to choosing a route.
+
+## Things to consider
+
+**What must stay fixed?** If the variances are inputs you want to keep, the
+correlation route does that by construction. You can also keep them on the
+direct route, by giving the diagonal a multiplier of 0 with
+`weights_hadamard(multipliers = )`. Check `converged` when you do. Holding
+elements fixed needs more iterations, and bending may not converge:
+
+```{r fixed-diagonal}
+fit_f <- bend(V, weights = weights_hadamard(multipliers = 1 - diag(5), scale = FALSE))
+fit_f[c("converged", "iterations")]
+round(diag(as.matrix(fit_f)), 2)
+```
+
+Here it converged after `r fit_f$iterations` iterations, against
+`r fit_v$iterations` without the multipliers, and the variances did not change.
+
+**Units.** The condition number and the tolerances, such as `eps` and
+`max_condition`, are in the units of the matrix. Take a well-conditioned
+covariance matrix and change the units of one trait, say from kilograms to
+grams:
+
+```{r units}
+condition_number <- function(x) {
+  ev <- eigen(x, symmetric = TRUE, only.values = TRUE)$values
+  max(ev) / min(ev)
+}
+
+V_ok <- as.matrix(bend(
+  V,
+  method = method_jorjani(eps = 0.8),
+  control = bend_control(max_condition = 1000)
+))
+D <- diag(c(1, 1, 1, 1, 1000))
+V_grams <- D %*% V_ok %*% D
+
+c(
+  covariance = condition_number(V_ok),
+  covariance_other_units = condition_number(V_grams),
+  correlation = condition_number(stats::cov2cor(V_ok)),
+  correlation_other_units = condition_number(stats::cov2cor(V_grams))
+)
+```
+
+The condition number of the covariance matrix changes by a factor of about
+`r format(signif(condition_number(V_grams) / condition_number(V_ok), 2), big.mark = ",", scientific = FALSE)`,
+and that of the correlation matrix does not change at all. The same applies to
+a default such as `eps = 1e-4`, which is a different fraction of each matrix:
+the direct route above ended with a condition number of about
+`r format(signif(summary(fit_v)$condition[["after"]], 2), big.mark = ",", scientific = FALSE)`
+and the correlation route with about
+`r format(signif(summary(fit_r)$condition[["after"]], 2), big.mark = ",", scientific = FALSE)`.
+`vignette("condition-number")` explains how to choose these limits. On the
+correlation scale they mean the same for every trait.
+
+**Weights.** A weight method acts on the elements the route is allowed to
+change. On the correlation route the diagonal is fixed, because it is known
+exactly, so weights such as `weights_hadamard(n = )` apply to the correlations
+only.
+
+**Size of the change.** On the covariance scale, the correlation route moves
+the covariances further from the input than the direct route does:
+
+```{r distance}
+c(
+  direct = summary(fit_v)$distance[["total"]],
+  via_correlation = sqrt(sum((V_r - V)^2))
+)
+```
+
+That is expected: the correlation route is constrained to keep the variances,
+so it has less freedom. A smaller distance on the direct route is therefore not
+a reason to prefer it.
+
+## Reading summary() to compare the routes
+
+`summary()` describes one route at a time:
+
+```{r summaries}
+summary(fit_v)
+summary(fit_r)
+```
+
+The two summaries are on different scales, so compare like with like:
+
+| Question | Where to look |
+|---|---|
+| Did the correlations change much? | `correlation` for the direct route and `deviation` for the correlation route. Both are on the correlation scale, so they are comparable. |
+| Did the variances move? | `variances`, for the direct route. On the correlation route they are fixed. |
+| How far is the covariance matrix from the input? | `distance` for the direct route. For the correlation route, compute `V_r - V` yourself, as above. |
+
+Do not compare the `distance` of the two summaries. The one for the correlation
+route is the distance between correlation matrices. Its `relative` value is
+also smaller than the relative change of the correlations alone, because the
+unit diagonal, which cannot change, is part of the matrix. `?summary.bend`
+explains each statistic.
+
+None of these numbers says how much change is acceptable. That depends on what
+your analysis needs, so the summary shows you the cost of each route and the
+choice stays with you.
+
+## Summary
+
+- Bend the covariance matrix directly, or bend its correlation matrix and scale
+  back with `cor2cov()`. Both give a positive-definite matrix.
+- The direct route may change the variances. The correlation route keeps them,
+  and you can also keep them on the direct route with multipliers of 0 on the
+  diagonal.
+- Tolerances and the condition number depend on the units of the matrix. The
+  correlation scale is unit-free.
+- Compare the routes on the correlation scale, check the variances separately,
+  and do not compare `distance` across routes.
