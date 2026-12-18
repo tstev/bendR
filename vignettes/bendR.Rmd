@@ -146,6 +146,38 @@ change where the estimates are least reliable, but it doesn't make it
 smaller. How much the result depends on this choice is worth checking; see
 the last section.
 
+## Plot the result
+
+`plot()` shows where bending changed the matrix. It needs the ggplot2
+package. With `type = "difference"` it shows the result minus the input, as
+a heat map of the lower triangle. Negative changes are purple and positive
+ones amber:
+
+```{r plot-setup, include = FALSE}
+has_ggplot2 <- rlang::is_installed("ggplot2")
+```
+
+```{r plot-difference, eval = has_ggplot2, fig.width = 7, fig.height = 5, fig.alt = c("Heat map of the change from bending RG without weights. The changes are small and mostly in the row of CI, the largest a fall of the correlation of CI with FSTC.", "Heat map of the change from bending RG with weights. The correlation of CI with FSTC barely changes, and the other correlations of CI change much more, down to -0.54.")}
+plot(fit, type = "difference")
+plot(fit_w, type = "difference")
+```
+
+Without weights, most of the change is in the row of `CI`, and the largest
+is the fall of its correlation with `FSTC`. With weights, that correlation
+stays, and the other correlations of `CI` take up the change. Each plot
+scales its colours to its own largest change, so compare the legends too.
+
+`type = "eigen"` shows the eigenvalues before and after bending, on a scale
+that is linear around 0 and logarithmic further out. Bending lifted the three
+negative eigenvalues just above 0 and left the others almost as they were:
+
+```{r plot-eigen, eval = has_ggplot2, fig.width = 7, fig.height = 4.5, fig.alt = "The 14 eigenvalues of RG before and after bending, from the largest to the smallest. The three negative eigenvalues before bending are just above 0 after it; the others barely change."}
+plot(fit, type = "eigen")
+```
+
+`plot(fit)` shows the input and the result side by side; see
+`?autoplot.bend` for all the types.
+
 ## Check the condition number
 
 A matrix can be PD and still be nearly singular, which makes it unstable to
@@ -374,6 +406,8 @@ tries fills that differ between them, and the bends can run in parallel; see
 - Weight the bending with `weights_hadamard(se = )` or `n = ` so that
   reliable elements change less. Look at the standard errors first; see
   `vignette("weighting")`.
+- See where bending changed the matrix with `plot(fit, type = "difference")`,
+  and the eigenvalues with `type = "eigen"`.
 - Bound the condition number with `bend_control(max_condition = )`, and choose
   `eps` of the bend method to match.
 - Set `bend_control(digits = )` to the number of digits you will write the

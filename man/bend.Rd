@@ -216,6 +216,13 @@ fit <- bend(RG_gaps, fill = fill_mean())
 fit$filled["MAS", "MY305"]
 fit$result["MAS", "MY305"]
 
+# Plot the input and the result side by side, and the change
+if (rlang::is_installed("ggplot2")) {
+  fit <- bend(V)
+  plot(fit)
+  plot(fit, type = "difference")
+}
+
 }
 \seealso{
 \code{\link[=is_pd]{is_pd()}} to check a matrix, \code{\link[=summary.bend]{summary.bend()}} for how much bending
@@ -225,6 +232,7 @@ elements, \code{vignette("bendR")} for a worked example, and
 \link{bendR-extending} to write your own bend or weight method.
 
 Other bending functions:
+\code{\link[=autoplot.bend]{autoplot.bend()}},
 \code{\link[=bend_control]{bend_control()}},
 \code{\link[=bend_sensitivity]{bend_sensitivity()}},
 \code{\link[=fill_missing]{fill_missing()}},

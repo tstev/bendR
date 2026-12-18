@@ -54,6 +54,15 @@ fit
 #> [5,]  37.07  44.54  79.47  90.83 103.17
 ```
 
+`plot()` shows the input and the bent matrix side by side, on the
+correlation scale:
+
+``` r
+plot(fit)
+```
+
+<img src="man/figures/README-usage-plot-1.png" alt="Heat maps of the lower triangle of V and of the bent matrix, on the correlation scale. Bending lowers the largest correlations, e.g. from 0.95 to 0.87 or 0.90." width="100%" />
+
 ## Learn more
 
 - `vignette("bendR")` starts from this example and then works through a

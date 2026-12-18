@@ -24,6 +24,7 @@ reference:
   - bend
   - bend_control
   - summary.bend
+  - autoplot.bend
   - bend_sensitivity
 
 - title: Bend methods

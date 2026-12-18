@@ -15,10 +15,12 @@ Depends:
     R (>= 4.1.0)
 LazyData: true
 Suggests:
+    ggplot2 (>= 3.5.0),
     knitr,
     mirai (>= 2.3.0),
     rmarkdown,
     rprojroot,
+    scales (>= 1.3.0),
     spelling,
     testthat (>= 3.3.0),
     withr

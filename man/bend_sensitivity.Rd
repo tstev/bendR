@@ -208,6 +208,7 @@ bend_sensitivity(
 \code{\link[=summary.bend]{summary.bend()}} for how much one bend changed the matrix.
 
 Other bending functions:
+\code{\link[=autoplot.bend]{autoplot.bend()}},
 \code{\link[=bend]{bend()}},
 \code{\link[=bend_control]{bend_control()}},
 \code{\link[=fill_missing]{fill_missing()}},

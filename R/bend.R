@@ -189,6 +189,13 @@
 #' fit$filled["MAS", "MY305"]
 #' fit$result["MAS", "MY305"]
 #'
+#' # Plot the input and the result side by side, and the change
+#' if (rlang::is_installed("ggplot2")) {
+#'   fit <- bend(V)
+#'   plot(fit)
+#'   plot(fit, type = "difference")
+#' }
+#'
 #' @export
 bend <- function(
   mat,

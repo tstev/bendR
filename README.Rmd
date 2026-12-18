@@ -55,6 +55,13 @@ fit <- bend(V)
 fit
 ```
 
+`plot()` shows the input and the bent matrix side by side, on the correlation
+scale:
+
+```{r usage-plot, fig.alt = "Heat maps of the lower triangle of V and of the bent matrix, on the correlation scale. Bending lowers the largest correlations, e.g. from 0.95 to 0.87 or 0.90.", fig.width = 7, fig.height = 4}
+plot(fit)
+```
+
 ## Learn more
 
 - `vignette("bendR")` starts from this example and then works through a
