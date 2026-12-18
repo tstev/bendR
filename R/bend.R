@@ -8,7 +8,8 @@
 #'
 #' [bend()] repeats a bend method until the matrix is positive-definite, or
 #' until it reaches the maximum number of iterations. [bend_control()] sets
-#' the limits, and can also ask for a well-conditioned result. Rounding can
+#' the limits, and can also ask for a well-conditioned result. A bend method
+#' can ask to go on until it has converged. Rounding can
 #' undo a bend, so if you use the result with a limited number of digits, set
 #' `bend_control(digits = )`.
 #'
@@ -55,8 +56,10 @@
 #'   * `positive_definite`: whether all eigenvalues of `result` are above
 #'     `bend_control(tol = )`, the rule of [is_pd()].
 #'   * `converged`: whether `result` is positive-definite and, with
-#'     `max_condition`, has a condition number of at most that limit. Without
-#'     `max_condition` it equals `positive_definite`; see [bend_control()].
+#'     `max_condition`, has a condition number of at most that limit. A bend
+#'     method that runs to convergence must also have converged. Without
+#'     `max_condition` or such a method it equals
+#'     `positive_definite`; see [bend_control()].
 #'   * `type`: the matrix type used, `"V"` or `"R"`.
 #'   * `method`, `weights`, `fill`: the calls that created the bend, weight
 #'     and fill methods, such as `method_jorjani()`.
@@ -243,6 +246,7 @@ bend <- function(
   # with the default update the state is the multipliers; with a custom
   # `update()` they aren't known
   multipliers <- if (is.null(weights$update)) weights_state
+  check_method_weights(method, weights, mat, multipliers, call)
 
   max_correlation <- control$max_correlation
   # reported in the result, and never capped
@@ -328,10 +332,17 @@ bend <- function(
   step <- step_caller(method, labels)
   update <- update_caller(weights, labels)
 
+  # whether the bend method says it is done; a method that doesn't say so is
+  # done as soon as the result is, and so is the input before any step
+  method_done <- TRUE
+
   # the stopping rule: see bend_done() and bend_stalled()
-  while (!bend_done(ev, control) && iterations < control$max_iter) {
+  while (
+    !bend_done(ev, control, method_done) && iterations < control$max_iter
+  ) {
     out <- step(current, type, state)
     state <- out[["state"]]
+    method_done <- out[["done"]]
     nxt <- update(current, out[["target"]], weights_state)
     if (identical(type, "R")) {
       nxt <- rescale_correlation(nxt, iterations + 1L, method)
@@ -357,7 +368,7 @@ bend <- function(
     }
   }
 
-  converged <- bend_done(ev, control)
+  converged <- bend_done(ev, control, method_done)
   if (!converged) {
     warn_not_converged(
       ev,
@@ -365,6 +376,7 @@ bend <- function(
       if (!is.null(digits)) eigenvalues(current),
       iterations,
       stalled,
+      method_done,
       multipliers,
       method,
       weights,
@@ -477,6 +489,42 @@ rescale_correlation <- function(x, iteration, method) {
   stats::cov2cor(x)
 }
 
+# a bend method with `weights = "none"` only works when the update moves every
+# element fully to the target. That is the default update with every
+# off-diagonal multiplier 1, as with weights_none(). The effect is checked,
+# not the weight method, so equivalent weights pass
+check_method_weights <- function(method, weights, mat, multipliers, call) {
+  if (identical(method$weights, "any")) {
+    return(invisible(NULL))
+  }
+
+  full <- !is.null(multipliers) &&
+    all(
+      matrix(multipliers, nrow = nrow(mat), ncol = ncol(mat))[
+        row(mat) != col(mat)
+      ] ==
+        1
+    )
+  if (full) {
+    return(invisible(NULL))
+  }
+
+  problem <- if (is.null(multipliers)) {
+    "{.code {call_label(weights$call)}} has its own {.fn update}."
+  } else {
+    "{.code {call_label(weights$call)}} moves some elements only part of the way to the target."
+  }
+
+  cli::cli_abort(
+    c(
+      "{.arg method}, {.code {call_label(method$call)}}, only works with {.code weights = weights_none()}.",
+      "x" = problem,
+      "i" = "The bend method needs every element to move fully to its target in each iteration."
+    ),
+    call = call
+  )
+}
+
 # off-diagonal elements the weight method keeps fixed (a multiplier of 0), or
 # NULL when the multipliers aren't known (`NULL`, with a custom `update()`)
 fixed_elements <- function(mat, multipliers) {
@@ -548,6 +596,7 @@ warn_not_converged <- function(
   ev_unrounded,
   iterations,
   stalled,
+  method_done,
   multipliers,
   method,
   weights,
@@ -571,7 +620,12 @@ warn_not_converged <- function(
     "Bending with {methods} didn't converge in {iterations} iteration{?s}."
   }
 
-  reason <- if (positive_definite) {
+  # positive-definite, and well-conditioned with max_condition
+  result_done <- bend_done(ev, control)
+
+  reason <- if (result_done && !method_done) {
+    "The result is positive-definite, but the bend method hasn't reached its own convergence criterion."
+  } else if (positive_definite) {
     cli::format_inline(
       "The condition number of the result, {format_condition(condition_number(ev), 4)}, is above {.code max_condition = {control$max_condition}}."
     )
@@ -594,7 +648,10 @@ warn_not_converged <- function(
     if (!stalled) {
       "Increase {.arg max_iter} in {.fn bend_control}."
     },
-    if (stalled && positive_definite) {
+    if (stalled && result_done && !method_done) {
+      "The matrix no longer changes, so the convergence criterion of the bend method may be stricter than rounding errors allow. Loosen its tolerance."
+    },
+    if (stalled && positive_definite && !result_done) {
       "The bend method doesn't lower the condition number any further. Use a bend method with a higher floor for the eigenvalues, or a larger {.arg max_condition}."
     },
     if (undone_by_rounding) {
@@ -663,16 +720,17 @@ dominated_hint <- function(multipliers) {
   )
 }
 
-# The stopping rule of bend(), kept in one place so that it can be changed or
-# offered to bend methods later. Bending stops when the result is done, when
-# a step stalls, or after `control$max_iter` iterations. A result that isn't
-# positive-definite is never done, so a future rule, e.g. one that runs a
-# method to convergence, can only add conditions.
+# The stopping rule of bend(), kept in one place. Bending stops when the
+# result is done, when a step stalls, or after `control$max_iter` iterations.
+# A bend method can ask for more with `done` in the result of its `step()`,
+# for example to run to convergence. It can only add a condition, because a
+# result that isn't positive-definite is never done.
 
 # done: the (rounded) result is positive-definite and, with max_condition,
-# well-conditioned
-bend_done <- function(ev, control) {
-  is_pd_values(ev, control$tol) &&
+# well-conditioned, and the bend method says it is done (`method_done`)
+bend_done <- function(ev, control, method_done = TRUE) {
+  method_done &&
+    is_pd_values(ev, control$tol) &&
     (is.null(control$max_condition) ||
       condition_number(ev) <= control$max_condition)
 }

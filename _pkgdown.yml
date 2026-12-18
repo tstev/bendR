@@ -28,7 +28,7 @@ reference:
   - bend_sensitivity
 
 - title: Bend methods
-  desc: How a positive-definite target is proposed in each iteration.
+  desc: How a target is proposed in each iteration.
   contents:
   - method_jorjani
   - method_schaeffer

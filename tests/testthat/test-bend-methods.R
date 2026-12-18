@@ -113,6 +113,81 @@ test_that("each step() gets the state the previous one returned", {
   expect_null(received[[2]])
 })
 
+test_that("a step() that isn't done keeps bend() going", {
+  fit <- bend(V, method = method_done_after(3L), control = no_trace)
+  expect_identical(fit$iterations, 3L)
+  expect_identical(fit$converged, TRUE)
+
+  # a step() without `state` can say it too
+  stateless <- new_bend_method(step = function(mat) {
+    list(target = schaeffer_target(mat), state = NULL, done = TRUE)
+  })
+  fit <- bend(V, method = stateless, control = no_trace)
+  expect_identical(fit$iterations, 1L)
+})
+
+test_that("`done` of a step() must be TRUE or FALSE", {
+  method_bad_done <- function() {
+    new_bend_method(step = function(mat) {
+      list(target = schaeffer_target(mat), state = NULL, done = NA)
+    })
+  }
+
+  expect_snapshot(bend(V, method = method_bad_done()), error = TRUE)
+})
+
+test_that("bend() warns when it stops before the method is done", {
+  expect_snapshot(
+    fit <- bend(
+      V,
+      method = method_done_after(5L),
+      control = bend_control(max_iter = 3, trace = FALSE)
+    ),
+    cnd_class = TRUE
+  )
+  expect_identical(fit$positive_definite, TRUE)
+  expect_identical(fit$converged, FALSE)
+
+  expect_snapshot(
+    fit <- bend(
+      V,
+      method = method_done_after(Inf, growth = 1),
+      control = no_trace
+    ),
+    cnd_class = TRUE
+  )
+})
+
+test_that("a method with `weights = \"none\"` only takes full steps", {
+  method_full <- function() {
+    new_bend_method(step = schaeffer_target, weights = "none")
+  }
+
+  expect_identical(
+    bend(V, method = method_full(), control = no_trace)$iterations,
+    1L
+  )
+  equal_counts <- weights_hadamard(n = matrix(10, 5, 5))
+  expect_identical(
+    bend(
+      V,
+      method = method_full(),
+      weights = equal_counts,
+      control = no_trace
+    )$iterations,
+    1L
+  )
+
+  weights_own <- function() {
+    new_weight_method(init = \() NULL, update = \(mat, target) target)
+  }
+  expect_snapshot(
+    bend(V, method = method_full(), weights = weights_own()),
+    error = TRUE,
+    cnd_class = TRUE
+  )
+})
+
 test_that("init() of a bend method is told which elements were filled", {
   seen <- NULL
   spy <- new_bend_method(
@@ -227,6 +302,7 @@ test_that("bend method constructors check their input", {
   expect_snapshot(error = TRUE, {
     new_bend_method(step = "not a function")
     new_bend_method(step = \(mat) NULL, supports = "C")
+    new_bend_method(step = \(mat) NULL, weights = "some")
   })
 })
 

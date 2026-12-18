@@ -8,6 +8,47 @@
       x It returned a double matrix.
       i Return the state for the next call as `state`, or remove the `state` argument and return the target matrix.
 
+# `done` of a step() must be TRUE or FALSE
+
+    Code
+      bend(V, method = method_bad_done())
+    Condition
+      Error in `method_bad_done()`:
+      ! `step()` of the bend method must return the target matrix or `list(target = , state = )`.
+      x Its `done` must be `TRUE` or `FALSE`, not `NA`.
+      i Return `done = FALSE` until the bend method has converged, and `done = TRUE` from then on.
+
+# bend() warns when it stops before the method is done
+
+    Code
+      fit <- bend(V, method = method_done_after(5L), control = bend_control(max_iter = 3,
+        trace = FALSE))
+    Condition <bendR_warning_max_iter>
+      Warning in `bend()`:
+      Bending with `method_done_after(5L)` and `weights_none()` didn't converge in 3 iterations.
+      x The result is positive-definite, but the bend method hasn't reached its own convergence criterion.
+      i Increase `max_iter` in `bend_control()`.
+
+---
+
+    Code
+      fit <- bend(V, method = method_done_after(Inf, growth = 1), control = no_trace)
+    Condition <bendR_warning_stalled>
+      Warning in `bend()`:
+      Bending with `method_done_after(Inf, growth = 1)` and `weights_none()` stalled at iteration 2 before converging.
+      x The result is positive-definite, but the bend method hasn't reached its own convergence criterion.
+      i The matrix no longer changes, so the convergence criterion of the bend method may be stricter than rounding errors allow. Loosen its tolerance.
+
+# a method with `weights = "none"` only takes full steps
+
+    Code
+      bend(V, method = method_full(), weights = weights_own())
+    Condition <rlang_error>
+      Error in `bend()`:
+      ! `method`, `method_full()`, only works with `weights = weights_none()`.
+      x `weights_own()` has its own `update()`.
+      i The bend method needs every element to move fully to its target in each iteration.
+
 # bend method constructors check their input
 
     Code
@@ -20,6 +61,12 @@
     Condition
       Error in `new_bend_method()`:
       ! `supports` must be one of "V" or "R", not "C".
+    Code
+      new_bend_method(step = function(mat) NULL, weights = "some")
+    Condition
+      Error in `new_bend_method()`:
+      ! `weights` must be one of "any" or "none", not "some".
+      i Did you mean "none"?
 
 # bend methods only support the declared types
 

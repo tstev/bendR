@@ -54,3 +54,20 @@ method_relative_clip <- function(eps = 1e-3) {
     }
   )
 }
+
+# Floors the eigenvalues at 1e-3 times `growth` to the power of the number of
+# steps so far, counted in the state, and says it is done only after `steps`
+# steps. With `growth = 1` the target of a positive-definite result is the
+# result itself, so bending stalls
+method_done_after <- function(steps, growth = 2) {
+  force(steps)
+  force(growth)
+  new_bend_method(
+    init = \() 0L,
+    step = function(mat, state) {
+      eig <- eigen(mat, symmetric = TRUE)
+      target <- reconstruct(eig, pmax(eig$values, 1e-3 * growth^state))
+      list(target = target, state = state + 1L, done = state + 1L >= steps)
+    }
+  )
+}

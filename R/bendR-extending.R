@@ -5,7 +5,7 @@
 #' re-implement the shared work:
 #'
 #' * A **bend method**, created with [new_bend_method()], proposes a
-#'   positive-definite *target* from the current matrix.
+#'   *target* from the current matrix.
 #' * A **weight method**, created with [new_weight_method()], decides how far
 #'   each element moves towards the target.
 #' * A **fill method**, created with [new_fill_method()], proposes a value
@@ -16,9 +16,10 @@
 #'   `bend_control(max_correlation = )`, decides when to stop and builds the
 #'   result.
 #'
-#' Any bend method works with any weight method and any fill method. This
-#' page is the full contract for the functions you give [new_bend_method()],
-#' [new_weight_method()] and [new_fill_method()].
+#' Any bend method works with any weight method and any fill method, unless
+#' it declares `weights = "none"` (see "Methods that do their own
+#' weighting"). This page is the full contract for the functions you give
+#' [new_bend_method()], [new_weight_method()] and [new_fill_method()].
 #' `vignette("extending-bendR")` writes methods step by step.
 #'
 #' New features of this interface come as optional arguments of the
@@ -36,10 +37,12 @@
 #' state   <- init(mat = input, type = type, missing = missing)  # bend method
 #' weights <- init(mat = input, type = type, missing = missing)  # weight method
 #' current <- input
-#' while (current isn't positive-definite, or max_condition isn't met,
-#'        and fewer than max_iter iterations ran) {
+#' done    <- TRUE
+#' while (current isn't positive-definite, or max_condition isn't met, or
+#'        not done, and fewer than max_iter iterations ran) {
 #'   out     <- step(mat = current, type = type, state = state)
 #'   state   <- out$state                      # passed to the next step()
+#'   done    <- out$done                       # TRUE if step() doesn't say
 #'   current <- update(mat = current, target = out$target, state = weights)
 #'   # bend() rescales "R" to a unit diagonal, symmetrises, and caps
 #'   # correlations with max_correlation
@@ -55,7 +58,7 @@
 #'
 #' | Function | Called | Arguments it can have | Returns |
 #' |---|---|---|---|
-#' | `step()` | every iteration | `mat` (required), `type`, `state` | the target, or `list(target = , state = )` if it has `state` |
+#' | `step()` | every iteration | `mat` (required), `type`, `state` | the target, or `list(target = , state = )` if it has `state`, optionally with `done` |
 #' | `init()` of a bend method | once, before the first iteration | `mat`, `type`, `missing` | the state of the first `step()` |
 #' | `init()` of a weight method | once, before the first iteration | `mat`, `type`, `missing` | the state of the weight method, which is the multipliers with the default update |
 #' | `update()` | every iteration | `mat` and `target` (required), `state` | the next weighted matrix |
@@ -78,6 +81,9 @@
 #'   without `init()`); for `update()`, the result of the weight method's
 #'   `init()`, the same in every iteration.
 #' * `target`: the target proposed by `step()`.
+#'
+#' The result of `step()` can have `done`, `TRUE` or `FALSE`, besides `target`
+#' and `state`; see "Stopping".
 #'
 #' [bend()] passes each function only the arguments it has, so list only the
 #' ones you need; a function with `...` receives them all. A function must not
@@ -125,6 +131,27 @@
 #' A weight method's state can't change, because `update()` gets the result of
 #' `init()` in every iteration.
 #'
+#' The state of a bend method can change in every iteration.
+#' `vignette("extending-bendR")` has an example, Dykstra's correction of
+#' Higham's alternating projections.
+#'
+#' @section Stopping:
+#'
+#' [bend()] stops as soon as the matrix is positive-definite and meets
+#' `bend_control(max_condition = )`. That suits a method whose result is the
+#' first such matrix, but not an iterative algorithm whose result is the
+#' matrix it converges to. Such a method returns `done = FALSE` from `step()`
+#' until it has converged, by a criterion of its own, such as that the matrix
+#' no longer changes, and `done = TRUE` from then on. A `step()` that doesn't
+#' return `done` is done in every iteration.
+#'
+#' `done` can only make [bend()] go on. The result must still be
+#' positive-definite and meet `max_condition`, and [bend()] still stops after
+#' `bend_control(max_iter = )` iterations, or when a step no longer changes
+#' the matrix. If it stops before the method is done, it warns, and
+#' `converged` in its result is `FALSE`. Before the first iteration no step
+#' has run, so a positive-definite input is returned as it is.
+#'
 #' @section Correlation matrices:
 #'
 #' A correlation matrix keeps its unit diagonal. After each update, [bend()]
@@ -167,6 +194,12 @@
 #' next matrix as its target, and is used with the default
 #' `weights = weights_none()`, which moves the matrix fully to the target.
 #' Combined with another weight method, the change would be weighted twice.
+#'
+#' Declare such a method with `weights = "none"` in [new_bend_method()]. Then
+#' [bend()] stops with an error unless the weights move every element fully
+#' to the target, which takes the default update with every off-diagonal
+#' multiplier 1, as with [weights_none()]. Do the same for a method whose
+#' algorithm needs full steps, such as alternating projections.
 #'
 #' @section Condition number:
 #'

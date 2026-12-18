@@ -2,11 +2,11 @@
 #'
 #' Use `new_bend_method()` to add your own way of making a matrix
 #' positive-definite. In each iteration, [bend()] calls `step()` to propose a
-#' positive-definite *target* from the current matrix, and moves the matrix
-#' towards it with the weight method. A correlation matrix is then rescaled
-#' to a unit diagonal by [bend()] itself, so one method works for both matrix
-#' types. The built-in methods, [method_jorjani()], [method_scaled_clip()] and
-#' [method_schaeffer()], are built the same way.
+#' *target* from the current matrix, usually a positive-definite one, and
+#' moves the matrix towards it with the weight method. A correlation matrix is
+#' then rescaled to a unit diagonal by [bend()] itself, so one method works for
+#' both matrix types. The built-in methods, [method_jorjani()],
+#' [method_scaled_clip()] and [method_schaeffer()], are built the same way.
 #'
 #' [bendR-extending] has the full contract for `step()` and `init()`, and
 #' `vignette("extending-bendR")` writes methods step by step.
@@ -14,7 +14,9 @@
 #' @param step A function proposing the target. It has the argument `mat`,
 #'   the current matrix, and can have `type` and `state`. It returns the
 #'   target matrix, or, if it has `state`, `list(target = , state = )` with
-#'   the state for the next call.
+#'   the state for the next call. The list can also have `done`, `TRUE` or
+#'   `FALSE`. With `FALSE`, [bend()] goes on even when the matrix is
+#'   positive-definite, for example to run the method to convergence.
 #' @param init `NULL`, or a function computing the state of the first call of
 #'   `step()`. It is called once, before the first iteration, and can have
 #'   `mat`, the input matrix, `type`, and `missing`, a logical matrix that is
@@ -23,6 +25,12 @@
 #'   `"R"` (correlation) or both. If `NULL` (the default), both. This
 #'   declares what the method can bend, unlike the `type` argument of
 #'   [bend()], which is the type of one matrix.
+#' @param weights The weight methods the method works with, `"any"` (the
+#'   default) or `"none"`. With `"none"`, [bend()] stops with an error unless
+#'   the weights move every element fully to the target, as
+#'   [weights_none()] does. Use it for a method that weights the change
+#'   itself, or whose algorithm needs full steps, such as alternating
+#'   projections.
 #' @param call The call shown in messages about the method and stored in the
 #'   result of [bend()]. The default, the call that created the method, such as
 #'   `method_clip(floor = 0.001)`, rarely needs changing.
@@ -64,12 +72,15 @@
 #'
 #' # `init()` and a `state` argument let a method remember the input; see
 #' # vignette("extending-bendR") for examples
+#' # and one whose state changes in every iteration, with a `step()` that
+#' # returns `done = FALSE` until the matrix no longer changes
 #'
 #' @export
 new_bend_method <- function(
   step,
   init = NULL,
   supports = NULL,
+  weights = "any",
   call = rlang::caller_call()
 ) {
   # the call that created the method, for messages and the result
@@ -94,6 +105,7 @@ new_bend_method <- function(
   if (length(supports) == 0L) {
     cli::cli_abort("{.arg supports} must contain {.val V}, {.val R} or both.")
   }
+  weights <- rlang::arg_match(weights, c("any", "none"))
 
   step_args <- plugin_args(step, c("mat", "type", "state"))
 
@@ -109,6 +121,7 @@ new_bend_method <- function(
         plugin_args(init, c("mat", "type", "missing"))
       },
       supports = supports,
+      weights = weights,
       call = call
     ),
     class = "bendR_method"
@@ -134,10 +147,11 @@ call_init <- function(method, mat, type, missing, labels, call) {
 # built once, before the iterations, as it is called in each of them.
 #
 # A step without a `state` argument can return the target itself. A step with
-# one must return `list(target = , state = )`. The shape is checked at every
-# call, because a step can return a different shape in a later iteration,
-# e.g. without `state`, which would otherwise be lost. The test is cheap; the
-# error is only built when it fails.
+# one must return `list(target = , state = )`, optionally with `done`. The
+# shape is checked at every call, because a step can return a different shape
+# in a later iteration, such as one without `state`, which would be lost.
+# The test is cheap; the error is only built when it fails. The result always
+# has `done`, which is `TRUE` when the step didn't return it.
 step_caller <- function(method, labels) {
   call <- method$call
   step <- plugin_caller(
@@ -152,9 +166,11 @@ step_caller <- function(method, labels) {
     out <- step(list(mat = mat, type = type, state = state))
 
     if (!method$stateful && !is.list(out)) {
-      out <- list(target = out, state = NULL)
+      out <- list(target = out, state = NULL, done = TRUE)
     } else if (!is_step_result(out)) {
       check_step_result(out, method$stateful, labels$step, call)
+    } else if (length(out) == 2L) {
+      out[["done"]] <- TRUE
     }
 
     check_returned_matrix(
@@ -168,11 +184,23 @@ step_caller <- function(method, labels) {
   }
 }
 
-# `list(target = , state = )`, in either order
+# `list(target = , state = )`, in any order, optionally with `done`, which is
+# `TRUE` or `FALSE`
 is_step_result <- function(out) {
-  is.list(out) &&
-    length(out) == 2L &&
-    !anyNA(match(c("target", "state"), names(out)))
+  if (!is.list(out)) {
+    return(FALSE)
+  }
+  n <- length(out)
+  if (n == 2L) {
+    return(!anyNA(match(c("target", "state"), names(out))))
+  }
+  n == 3L &&
+    !anyNA(match(c("target", "state", "done"), names(out))) &&
+    is_done(out[["done"]])
+}
+
+is_done <- function(x) {
+  is.logical(x) && length(x) == 1L && !is.na(x)
 }
 
 check_step_result <- function(out, stateful, what, call) {
@@ -182,16 +210,29 @@ check_step_result <- function(out, stateful, what, call) {
 
   expected <- c("target", "state")
   nms <- names(out)
+  only_done <- FALSE
 
   problem <- if (!is.list(out)) {
     cli::format_inline("It returned {obj_type_friendly(out)}.")
   } else {
     missing <- setdiff(expected, nms)
-    extra <- setdiff(nms, expected)
+    extra <- setdiff(nms, c(expected, "done"))
+    bad_done <- "done" %in% nms && !is_done(out[["done"]])
+    only_done <- bad_done &&
+      !length(missing) &&
+      !length(extra) &&
+      !anyDuplicated(nms)
     c(
       if (length(missing)) cli::format_inline("It lacks {.code {missing}}."),
       if (length(extra)) cli::format_inline("It also has {.code {extra}}."),
-      if (!length(missing) && !length(extra)) "It has a name more than once."
+      if (bad_done) {
+        cli::format_inline(
+          "Its {.code done} must be {.code TRUE} or {.code FALSE}, not {obj_type_friendly(out[['done']])}."
+        )
+      },
+      if (!length(missing) && !length(extra) && !bad_done) {
+        "It has a name more than once."
+      }
     )
   }
 
@@ -201,6 +242,9 @@ check_step_result <- function(out, stateful, what, call) {
   } else {
     must <- "{what} must return the target matrix or {.code list(target = , state = )}."
     hint <- "Use {.code state = NULL} when the next call needs nothing from this one."
+  }
+  if (only_done) {
+    hint <- "Return {.code done = FALSE} until the bend method has converged, and {.code done = TRUE} from then on."
   }
 
   cli::cli_abort(

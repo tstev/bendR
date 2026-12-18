@@ -8,7 +8,7 @@
 re-implement the shared work:
 \itemize{
 \item A \strong{bend method}, created with \code{\link[=new_bend_method]{new_bend_method()}}, proposes a
-positive-definite \emph{target} from the current matrix.
+\emph{target} from the current matrix.
 \item A \strong{weight method}, created with \code{\link[=new_weight_method]{new_weight_method()}}, decides how far
 each element moves towards the target.
 \item A \strong{fill method}, created with \code{\link[=new_fill_method]{new_fill_method()}}, proposes a value
@@ -20,9 +20,10 @@ diagonal after each update, caps correlations with
 result.
 }
 
-Any bend method works with any weight method and any fill method. This
-page is the full contract for the functions you give \code{\link[=new_bend_method]{new_bend_method()}},
-\code{\link[=new_weight_method]{new_weight_method()}} and \code{\link[=new_fill_method]{new_fill_method()}}.
+Any bend method works with any weight method and any fill method, unless
+it declares \code{weights = "none"} (see "Methods that do their own
+weighting"). This page is the full contract for the functions you give
+\code{\link[=new_bend_method]{new_bend_method()}}, \code{\link[=new_weight_method]{new_weight_method()}} and \code{\link[=new_fill_method]{new_fill_method()}}.
 \code{vignette("extending-bendR")} writes methods step by step.
 
 New features of this interface come as optional arguments of the
@@ -40,10 +41,12 @@ In outline, \code{\link[=bend]{bend()}} does this:
 state   <- init(mat = input, type = type, missing = missing)  # bend method
 weights <- init(mat = input, type = type, missing = missing)  # weight method
 current <- input
-while (current isn't positive-definite, or max_condition isn't met,
-       and fewer than max_iter iterations ran) \{
+done    <- TRUE
+while (current isn't positive-definite, or max_condition isn't met, or
+       not done, and fewer than max_iter iterations ran) \{
   out     <- step(mat = current, type = type, state = state)
   state   <- out$state                      # passed to the next step()
+  done    <- out$done                       # TRUE if step() doesn't say
   current <- update(mat = current, target = out$target, state = weights)
   # bend() rescales "R" to a unit diagonal, symmetrises, and caps
   # correlations with max_correlation
@@ -59,7 +62,7 @@ and 1 moves it fully to the target.
 \section{The functions}{
 \tabular{llll}{
    Function \tab Called \tab Arguments it can have \tab Returns \cr
-   \code{step()} \tab every iteration \tab \code{mat} (required), \code{type}, \code{state} \tab the target, or \code{list(target = , state = )} if it has \code{state} \cr
+   \code{step()} \tab every iteration \tab \code{mat} (required), \code{type}, \code{state} \tab the target, or \code{list(target = , state = )} if it has \code{state}, optionally with \code{done} \cr
    \code{init()} of a bend method \tab once, before the first iteration \tab \code{mat}, \code{type}, \code{missing} \tab the state of the first \code{step()} \cr
    \code{init()} of a weight method \tab once, before the first iteration \tab \code{mat}, \code{type}, \code{missing} \tab the state of the weight method, which is the multipliers with the default update \cr
    \code{update()} \tab every iteration \tab \code{mat} and \code{target} (required), \code{state} \tab the next weighted matrix \cr
@@ -85,6 +88,9 @@ without \code{init()}); for \code{update()}, the result of the weight method's
 \code{init()}, the same in every iteration.
 \item \code{target}: the target proposed by \code{step()}.
 }
+
+The result of \code{step()} can have \code{done}, \code{TRUE} or \code{FALSE}, besides \code{target}
+and \code{state}; see "Stopping".
 
 \code{\link[=bend]{bend()}} passes each function only the arguments it has, so list only the
 ones you need; a function with \code{...} receives them all. A function must not
@@ -136,6 +142,29 @@ target.
 
 A weight method's state can't change, because \code{update()} gets the result of
 \code{init()} in every iteration.
+
+The state of a bend method can change in every iteration.
+\code{vignette("extending-bendR")} has an example, Dykstra's correction of
+Higham's alternating projections.
+}
+
+\section{Stopping}{
+
+
+\code{\link[=bend]{bend()}} stops as soon as the matrix is positive-definite and meets
+\code{bend_control(max_condition = )}. That suits a method whose result is the
+first such matrix, but not an iterative algorithm whose result is the
+matrix it converges to. Such a method returns \code{done = FALSE} from \code{step()}
+until it has converged, by a criterion of its own, such as that the matrix
+no longer changes, and \code{done = TRUE} from then on. A \code{step()} that doesn't
+return \code{done} is done in every iteration.
+
+\code{done} can only make \code{\link[=bend]{bend()}} go on. The result must still be
+positive-definite and meet \code{max_condition}, and \code{\link[=bend]{bend()}} still stops after
+\code{bend_control(max_iter = )} iterations, or when a step no longer changes
+the matrix. If it stops before the method is done, it warns, and
+\code{converged} in its result is \code{FALSE}. Before the first iteration no step
+has run, so a positive-definite input is returned as it is.
 }
 
 \section{Correlation matrices}{
@@ -185,6 +214,12 @@ itself takes its weight data as arguments of its constructor, returns the
 next matrix as its target, and is used with the default
 \code{weights = weights_none()}, which moves the matrix fully to the target.
 Combined with another weight method, the change would be weighted twice.
+
+Declare such a method with \code{weights = "none"} in \code{\link[=new_bend_method]{new_bend_method()}}. Then
+\code{\link[=bend]{bend()}} stops with an error unless the weights move every element fully
+to the target, which takes the default update with every off-diagonal
+multiplier 1, as with \code{\link[=weights_none]{weights_none()}}. Do the same for a method whose
+algorithm needs full steps, such as alternating projections.
 }
 
 \section{Condition number}{

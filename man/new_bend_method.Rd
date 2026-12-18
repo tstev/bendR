@@ -8,6 +8,7 @@ new_bend_method(
   step,
   init = NULL,
   supports = NULL,
+  weights = "any",
   call = rlang::caller_call()
 )
 }
@@ -15,7 +16,9 @@ new_bend_method(
 \item{step}{A function proposing the target. It has the argument \code{mat},
 the current matrix, and can have \code{type} and \code{state}. It returns the
 target matrix, or, if it has \code{state}, \code{list(target = , state = )} with
-the state for the next call.}
+the state for the next call. The list can also have \code{done}, \code{TRUE} or
+\code{FALSE}. With \code{FALSE}, \code{\link[=bend]{bend()}} goes on even when the matrix is
+positive-definite, for example to run the method to convergence.}
 
 \item{init}{\code{NULL}, or a function computing the state of the first call of
 \code{step()}. It is called once, before the first iteration, and can have
@@ -27,6 +30,13 @@ the state for the next call.}
 declares what the method can bend, unlike the \code{type} argument of
 \code{\link[=bend]{bend()}}, which is the type of one matrix.}
 
+\item{weights}{The weight methods the method works with, \code{"any"} (the
+default) or \code{"none"}. With \code{"none"}, \code{\link[=bend]{bend()}} stops with an error unless
+the weights move every element fully to the target, as
+\code{\link[=weights_none]{weights_none()}} does. Use it for a method that weights the change
+itself, or whose algorithm needs full steps, such as alternating
+projections.}
+
 \item{call}{The call shown in messages about the method and stored in the
 result of \code{\link[=bend]{bend()}}. The default, the call that created the method, such as
 \code{method_clip(floor = 0.001)}, rarely needs changing.}
@@ -37,11 +47,11 @@ An object of class \code{bendR_method}.
 \description{
 Use \code{new_bend_method()} to add your own way of making a matrix
 positive-definite. In each iteration, \code{\link[=bend]{bend()}} calls \code{step()} to propose a
-positive-definite \emph{target} from the current matrix, and moves the matrix
-towards it with the weight method. A correlation matrix is then rescaled
-to a unit diagonal by \code{\link[=bend]{bend()}} itself, so one method works for both matrix
-types. The built-in methods, \code{\link[=method_jorjani]{method_jorjani()}}, \code{\link[=method_scaled_clip]{method_scaled_clip()}} and
-\code{\link[=method_schaeffer]{method_schaeffer()}}, are built the same way.
+\emph{target} from the current matrix, usually a positive-definite one, and
+moves the matrix towards it with the weight method. A correlation matrix is
+then rescaled to a unit diagonal by \code{\link[=bend]{bend()}} itself, so one method works for
+both matrix types. The built-in methods, \code{\link[=method_jorjani]{method_jorjani()}},
+\code{\link[=method_scaled_clip]{method_scaled_clip()}} and \code{\link[=method_schaeffer]{method_schaeffer()}}, are built the same way.
 }
 \details{
 \link{bendR-extending} has the full contract for \code{step()} and \code{init()}, and
@@ -80,6 +90,8 @@ bend(RG, method = method_clip())
 
 # `init()` and a `state` argument let a method remember the input; see
 # vignette("extending-bendR") for examples
+# and one whose state changes in every iteration, with a `step()` that
+# returns `done = FALSE` until the matrix no longer changes
 
 }
 \seealso{
