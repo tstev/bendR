@@ -281,13 +281,6 @@ bend <- function(
     )
   }
 
-  # positive-definite and well-conditioned
-  done <- function(ev) {
-    is_pd_values(ev, control$tol) &&
-      (is.null(control$max_condition) ||
-        condition_number(ev) <= control$max_condition)
-  }
-
   # with `digits`, the matrix as it will be returned: a rounded copy. It is
   # what is checked and traced, while the iterations go on from `current` at
   # full precision. Rounding `current` itself would throw away every step
@@ -330,7 +323,8 @@ bend <- function(
     steps <- list(trace_row(0L, result, ev, 0))
   }
 
-  while (!done(ev) && iterations < control$max_iter) {
+  # the stopping rule: see bend_done() and bend_stalled()
+  while (!bend_done(ev, control) && iterations < control$max_iter) {
     out <- call_step(
       method,
       current,
@@ -367,16 +361,13 @@ bend <- function(
       steps[[iterations + 1L]] <- trace_row(iterations, result, ev, max_change)
     }
 
-    # stop when a step no longer changes the matrix beyond rounding error,
-    # e.g. a positive-definite matrix whose condition number the method
-    # can't reduce
-    if (max_change <= 64 * .Machine$double.eps * max(abs(current))) {
+    if (bend_stalled(max_change, current)) {
       stalled <- TRUE
       break
     }
   }
 
-  converged <- done(ev)
+  converged <- bend_done(ev, control)
   if (!converged) {
     warn_not_converged(
       ev,
@@ -679,6 +670,26 @@ dominated_hint <- function(multipliers) {
   cli::format_inline(
     "The median multiplier is {format(ratio, digits = 2)} times the largest, so most elements barely move. An outlying weight may dominate the scaling; see {.fn weights_hadamard}."
   )
+}
+
+# The stopping rule of bend(), kept in one place so that it can be changed or
+# offered to bend methods later. Bending stops when the result is done, when
+# a step stalls, or after `control$max_iter` iterations. A result that isn't
+# positive-definite is never done, so a future rule, e.g. one that runs a
+# method to convergence, can only add conditions.
+
+# done: the (rounded) result is positive-definite and, with max_condition,
+# well-conditioned
+bend_done <- function(ev, control) {
+  is_pd_values(ev, control$tol) &&
+    (is.null(control$max_condition) ||
+      condition_number(ev) <= control$max_condition)
+}
+
+# stalled: a step no longer changes the matrix beyond rounding error, e.g. a
+# positive-definite matrix whose condition number the method can't reduce
+bend_stalled <- function(max_change, mat) {
+  max_change <= 64 * .Machine$double.eps * max(abs(mat))
 }
 
 # largest / smallest eigenvalue; NA when the matrix isn't positive-definite
