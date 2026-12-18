@@ -143,9 +143,8 @@ target.
 A weight method's state can't change, because \code{update()} gets the result of
 \code{init()} in every iteration.
 
-The state of a bend method can change in every iteration.
-\code{vignette("extending-bendR")} has an example, Dykstra's correction of
-Higham's alternating projections.
+The state of the built-in \code{\link[=method_higham]{method_higham()}} changes in every iteration. It
+is Dykstra's correction of Higham's alternating projections.
 }
 
 \section{Stopping}{
@@ -175,10 +174,11 @@ rescales it to \eqn{D^{-1/2} M D^{-1/2}}{D^(-1/2) M D^(-1/2)}, where
 \eqn{D} is the diagonal of the updated matrix \eqn{M}, as step 4 of
 \insertCite{jorjani2003;textual}{bendR} does. Rescaling keeps a
 positive-definite matrix positive-definite. A matrix whose diagonal is
-already 1, for example after a target with a unit diagonal, is left as it
-is. So a bend method for correlation matrices only needs targets with a
-positive diagonal, and the same method works for both types. \code{\link[=bend]{bend()}}
-stops with an error if the diagonal isn't positive after the update.
+already 1, for example after a target with a unit diagonal as
+\code{\link[=method_higham]{method_higham()}} proposes, is left as it is. So a bend method for
+correlation matrices only needs targets with a positive diagonal, and the
+same method works for both types. \code{\link[=bend]{bend()}} stops with an error if the
+diagonal isn't positive after the update.
 
 For a correlation matrix, \code{\link[=bend]{bend()}} sets the diagonal of a matrix of
 multipliers to 0, because the unit diagonal is known exactly.
@@ -219,7 +219,7 @@ Declare such a method with \code{weights = "none"} in \code{\link[=new_bend_meth
 \code{\link[=bend]{bend()}} stops with an error unless the weights move every element fully
 to the target, which takes the default update with every off-diagonal
 multiplier 1, as with \code{\link[=weights_none]{weights_none()}}. Do the same for a method whose
-algorithm needs full steps, such as alternating projections.
+algorithm needs full steps, as \code{\link[=method_higham]{method_higham()}} does.
 }
 
 \section{Condition number}{

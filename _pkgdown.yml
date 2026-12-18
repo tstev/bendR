@@ -33,6 +33,7 @@ reference:
   - method_jorjani
   - method_schaeffer
   - method_scaled_clip
+  - method_higham
 
 - title: Weight methods
   desc: How far each element moves towards the target.

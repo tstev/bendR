@@ -254,6 +254,22 @@ fit_sw <- bend(
 `?method_schaeffer` for why. To weight the bending, use `method_jorjani()` or
 `method_scaled_clip()`.
 
+The fourth method, `method_higham()`, finds the nearest correlation matrix
+whose eigenvalues are at least `eps`, nearest in the Frobenius norm. It
+iterates until the matrix no longer changes, not just until it is PD, and
+can't be weighted.
+
+```{r higham}
+fit_h <- bend(RG, method = method_higham(), type = "R")
+fit_h$iterations
+```
+
+Unweighted, it changes `RG` by
+`r round(100 * summary(fit_h)$distance[["relative"]], 1)`%, against
+`r round(100 * summary(bend(RG, type = "R"))$distance[["relative"]], 1)`%
+for unweighted `method_jorjani()`. A (co)variance matrix keeps its variances;
+see `?method_higham`.
+
 ## Round the result
 
 The bent matrix is often used with a limited number of digits, for example
@@ -397,7 +413,8 @@ tries fills that differ between them, and the bends can run in parallel; see
 - Write the result with `write_matrix()`, as its lower triangle or as lines of
   row, column and value, with the digits of the bend.
 - Use `method_jorjani()` or `method_scaled_clip()` for weighted bending.
-  `method_schaeffer()` is for unweighted bending only.
+  `method_schaeffer()` and `method_higham()` are for unweighted bending
+  only.
 - Fill missing elements with `fill = `, such as `fill_trio()`, and report
   how they were filled.
 - Check how much the result depends on your choices with

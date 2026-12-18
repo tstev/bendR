@@ -82,6 +82,7 @@ bend(V, method = method_schaeffer())
 }
 \seealso{
 Other bend methods:
+\code{\link[=method_higham]{method_higham()}},
 \code{\link[=method_jorjani]{method_jorjani()}},
 \code{\link[=method_scaled_clip]{method_scaled_clip()}}
 }

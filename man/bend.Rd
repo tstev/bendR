@@ -60,8 +60,8 @@ missing elements.
 \code{bend_control(tol = )}, the rule of \code{\link[=is_pd]{is_pd()}}.
 \item \code{converged}: whether \code{result} is positive-definite and, with
 \code{max_condition}, has a condition number of at most that limit. A bend
-method that runs to convergence must also have converged. Without
-\code{max_condition} or such a method it equals
+method that runs to convergence, such as \code{\link[=method_higham]{method_higham()}}, must also
+have converged. Without \code{max_condition} or such a method it equals
 \code{positive_definite}; see \code{\link[=bend_control]{bend_control()}}.
 \item \code{type}: the matrix type used, \code{"V"} or \code{"R"}.
 \item \code{method}, \code{weights}, \code{fill}: the calls that created the bend, weight
@@ -87,8 +87,8 @@ much the matrix changed.
 \details{
 \code{\link[=bend]{bend()}} repeats a bend method until the matrix is positive-definite, or
 until it reaches the maximum number of iterations. \code{\link[=bend_control]{bend_control()}} sets
-the limits, and can also ask for a well-conditioned result. A bend method
-can ask to go on until it has converged. Rounding can
+the limits, and can also ask for a well-conditioned result. A method such
+as \code{\link[=method_higham]{method_higham()}} can ask to go on until it has converged. Rounding can
 undo a bend, so if you use the result with a limited number of digits, set
 \code{bend_control(digits = )}.
 
