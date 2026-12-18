@@ -16,12 +16,25 @@ plugin_args <- function(fn, available) {
 # the named list `values`, so that its errors show a short call. `failed`
 # says in plain words what couldn't be done when `fn` fails.
 call_plugin <- function(fn, name, args, values, failed, call) {
-  env <- rlang::new_environment(
-    c(rlang::set_names(list(fn), name), values[args]),
+  plugin_caller(fn, name, args, failed, call)(values)
+}
+
+# a function of `values` that calls `fn` as call_plugin() does. The call is
+# built once, so a caller made before the iterations costs little in each of
+# them. Every call gets a new environment for its arguments, so an argument
+# that `fn` keeps unevaluated, e.g. in its state, keeps its value. `failed`
+# and `call` are only evaluated when `fn` fails.
+plugin_caller <- function(fn, name, args, failed, call) {
+  fn_env <- rlang::new_environment(
+    rlang::set_names(list(fn), name),
     parent = baseenv()
   )
   expr <- rlang::call2(name, !!!rlang::syms(rlang::set_names(args)))
-  with_plugin_context(eval(expr, env), failed, call)
+
+  function(values) {
+    env <- list2env(values[args], parent = fn_env)
+    with_plugin_context(eval(expr, env), failed, call)
+  }
 }
 
 # names of the user-supplied functions for checks of their results, and what
@@ -45,10 +58,20 @@ plugin_labels <- function() {
   )
 }
 
+# like `rlang::try_fetch()`, at a fraction of its cost in every iteration. A
+# calling handler keeps the backtrace of the error. After a stack overflow no
+# stack is left to build the error there, so it is built after unwinding.
 with_plugin_context <- function(expr, failed, call) {
-  rlang::try_fetch(
-    expr,
-    error = function(cnd) {
+  tryCatch(
+    withCallingHandlers(
+      expr,
+      error = function(cnd) {
+        if (!inherits(cnd, "stackOverflowError")) {
+          cli::cli_abort(failed, parent = cnd, call = call)
+        }
+      }
+    ),
+    stackOverflowError = function(cnd) {
       cli::cli_abort(failed, parent = cnd, call = call)
     }
   )

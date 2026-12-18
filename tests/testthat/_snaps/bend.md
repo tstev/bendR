@@ -285,6 +285,16 @@
       Caused by error in `step()`:
       ! something went wrong
 
+# a stack overflow inside a user-supplied function names the method
+
+    Code
+      bend(V, method = method_recursive())
+    Condition <rlang_error>
+      Error in `method_recursive()`:
+      ! Can't compute the target of the bend method.
+      Caused by error:
+      ! <base R>
+
 # bend() says when it detected a correlation matrix
 
     Code

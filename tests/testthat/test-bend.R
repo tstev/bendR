@@ -707,6 +707,26 @@ test_that("errors inside user-supplied functions name the method", {
   expect_snapshot(bend(V, method = method_broken()), error = TRUE)
 })
 
+test_that("a stack overflow inside a user-supplied function names the method", {
+  # stack overflows have a class of their own from R 4.4
+  skip_if(getRversion() < "4.4.0")
+  withr::local_options(expressions = 500)
+  recurse <- function(x) recurse(x) + 1
+  method_recursive <- function() {
+    new_bend_method(step = \(mat) recurse(mat))
+  }
+
+  expect_snapshot(
+    bend(V, method = method_recursive()),
+    error = TRUE,
+    cnd_class = TRUE,
+    # the message of the overflow is base R's
+    transform = \(lines) {
+      sub("^(\\s*! )evaluation nested.*$", "\\1<base R>", lines)
+    }
+  )
+})
+
 test_that("the labels for error messages are only built when an error occurs", {
   local_mocked_bindings(plugin_labels = function() stop("labels were built"))
 

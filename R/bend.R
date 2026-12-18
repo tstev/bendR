@@ -324,26 +324,15 @@ bend <- function(
     steps <- list(trace_row(0L, result, ev, 0))
   }
 
+  # the methods' functions, called in every iteration
+  step <- step_caller(method, labels)
+  update <- update_caller(weights, labels)
+
   # the stopping rule: see bend_done() and bend_stalled()
   while (!bend_done(ev, control) && iterations < control$max_iter) {
-    out <- call_step(
-      method,
-      current,
-      type,
-      state,
-      labels,
-      method$call
-    )
+    out <- step(current, type, state)
     state <- out[["state"]]
-    nxt <- call_update(
-      weights,
-      current,
-      out[["target"]],
-      weights_state,
-      labels,
-      weights$call
-    )
-
+    nxt <- update(current, out[["target"]], weights_state)
     if (identical(type, "R")) {
       nxt <- rescale_correlation(nxt, iterations + 1L, method)
     }

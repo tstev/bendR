@@ -130,35 +130,42 @@ call_init <- function(method, mat, type, missing, labels, call) {
   )
 }
 
+# a function that calls `step()` of `method` and checks its result. It is
+# built once, before the iterations, as it is called in each of them.
+#
 # A step without a `state` argument can return the target itself. A step with
 # one must return `list(target = , state = )`. The shape is checked at every
 # call, because a step can return a different shape in a later iteration,
 # e.g. without `state`, which would otherwise be lost. The test is cheap; the
 # error is only built when it fails.
-call_step <- function(method, mat, type, state, labels, call) {
-  out <- call_plugin(
+step_caller <- function(method, labels) {
+  call <- method$call
+  step <- plugin_caller(
     method$step,
     "step",
     method$step_args,
-    list(mat = mat, type = type, state = state),
     labels$failed$step,
     call
   )
 
-  if (!method$stateful && !is.list(out)) {
-    out <- list(target = out, state = NULL)
-  } else if (!is_step_result(out)) {
-    check_step_result(out, method$stateful, labels$step, call)
+  function(mat, type, state) {
+    out <- step(list(mat = mat, type = type, state = state))
+
+    if (!method$stateful && !is.list(out)) {
+      out <- list(target = out, state = NULL)
+    } else if (!is_step_result(out)) {
+      check_step_result(out, method$stateful, labels$step, call)
+    }
+
+    check_returned_matrix(
+      out[["target"]],
+      mat,
+      what = paste("The target returned by", labels$step),
+      call = call
+    )
+
+    out
   }
-
-  check_returned_matrix(
-    out[["target"]],
-    mat,
-    what = paste("The target returned by", labels$step),
-    call = call
-  )
-
-  out
 }
 
 # `list(target = , state = )`, in either order

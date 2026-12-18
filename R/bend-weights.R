@@ -190,26 +190,33 @@ match_names <- function(
   )
 }
 
-call_update <- function(weights, mat, target, state, labels, call) {
+# a function that calls `update()` of `weights` and checks its result, built
+# once like step_caller(); without `update()`, the multipliers in `state`
+# move the elements
+update_caller <- function(weights, labels) {
   if (is.null(weights$update)) {
-    return(update_hadamard(mat, target, state))
+    return(update_hadamard)
   }
 
-  nxt <- call_plugin(
+  call <- weights$call
+  update <- plugin_caller(
     weights$update,
     "update",
     weights$update_args,
-    list(mat = mat, target = target, state = state),
     labels$failed$update,
     call
   )
 
-  check_returned_matrix(
-    nxt,
-    mat,
-    what = paste("The matrix returned by", labels$update),
-    call = call
-  )
+  function(mat, target, state) {
+    nxt <- update(list(mat = mat, target = target, state = state))
 
-  nxt
+    check_returned_matrix(
+      nxt,
+      mat,
+      what = paste("The matrix returned by", labels$update),
+      call = call
+    )
+
+    nxt
+  }
 }
