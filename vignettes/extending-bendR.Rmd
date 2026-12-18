@@ -18,13 +18,14 @@ bendR bends a matrix with a *bend method*, which proposes a positive-definite
 *target* in each iteration, and a *weight method*, which decides how far each
 element moves towards it. A *fill method* supplies values for missing
 elements before bending starts. Any bend method works with any weight method
-and any fill method, and
-`bend()` does the rest: it checks the input and the results of your functions,
-counts iterations and decides when to stop. The built-in methods, such as
-`method_jorjani()` and `weights_hadamard()`, are built with the functions used
-here, so you can write your own the same way. This article assumes you have
+and any fill method, and `bend()` does the rest. It checks the input and the
+results of your functions, counts iterations and decides when to stop. The
+built-in methods, such as `method_jorjani()` and `weights_hadamard()`, are
+built with the functions used here, so you can write your own the same way. This article assumes you have
 read `vignette("bendR")` and can write R functions that return functions.
-`?bendR-extending` is the reference for everything it shows.
+`?bendR-extending` is the reference for everything it shows. New features of
+this interface come as optional arguments and optional results, so the
+methods you write keep working with later versions of bendR.
 
 ```{r setup}
 library(bendR)
@@ -32,7 +33,7 @@ library(bendR)
 
 ## Your first bend method
 
-The simplest idea is to floor the eigenvalues: replace every eigenvalue below
+The simplest idea is to floor the eigenvalues. Replace every eigenvalue below
 a floor with the floor, and rebuild the matrix. `new_bend_method()` takes a
 `step()` function that does this and returns the target:
 
@@ -53,7 +54,7 @@ fit
 ```
 
 - `step()` receives the current matrix as `mat` and returns the target. It
-  gets only the arguments it asks for: it could also ask for `type`, `"V"` or
+  gets only the arguments it asks for. It could also ask for `type`, `"V"` or
   `"R"`, and for `state`, used below. `reconstruct()` rebuilds a matrix from an
   eigen-decomposition and new eigenvalues.
 - `supports = "V"` says the method is for (co)variance matrices only. With a
@@ -101,13 +102,14 @@ range(diag(as.matrix(fit_r)))
 ## Carrying state
 
 A floor in the units of the matrix is hard to choose. A floor relative to the
-largest eigenvalue $\lambda_{\max}$ is easier: $\epsilon \, \lambda_{\max}$,
-with $\epsilon$ the argument `eps`. With `eps = 1e-3` the condition number of
-the target is at most 1000, for any matrix. The largest eigenvalue of the
-input is needed in every iteration, but `step()` only sees the current matrix,
-so `init()` computes it once, before the first iteration, and every `step()`
-passes it on as `state`. The built-in `method_scaled_clip()` works this way; written
-as a method of your own it is:
+largest eigenvalue $\lambda_{\max}$ is easier. It is
+$\epsilon \, \lambda_{\max}$, with $\epsilon$ the argument `eps`. With
+`eps = 1e-3` the condition number of the target is at most 1000, for any
+matrix. The largest eigenvalue of the input is needed in every iteration, but
+`step()` only sees the current matrix, so `init()` computes it once, before
+the first iteration, and every `step()` passes it on as `state`. The
+built-in `method_scaled_clip()` works this way. Written as a method of your
+own, it is:
 
 ```{r method-relative-floor}
 method_relative_floor <- function(eps = 1e-3) {
@@ -189,7 +191,8 @@ iterations here, which isn't necessarily the nearest matrix.
 ## Your first weight method
 
 The simplest weight method gives every element the same *multiplier*, the
-fraction of the way it moves towards the target. `init()` returns it once,
+fraction of the way it moves towards the target (see "How the multipliers
+work" in `?weights_hadamard`). `init()` returns it once,
 before the first iteration:
 
 ```{r weights-half}
@@ -220,21 +223,26 @@ weights_capped <- function(fraction = 0.05) {
   )
 }
 
-fit_capped <- bend(V, method = method_relative_floor(), weights = weights_capped())
+fit_capped <- bend(
+  V,
+  method = method_relative_floor(),
+  weights = weights_capped()
+)
 fit_capped$iterations
 ```
 
 With a custom `update()`, `bend()` doesn't know the multipliers, so the
 `weighted_distance` column of the trace is `NA`.
 
-A bend method can also weight the change itself: it takes its weight data as
+A bend method can also weight the change itself. It takes its weight data as
 arguments of its constructor, returns the weighted next matrix as its target,
 and is used with the default `weights = weights_none()`. Don't combine it
 with another weight method, or the change is weighted twice.
 
 ## Your first fill method
 
-A matrix can lack elements, e.g. a correlation that no analysis estimated.
+A matrix can lack elements, such as a correlation that no analysis
+estimated.
 `bend()` doesn't accept `NA` unless you give it a *fill method*, which
 proposes a value for each missing element once, before bending. A fill method
 has one function, `fill()`. It gets the matrix as correlations, with `NA` at
@@ -257,7 +265,7 @@ fit_zero <- bend(V_gaps, method = method_scaled_clip(), fill = fill_zero())
 fit_zero$filled[1, 3]
 ```
 
-`fill()` always works with correlations: `bend()` converts a (co)variance
+`fill()` always works with correlations. `bend()` converts a (co)variance
 matrix and scales the filled values back, so the same method serves both
 matrix types. It must leave the known elements as they are, and fill with
 values between -1 and 1; `bend()` checks both.
@@ -283,7 +291,7 @@ filled[1, 3]
 ```
 
 `fill_missing()` runs a fill method without bending, to look at what it
-does. The same logical matrix reaches the other methods: `init()` of a bend
+does. The same logical matrix reaches the other methods. `init()` of a bend
 or a weight method can have a `missing` argument, to treat the filled
 elements differently. `weights_hadamard()` uses it to let them move fully to
 the target.
@@ -291,7 +299,7 @@ the target.
 A filled value is an assumption, not an estimate. `correlation_bounds()`
 shows the interval that the known correlations leave for a missing one, which
 the built-in `fill_trio()` uses. A method of your own doesn't have to look at
-those bounds: wrap it in `fill_within_bounds()`, which moves a fill that
+those bounds. Wrap it in `fill_within_bounds()`, which moves a fill that
 contradicts the known correlations to the nearest value they allow:
 
 ```{r fill-within-bounds}
@@ -317,16 +325,19 @@ bend_sensitivity(
 The first entry of a list is the reference. The columns `method` and `fill`
 give the range over that list alone, with the other at its reference, so
 they say whether a correlation depends more on the bend method or on the
-fill. A large range doesn't say which method is right, only that the choice
-matters there.
+fill.
+
+```{r child = "../man/rmd/sensitivity-range.Rmd"}
+```
 
 ## Test your method
 
 `bend()` checks the results of your functions every time it calls them, so a
 method that breaks the contract fails on the first call, with an error that
-names it. What is left to test is whether the method does what you want, on a
-matrix that needs bending: a positive-definite matrix is returned unchanged
-without calling your method. In the tests of your own package, with testthat:
+names it. What is left to test is whether the method does what you want, on
+a matrix that needs bending, because `bend()` returns a positive-definite
+matrix unchanged without calling your method. In the tests of your own
+package, with testthat:
 
 ```{r test-method-testthat, eval = FALSE}
 test_that("method_floor() bends V", {

@@ -1,0 +1,4 @@
+`method_schaeffer()` has no floor to set. It only changes negative
+eigenvalues, so it can't lower the condition number of a matrix that is
+already positive-definite. Use a method with a floor, or a larger
+`max_condition`.

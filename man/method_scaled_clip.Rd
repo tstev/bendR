@@ -26,8 +26,30 @@ well-conditioned result, or when the result is rounded to significant
 digits (see "Rounding the result" in \code{\link[=bend_control]{bend_control()}}). \code{\link[=method_jorjani]{method_jorjani()}}
 is the published method, with a floor in the units of the matrix.
 }
+\section{Condition number}{
+
+
+Because the floor is relative, \code{bend(100 * mat)} gives 100 times
+\code{bend(mat)}, and measuring a trait in other units doesn't change how the
+matrix is bent. Every eigenvalue of the target is at least \code{eps} times the
+largest eigenvalue of the input, so an unweighted bend has a condition
+number of at most about \code{1 / eps}. For a correlation matrix, rescaling to a
+unit diagonal can put it slightly above \code{1 / eps}.
+
+Weighted bending stops at the first positive-definite matrix, before it
+reaches the target, so its result can have a much larger condition number.
+To bound it, combine the method with \code{bend_control(max_condition = )}.
+
+\code{method_scaled_clip()} floors the eigenvalues at \code{eps} times the largest
+eigenvalue of the input, so its target has a condition number of about
+\code{1 / eps}, whatever the units of the traits. Choose \code{eps} around
+\code{2 / max_condition}. You don't need to compute an eigenvalue.
+}
+
 \section{Algorithm}{
 
+
+The algorithm, for readers who want the details.
 
 Before the first iteration the floor is computed once, as
 \eqn{f = \varepsilon \lambda_{\max}}{f = eps * lambda_max}, where
@@ -41,35 +63,10 @@ The floor comes from the input and not from the matrix of each iteration,
 so the whole run has one target and the result follows from the input and
 \code{eps} alone. The input needs a positive eigenvalue.
 
-Unlike \code{\link[=method_jorjani]{method_jorjani()}}, the floor is the same for both matrix types:
-there is no factor 2 and no rescaling of the eigenvalues to keep the trace
+Unlike \code{\link[=method_jorjani]{method_jorjani()}}, the floor is the same for both matrix types.
+There is no factor 2 and no rescaling of the eigenvalues to keep the trace
 of a correlation matrix. \code{eps} then means the same for a (co)variance and
 a correlation matrix.
-}
-
-\section{Units}{
-
-
-Because the floor is relative, \code{bend(100 * mat)} gives 100 times
-\code{bend(mat)}: measuring a trait in other units doesn't change how the
-matrix is bent. With the absolute floor of \code{\link[=method_jorjani]{method_jorjani()}}, the same
-\code{eps} is 100 times smaller next to the eigenvalues of \code{100 * mat}.
-}
-
-\section{Condition number}{
-
-
-Every eigenvalue of the target is at least \code{eps} times the largest
-eigenvalue of the input, so its condition number is at most about
-\code{1 / eps}. An unweighted bend returns that target. For a correlation
-matrix, rescaling to a unit diagonal changes the eigenvalues a little, so
-the condition number can be slightly above \code{1 / eps}.
-
-Weighted bending stops at the first positive-definite matrix, before it
-reaches the target, and its result can have a much larger condition number
-than \code{1 / eps}. To bound it, combine the method with
-\code{bend_control(max_condition = )} and choose \code{eps} of about
-\code{2 / max_condition}; see "Choosing max_condition" in \code{\link[=bend_control]{bend_control()}}.
 }
 
 \examples{

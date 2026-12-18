@@ -24,6 +24,10 @@ Any bend method works with any weight method and any fill method. This
 page is the full contract for the functions you give \code{\link[=new_bend_method]{new_bend_method()}},
 \code{\link[=new_weight_method]{new_weight_method()}} and \code{\link[=new_fill_method]{new_fill_method()}}.
 \code{vignette("extending-bendR")} writes methods step by step.
+
+New features of this interface come as optional arguments of the
+constructors and optional elements of the results, so methods written for
+this version keep working.
 }
 \section{One iteration}{
 
@@ -46,10 +50,10 @@ while (current isn't positive-definite, or max_condition isn't met,
 \}
 }\if{html}{\out{</div>}}
 
-The default \code{update()} is \eqn{M - (M - T) \odot w}{M - (M - T) * w},
-where \eqn{M} is the current matrix, \eqn{T} the target and \eqn{w} the
-multipliers returned by the weight method's \code{init()}: a multiplier of 0
-keeps an element and 1 moves it fully to the target.
+The default \code{update()} is \eqn{M - (M - T) \odot w}{M - (M - T) * w}, where
+\eqn{M} is the current matrix, \eqn{T} the target and \eqn{w} the multipliers
+returned by the weight method's \code{init()}. A multiplier of 0 keeps an element,
+and 1 moves it fully to the target.
 }
 
 \section{The functions}{
@@ -57,7 +61,7 @@ keeps an element and 1 moves it fully to the target.
    Function \tab Called \tab Arguments it can have \tab Returns \cr
    \code{step()} \tab every iteration \tab \code{mat} (required), \code{type}, \code{state} \tab the target, or \code{list(target = , state = )} if it has \code{state} \cr
    \code{init()} of a bend method \tab once, before the first iteration \tab \code{mat}, \code{type}, \code{missing} \tab the state of the first \code{step()} \cr
-   \code{init()} of a weight method \tab once, before the first iteration \tab \code{mat}, \code{type}, \code{missing} \tab the state of the weight method: the multipliers with the default update \cr
+   \code{init()} of a weight method \tab once, before the first iteration \tab \code{mat}, \code{type}, \code{missing} \tab the state of the weight method, which is the multipliers with the default update \cr
    \code{update()} \tab every iteration \tab \code{mat} and \code{target} (required), \code{state} \tab the next weighted matrix \cr
    \code{fill()} \tab once, before \code{init()}, if the input has missing elements \tab \code{mat} (required), \code{missing} \tab the filled matrix \cr
 }
@@ -71,8 +75,8 @@ matrix with those elements filled.
 \item \code{missing}: a logical matrix the size of \code{mat}, \code{TRUE} at the elements
 that were missing in the input and have been filled by the fill method
 (see \code{\link[=fill_missing]{fill_missing()}}), and \code{FALSE} everywhere without missing elements.
-A filled value is an assumption, not an estimate, so a weight method
-can let it move more freely, as \code{\link[=weights_hadamard]{weights_hadamard()}} does.
+A weight method can use it to let filled elements move more freely, as
+\code{\link[=weights_hadamard]{weights_hadamard()}} does.
 \item \code{type}: \code{"V"} for a (co)variance matrix or \code{"R"} for a correlation
 matrix.
 \item \code{state}: for \code{step()}, the state returned by the previous \code{step()}, or
@@ -94,45 +98,43 @@ bending could diverge. When the multipliers and \code{mat} both have row and
 column names, \code{\link[=bend]{bend()}} matches them by name, otherwise by position.
 }
 
-\section{Fill methods}{
+\section{The \code{fill()} function}{
 
-
-\code{fill()} differs from the other functions in what it gets and in what it
-may change:
 \itemize{
-\item Its \code{mat} is always on the correlation scale, with a unit diagonal and
-\code{NA} at the missing elements. \code{\link[=bend]{bend()}} divides a (co)variance matrix by
-the standard deviations of its traits first, and scales the filled
-correlations back, so one fill method works for both matrix types and
-\code{fill()} has no \code{type} argument.
-\item It returns \code{mat} with every \code{NA} replaced by a correlation in
+\item \code{fill()} gets \code{mat} on the correlation scale, with a unit diagonal and \code{NA}
+at the missing elements. \code{\link[=bend]{bend()}} divides a (co)variance matrix by the
+standard deviations of its traits first, and scales the filled correlations
+back, so one fill method works for both matrix types. Row and column names
+are kept.
+\item \code{fill()} can also have \code{missing}, a logical matrix that is \code{TRUE} at the
+missing elements, the same as \code{is.na(mat)}.
+\item \code{fill()} returns \code{mat} with every \code{NA} replaced by a correlation in
 [-1, 1], symmetrically, and all known elements unchanged. Changing
-estimates is the job of the bend method. The filled matrix doesn't have
-to be positive-definite.
-\item It has no state: it runs once, so anything it needs is an argument of
-the function that creates the method.
+estimates is the job of bending, so the filled matrix doesn't have to be
+positive-definite.
+\item \code{fill()} has no state and runs once. Anything else it needs is an argument
+of the function that creates the method.
 }
 
-After filling, the bend and weight methods see a complete matrix, and
-learn which elements were filled from the \code{missing} argument of their
-\code{init()}. \code{\link[=correlation_bounds]{correlation_bounds()}} gives the interval that the known
-correlations allow for each missing one, as \code{\link[=fill_trio]{fill_trio()}} uses.
-\code{\link[=fill_missing]{fill_missing()}} runs a fill method without bending.
+\code{\link[=correlation_bounds]{correlation_bounds()}} gives the interval that the known correlations allow
+for each missing one, as \code{\link[=fill_trio]{fill_trio()}} uses. \code{\link[=fill_missing]{fill_missing()}} runs a fill
+method without bending.
 }
 
 \section{State}{
 
 
 \code{mat} is all most bend methods need. The state is for a method that needs
-more than the current matrix: a value computed once from the input, which
-\code{step()} no longer sees after the first iteration, or a value that changes
-from one iteration to the next, such as the correction term of an
-alternating projection method. The next \code{step()} gets exactly the state that
-this one returns, so a value that every call needs must be returned by every
-call. \code{\link[=bend]{bend()}} checks the shape of the result of \code{step()} at every call, so
-a \code{step()} with \code{state} can't lose its state by returning only the target.
+more than the current matrix. That can be a value computed once from the
+input, which \code{step()} no longer sees after the first iteration, or a value
+that changes from one iteration to the next, such as the correction term of
+an alternating projection method. The next \code{step()} gets exactly the state
+that this one returns, so a value that every call needs must be returned by
+every call. \code{\link[=bend]{bend()}} checks the shape of the result of \code{step()} at every
+call, so a \code{step()} with \code{state} can't lose its state by returning only the
+target.
 
-A weight method's state can't change: \code{update()} gets the result of
+A weight method's state can't change, because \code{update()} gets the result of
 \code{init()} in every iteration.
 }
 
@@ -158,7 +160,7 @@ multipliers to 0, because the unit diagonal is known exactly.
 
 The functions are checked when the method is created, and their results
 each time \code{\link[=bend]{bend()}} calls them. An error inside one of them is reported by
-\code{\link[=bend]{bend()}} with the \code{call} of the method, e.g. \code{method_floor()}, so that the
+\code{\link[=bend]{bend()}} with the \code{call} of the method, such as \code{method_floor()}, so that the
 user sees which method failed. The \code{call} argument of the constructors sets
 that call, and it is stored in the result of \code{\link[=bend]{bend()}}. It defaults to the
 call of the function that created the method, which is almost always what
@@ -168,6 +170,11 @@ R evaluates an argument only when it is first used, which for an argument
 used in \code{step()} is during \code{\link[=bend]{bend()}}. Force the arguments of your method's
 constructor with \code{\link[=force]{force()}}, or by checking them, so that methods created in
 a loop each keep their own value.
+
+\code{\link[=bend_sensitivity]{bend_sensitivity()}} can run the bends on mirai workers. bendR is attached
+there, so your method can call its functions, such as \code{\link[=reconstruct]{reconstruct()}}, by
+name. It can't rely on objects in your global environment, so pass
+everything it needs as arguments of its constructor.
 }
 
 \section{Methods that do their own weighting}{
@@ -178,6 +185,17 @@ itself takes its weight data as arguments of its constructor, returns the
 next matrix as its target, and is used with the default
 \code{weights = weights_none()}, which moves the matrix fully to the target.
 Combined with another weight method, the change would be weighted twice.
+}
+
+\section{Condition number}{
+
+
+To let \code{bend_control(max_condition = )} work with your method, give it a
+setting that bounds the condition number of its target, usually a floor
+under the eigenvalues, and apply the rule of "Choosing max_condition" in
+\code{\link[=bend_control]{bend_control()}} to it. A method without one behaves like
+\code{\link[=method_schaeffer]{method_schaeffer()}}. It can't lower the condition number of a matrix that
+is already positive-definite.
 }
 
 \section{Fixed elements and capping}{
@@ -192,7 +210,7 @@ your own can cause this.
 
 \code{\link[=bend]{bend()}} finds the fixed elements from the multipliers, which it only has
 with the default update. A custom \code{update()} can change the matrix in any
-way, so \code{\link[=bend]{bend()}} then treats no element as fixed: all elements are capped,
+way, so \code{\link[=bend]{bend()}} then treats no element as fixed. All elements are capped,
 and the \code{weighted_distance} of the iteration trace is \code{NA}.
 }
 

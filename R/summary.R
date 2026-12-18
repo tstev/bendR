@@ -1,14 +1,14 @@
 #' Summarise a bend result
 #'
-#' Summarises how much [bend()] changed the matrix: deviation statistics
+#' Summarises how much [bend()] changed the matrix, with deviation statistics
 #' comparing the result to the input, the location of the largest change, the
 #' change in the variances, the distance of the result from the input, and the
 #' smallest eigenvalue and condition number before and after bending.
 #'
 #' @section Deviation statistics:
 #'
-#' The statistics are computed over the upper triangle of the matrix: with the
-#' diagonal for a (co)variance matrix, without it for a correlation matrix,
+#' The statistics are computed over the upper triangle of the matrix, with the
+#' diagonal for a (co)variance matrix and without it for a correlation matrix,
 #' whose unit diagonal doesn't change.
 #'
 #' * `aad`: the mean absolute deviation, the average of
@@ -22,12 +22,12 @@
 #'   column-major order is reported.
 #'
 #' For a (co)variance matrix the same statistics are also computed on the
-#' correlation scale, comparing `cov2cor()` of the input and of the result
-#' over the upper triangle without the diagonal. Changes on this scale are
-#' easier to interpret for genetic parameters, as changes in (genetic)
-#' correlations, and are comparable across traits measured in different
-#' units. They need positive variances: if a diagonal element of the input or
-#' the result isn't positive, they are `NULL`.
+#' correlation scale, comparing `cov2cor()` of the input and of the result over
+#' the upper triangle without the diagonal. Changes on this scale are easier to
+#' interpret for genetic parameters, as changes in (genetic) correlations, and
+#' are comparable across traits measured in different units. They need positive
+#' variances, so they are `NULL` if a diagonal element of the input or the
+#' result isn't positive.
 #'
 #' @section Changes in variances:
 #'
@@ -66,12 +66,10 @@
 #'   same quantity as the `distance` column of the iteration trace of
 #'   [bend()].
 #' * `relative`: `total` as a fraction of the same measure of the input. It is
-#'   unit-free, so it can be compared across matrices: 0.02 means the matrix
-#'   changed by 2%. For a correlation matrix the unit diagonal is part of the
-#'   matrix and of its norm. It can't change, but it adds to the size of the
-#'   input, so `relative` is smaller than the relative change of the
-#'   correlations alone. For the typical change in the correlations, use `aad`
-#'   and `rmsd`.
+#'   unit-free, so it can be compared across matrices. A value of 0.02 means the
+#'   matrix changed by 2%. For a correlation matrix the unchanging unit
+#'   diagonal adds to the size of the input, so `relative` is smaller than the
+#'   relative change of the correlations alone; use `aad` and `rmsd` for those.
 #' * `spectral`: the largest change in variance that a combination of traits of
 #'   unit length can experience, the spectral norm \eqn{\|\Delta\|_2}{||D||_2},
 #'   the largest absolute eigenvalue of \eqn{\Delta}{D}. It is never larger
@@ -85,16 +83,16 @@
 #'
 #' When [bend()] filled missing elements of the matrix, "the input" in all of
 #' the above is the filled matrix, `filled` in the result of [bend()], and the
-#' filled elements are left out: of the deviation statistics, and of the
+#' filled elements are left out of the deviation statistics and of the
 #' distances, where their change counts as 0. A filled value is an
 #' assumption, so its change isn't a change of an estimate. The eigenvalues
 #' `before` are those of the filled matrix.
 #'
 #' The filled elements are reported on their own, as correlations, also for a
-#' (co)variance matrix: the value each was filled with, its value after
-#' bending, and the bounds that the known correlations of the input put on
-#' it (see [correlation_bounds()]). A result outside the bounds isn't an
-#' error: bending also moved the known correlations that the bounds come
+#' (co)variance matrix. The report gives the value each was filled with, its
+#' value after bending, and the bounds that the known correlations of the input
+#' put on it (see [correlation_bounds()]). A result outside the bounds isn't an
+#' error, because bending also moved the known correlations that the bounds come
 #' from. The print method shows the first ten filled elements.
 #'
 #' @param object A `bend` object, as returned by [bend()].

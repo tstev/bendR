@@ -15,16 +15,15 @@ knitr::opts_chunk$set(
 )
 ```
 
-The true genetic parameters are not known. They are estimated, with some
-error, often from several analyses or from limited data. The estimated
-covariance or correlation matrix can then fail to be positive-definite (PD):
-it has a negative eigenvalue, so it implies a negative variance for some
-combination of traits. Such a matrix can't be used in a mixed model.
+Genetic parameters are estimated with error, often in several analyses or
+from limited data. The estimated covariance or correlation matrix can then
+fail to be positive-definite (PD). It has a negative eigenvalue, which implies
+a negative variance for some combination of traits, so it can't be used in a
+mixed model.
 
 *Bending* changes the matrix as little as possible to make it PD. This
-article starts with a small made-up matrix to show the idea, then bends a
-published correlation matrix step by step, and shows how to choose between
-the settings you will meet.
+article bends a small example matrix, then a published correlation matrix
+step by step, and shows how to choose the settings.
 
 ```{r setup}
 library(bendR)
@@ -33,8 +32,8 @@ library(bendR)
 ## A first example
 
 `V` is the small covariance matrix for five traits that @jorjani2003 use to
-illustrate bending. Its eigenvalues show the
-problem: a PD matrix has only positive ones, and `V` has two negative ones.
+illustrate bending. A PD matrix has only positive eigenvalues, and `V` has
+two negative ones:
 
 ```{r example}
 V
@@ -43,7 +42,7 @@ is_pd(V)
 ```
 
 `bend()` returns a PD matrix close to `V`. It detects that `V` is a
-(co)variance matrix, so you don't need to give the `type`.
+(co)variance matrix, so you don't need to give the `type`:
 
 ```{r unweighted-v}
 fit_v <- bend(V)
@@ -56,11 +55,10 @@ to `r format(min(fit_v$eigenvalues$after), digits = 3)`. Use
 `as.matrix(fit_v)` to get the bent matrix, and `summary(fit_v)` to see how
 much it changed.
 
-Not all elements of a matrix are equally reliable. An element estimated from
-many animals should change less than one estimated from few. `W` holds the
-number of animals used to estimate each element of `V`: 1000 for the
-variances, but as few as 5 for the covariance of traits 2 and 4. Pass it
-with `weights_hadamard()`:
+An element estimated from many animals should change less than one
+estimated from few. `W` holds the number of animals behind each element of
+`V`, from 1000 for the variances to 5 for the covariance of traits 2 and 4.
+Pass it with `weights_hadamard()`:
 
 ```{r weighted-v}
 W
@@ -77,10 +75,9 @@ Without weights, the variances changed by up to
 `r round(max(diag(change_v(fit_v))), 1)`. With weights, they change by at
 most `r round(max(diag(change_v(fit_vw))), 1)`. The covariance of traits 1
 and 2, from 500 animals, goes from 95 to `r bent(fit_vw, 1, 2)` instead of
-`r bent(fit_v, 1, 2)`, and the covariance of traits 2 and 4, from only 5
-animals, takes up the change: it goes from 80 to `r bent(fit_vw, 2, 4)`
-instead of `r bent(fit_v, 2, 4)`. This is the result of
-@jorjani2003.
+`r bent(fit_v, 1, 2)`. The covariance of traits 2 and 4, from only 5
+animals, takes up the change and goes from 80 to `r bent(fit_vw, 2, 4)`
+instead of `r bent(fit_v, 2, 4)`, as in @jorjani2003.
 
 ## A published correlation matrix
 
@@ -104,11 +101,10 @@ fit <- bend(RG, type = "R")
 summary(fit)
 ```
 
-The largest change is to the correlation between the interval from first
-service to conception (`FSTC`) and the calving interval (`CI`). `CI` is
-the sum of that interval, the interval from calving to first service
-(`CTFS`) and the gestation length, so its correlations are tied to those of
-`CTFS` and `FSTC`. Most of the problems of `RG` involve `CI`.
+The largest change is to the correlation between the calving interval
+(`CI`) and the interval from first service to conception (`FSTC`). Most of
+the problems of `RG` involve `CI`, because it is the sum of `FSTC` and two
+other traits; see `?matrices_ren`.
 
 ## Change reliable elements less
 
@@ -121,11 +117,10 @@ round(RG_SE["CI", ], 2)
 ```
 
 The correlations of `CI` are among the least precise, except the one with
-`FSTC`, whose standard error is only `r RG_SE["FSTC", "CI"]`. The standard
-errors are published with two decimals, so a few are 0.00, and those
-correlations won't change at all. Decide whether that is what you want; see
-`vignette("weighting")`. Compare the changes to the correlations of `CI` without and
-with weights:
+`FSTC`, whose standard error is only `r RG_SE["FSTC", "CI"]`. A few standard
+errors are rounded to 0.00, and those correlations won't change at all;
+`vignette("weighting")` explains how to handle that. Compare the changes to
+the correlations of `CI` without and with weights:
 
 ```{r weighted}
 fit_w <- bend(RG, weights = weights_hadamard(se = RG_SE), type = "R")
@@ -137,21 +132,18 @@ round(changes, 2)
 ```
 
 With weights, the precise correlation with `FSTC` barely moves, and the
-imprecise correlations of `CI` with the other traits take up the change,
-some of them much more than without weights. In total the matrix changes
-more: the relative change from `RG` goes from
+imprecise correlations of `CI` take up the change. In total the matrix
+changes more, from
 `r round(100 * summary(fit)$distance[["relative"]])`% to
-`r round(100 * summary(fit_w)$distance[["relative"]])`%. Weighting puts the
-change where the estimates are least reliable, but it doesn't make it
-smaller. How much the result depends on this choice is worth checking; see
-the last section.
+`r round(100 * summary(fit_w)$distance[["relative"]])`% relative to `RG`.
+Weighting puts the change where the estimates are least reliable, but it
+doesn't make it smaller.
 
 ## Plot the result
 
-`plot()` shows where bending changed the matrix. It needs the ggplot2
+`plot()` shows where bending changed the matrix; it needs the ggplot2
 package. With `type = "difference"` it shows the result minus the input, as
-a heat map of the lower triangle. Negative changes are purple and positive
-ones amber:
+a heat map of the lower triangle:
 
 ```{r plot-setup, include = FALSE}
 has_ggplot2 <- rlang::is_installed("ggplot2")
@@ -162,14 +154,10 @@ plot(fit, type = "difference")
 plot(fit_w, type = "difference")
 ```
 
-Without weights, most of the change is in the row of `CI`, and the largest
-is the fall of its correlation with `FSTC`. With weights, that correlation
-stays, and the other correlations of `CI` take up the change. Each plot
-scales its colours to its own largest change, so compare the legends too.
-
-`type = "eigen"` shows the eigenvalues before and after bending, on a scale
-that is linear around 0 and logarithmic further out. Bending lifted the three
-negative eigenvalues just above 0 and left the others almost as they were:
+Each plot scales its colours to its own largest change, so compare the
+legends too. `type = "eigen"` shows the eigenvalues before and after bending.
+Bending lifted the three negative eigenvalues just above 0 and left the
+others almost as they were:
 
 ```{r plot-eigen, eval = has_ggplot2, fig.width = 7, fig.height = 4.5, fig.alt = "The 14 eigenvalues of RG before and after bending, from the largest to the smallest. The three negative eigenvalues before bending are just above 0 after it; the others barely change."}
 plot(fit, type = "eigen")
@@ -181,9 +169,9 @@ plot(fit, type = "eigen")
 ## Check the condition number
 
 A matrix can be PD and still be nearly singular, which makes it unstable to
-invert, for example to set up the mixed model equations. The *condition
-number* $\kappa = \lambda_{\max} / \lambda_{\min}$, the largest eigenvalue
-divided by the smallest, measures this. The smaller it is, the better.
+invert, for example in the mixed model equations. The *condition number*
+$\kappa = \lambda_{\max} / \lambda_{\min}$, the largest eigenvalue divided by
+the smallest, measures this. The smaller it is, the better:
 
 ```{r condition}
 summary(fit)$condition
@@ -194,16 +182,17 @@ Both results are PD, but their condition numbers are about
 `r format(signif(summary(fit)$condition[["after"]], 2), big.mark = ",", scientific = FALSE)`
 and
 `r format(signif(summary(fit_w)$condition[["after"]], 2), big.mark = ",", scientific = FALSE)`.
-That is because `method_jorjani()` raises the negative eigenvalues only to a
-small floor, set by `eps` (default `1e-4`). About 1000 is a common rule of
-thumb for matrices used in mixed model equations.
+`method_jorjani()` raises the negative eigenvalues only to a small floor,
+`eps` (default `1e-4`). About 1000 is a common limit for matrices used in
+mixed model equations.
 
-Ask for a limit with `max_condition`, and raise `eps` to match. For a
-correlation matrix, choose `eps` of `method_jorjani()` around
-$\lambda_{\max} / \text{max\_condition}$, where $\lambda_{\max}$ is the
-largest eigenvalue of `RG`, about `r round(eigen(RG)$values[1], 1)`. Here
-that is about 0.005. "Choosing max_condition" in `?bend_control` explains
-this rule and how it differs between methods and matrix types:
+Ask for a limit with `max_condition`, and raise `eps` to match.
+
+```{r child = "../man/rmd/eps-jorjani.Rmd"}
+```
+
+The largest eigenvalue of `RG` is about `r round(eigen(RG)$values[1], 1)`, so
+for this correlation matrix `eps` is about 0.005:
 
 ```{r max-condition}
 fit_c <- bend(
@@ -220,17 +209,15 @@ The condition number falls to `r round(summary(fit_c)$condition[["after"]])`,
 while the relative change from `RG` only goes from
 `r round(100 * summary(fit_w)$distance[["relative"]], 1)`% to
 `r round(100 * summary(fit_c)$distance[["relative"]], 1)`%.
-`vignette("condition-number")` explains why the condition number matters and
-how to choose its limit.
+`vignette("condition-number")` explains why the condition number matters.
 
 ## Choose a method
 
 `bend()` uses `method_jorjani()` by default, the published method with a
 floor in the units of the matrix. `method_scaled_clip()` has a floor relative
 to the largest eigenvalue, so its result doesn't depend on the units of the
-traits, and `eps` sets the condition number of the target, at most
-`1 / eps`. Choose `eps = 2e-3` for a target of 500, half of
-`max_condition`, as for `method_jorjani()` above:
+traits. Its `eps` of `2e-3` gives a target with a condition number of 500,
+half of `max_condition`:
 
 ```{r scaled-clip}
 fit_sc <- bend(
@@ -244,15 +231,13 @@ summary(fit_sc)$condition
 ```
 
 Both methods give a condition number below 1000, but here
-`method_scaled_clip()` changes `RG` less: by
+`method_scaled_clip()` changes `RG` less, by
 `r round(100 * summary(fit_sc)$distance[["relative"]])`% instead of
 `r round(100 * summary(fit_c)$distance[["relative"]])`%. Look at both for
 your own matrix.
 
-The third method is `method_schaeffer()`. It only changes negative
-eigenvalues, so it can't lower the condition number of a matrix that is
-already PD. Unweighted, it works well. Combined with weights, it rarely
-converges, as on `V`:
+The third method, `method_schaeffer()`, works well without weights but
+rarely converges with them, as on `V`:
 
 ```{r schaeffer-weighted}
 fit_sw <- bend(
@@ -262,15 +247,15 @@ fit_sw <- bend(
 )
 ```
 
-`bend()` warns that the iteration stalled before the matrix became PD. This
-is not specific to this example; see `?method_schaeffer`. To weight the
-bending, use `method_jorjani()` or `method_scaled_clip()`.
+`bend()` warns that the iteration stalled before the matrix became PD; see
+`?method_schaeffer` for why. To weight the bending, use `method_jorjani()` or
+`method_scaled_clip()`.
 
 ## Round the result
 
-The bent matrix is used with a limited number of digits, for example in the
-parameter file of the software that estimates breeding values. Rounding can
-undo the bend. The smallest eigenvalue of `fit` is only
+The bent matrix is often used with a limited number of digits, for example
+in the parameter file of the software that estimates breeding values.
+Rounding can undo the bend. The smallest eigenvalue of `fit` is only
 `r format(min(fit$eigenvalues$after), digits = 3)`, and rounded to three
 decimals the matrix is no longer PD:
 
@@ -293,9 +278,9 @@ fit_d <- bend(
 is_pd(as.matrix(fit_d))
 ```
 
-Rounding never makes bending easier, so the floor of the bend method must
-fit the digits: with fewer digits, raise `eps`. Write the matrix with the
-same digits. "Rounding the result" in `?bend_control` has the details.
+Rounding never makes bending easier, so with fewer digits, raise `eps`;
+"Rounding the result" in `?bend_control` has rules of thumb. Write the matrix
+with the same digits:
 
 ```{r write-matrix}
 file <- tempfile()
@@ -309,12 +294,11 @@ are not positive-definite.
 
 ## Fill missing elements
 
-A matrix assembled from separate analyses can also lack elements: no analysis
-estimated the correlation between two of the traits. Bending can't supply
-them, because it knows nothing about the traits, so `bend()` stops when the
-matrix has `NA`. Say how to fill them with a fill method. `fill_trio()` uses
-what the known correlations say about the missing one. Remove one
-correlation of `RG` to see how it works:
+A matrix assembled from separate analyses can lack elements, when no
+analysis estimated the correlation between two traits. Bending can't supply
+them, so `bend()` stops when the matrix has `NA` unless you give a fill
+method. `fill_trio()` uses what the known correlations say about the missing
+one. Remove one correlation of `RG` to see how it works:
 
 ```{r fill}
 RG_gaps <- RG
@@ -326,25 +310,23 @@ summary(fit_filled)$filled
 
 The known correlations only allow a value between `lower` and `upper` for
 the missing one, and `fill_trio()` starts from the middle of that interval.
-Bending then moves the filled value like any other element. The result keeps
-the stages apart: `fit_filled$input` is the matrix as given,
-`fit_filled$filled` the matrix after filling, and `fit_filled$result` the
-bent matrix.
+Bending then moves the filled value like any other element.
+`fit_filled$input` is the matrix as given, `fit_filled$filled` the matrix
+after filling, and `fit_filled$result` the bent matrix.
 
-A filled value is an assumption, not an estimate, so report how you filled.
+```{r child = "../man/rmd/filled-assumption.Rmd"}
+```
+
 `?fill_missing` lists the fill methods and shows how to look at the filled
 values before bending.
 
 ## Check how much your choices matter
 
-Bending involves choices: whether to weight, how to fill a missing element,
-which floor to use for the eigenvalues. `bend_sensitivity()` bends once for
-every choice you give it and shows how much the bent correlations differ. It
-takes the arguments of `bend()`; give a list where you want to compare.
-
-A filled value is an assumption, so start there. The known correlations
-allow an interval for the missing one; fill at its two ends and in the
-middle:
+Bending involves choices, such as whether to weight, how to fill and which
+floor to use. `bend_sensitivity()` takes the arguments of `bend()`, bends
+once for every entry of the lists you give it, and shows how much the bent
+correlations differ. Start with the fill, at the two ends and in the middle
+of the interval that the known correlations allow:
 
 ```{r sensitivity-fill}
 sens <- bend_sensitivity(
@@ -360,19 +342,17 @@ sens
 ```
 
 The range of a correlation is its largest minus its smallest bent value over
-the three bends. The filled correlation itself has a large range, which is
-expected: it is the assumption. What matters is the known correlations. Most
-don't depend on the fill, as the median range shows, but a few that share a
-trait with the missing element do.
+the three bends. The filled correlation itself has a large range, as
+expected. Most known correlations don't depend on the fill, as the median
+range shows, but a few that share a trait with the missing element do.
 
-A small range says that the choice doesn't matter for that correlation. A
-large one doesn't say which choice is right: it says to report the choice,
-or to find better information.
+```{r child = "../man/rmd/sensitivity-range.Rmd"}
+```
 
 The same works for the weight method, the bend method and the settings of
-`bend_control()`, also for a matrix without missing elements, and for
-several of them at once. The first entry of each list is the reference,
-here weighting with the standard errors and `method_jorjani()`:
+`bend_control()`, and for several of them at once. The first entry of each
+list is the reference, here weighting with the standard errors and
+`method_jorjani()`:
 
 ```{r sensitivity-weights}
 bend_sensitivity(
@@ -390,12 +370,11 @@ bend_sensitivity(
 )
 ```
 
-The columns say which choice a correlation depends on: `weights` is the
-range over the two weight methods with the reference bend method, `method`
-the range over the two bend methods with the reference weights. For `RG`,
-both matter, and most for the correlations of `CI`: they are the least
-precise, so they absorb most of the change, and how much depends on the
-choices. Report them. With several missing elements, `fill_mix = TRUE` also
+The columns say which choice a correlation depends on. `weights` is the
+range over the two weight methods with the reference bend method, and
+`method` the range over the two bend methods with the reference weights. For
+`RG`, both matter, most for the imprecise correlations of `CI`, which absorb
+most of the change. With several missing elements, `fill_mix = TRUE` also
 tries fills that differ between them, and the bends can run in parallel; see
 `?bend_sensitivity`.
 
@@ -416,8 +395,8 @@ tries fills that differ between them, and the bends can run in parallel; see
   row, column and value, with the digits of the bend.
 - Use `method_jorjani()` or `method_scaled_clip()` for weighted bending.
   `method_schaeffer()` is for unweighted bending only.
-- Fill missing elements with `fill = `, e.g. `fill_trio()`, and report how
-  they were filled.
+- Fill missing elements with `fill = `, such as `fill_trio()`, and report
+  how they were filled.
 - Check how much the result depends on your choices with
   `bend_sensitivity()`, and report the choices that matter.
 - To keep the variances fixed, or to compare bending a covariance matrix with

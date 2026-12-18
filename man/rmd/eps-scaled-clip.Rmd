@@ -1,0 +1,4 @@
+`method_scaled_clip()` floors the eigenvalues at `eps` times the largest
+eigenvalue of the input, so its target has a condition number of about
+`1 / eps`, whatever the units of the traits. Choose `eps` around
+`2 / max_condition`. You don't need to compute an eigenvalue.

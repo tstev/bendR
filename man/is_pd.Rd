@@ -3,7 +3,7 @@
 \name{is_pd}
 \alias{is_pd}
 \alias{is_pd2}
-\title{Check positive-definite matrix}
+\title{Check whether a matrix is positive-definite}
 \usage{
 is_pd(A, tol = sqrt(.Machine$double.eps))
 
@@ -12,8 +12,8 @@ is_pd2(A)
 \arguments{
 \item{A}{A numeric \eqn{n \times n} \code{\link[base:matrix]{base::matrix()}}.}
 
-\item{tol}{Threshold the minimum eigenvalue must exceed for the matrix
-to be considered positive-definite. The default is about \code{1.5e-8}.}
+\item{tol}{The threshold that the smallest eigenvalue must exceed for the
+matrix to count as positive-definite. The default is about \code{1.5e-8}.}
 }
 \value{
 A logical value indicating whether the matrix is positive-definite.
@@ -22,11 +22,11 @@ A logical value indicating whether the matrix is positive-definite.
 A matrix is positive-definite (\strong{PD}) when all its eigenvalues are positive.
 }
 \details{
-\code{is_pd()} checks this directly, with a tolerance: the smallest eigenvalue
+\code{is_pd()} checks this directly, with a tolerance. The smallest eigenvalue
 must be above \code{tol}. This is the rule \code{\link[=bend]{bend()}} uses, so a matrix that
 \code{is_pd()} accepts is one that \code{bend()} treats as done.
 
-\code{is_pd2()} is the less strict check, and cheaper for large matrices: it asks
+\code{is_pd2()} is the less strict check, and cheaper for large matrices. It asks
 whether a \link[base:chol]{Cholesky} decomposition exists, which is true for any
 PD matrix. It has no tolerance, so it accepts a matrix whose smallest
 eigenvalue is positive but tiny (say \code{1e-9}), which \code{is_pd()} rejects with

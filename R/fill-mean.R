@@ -1,8 +1,8 @@
 #' Fill missing elements with the mean of the known correlations
 #'
 #' Fills each missing element with the mean of the known off-diagonal
-#' correlations: of the whole matrix, or, with `groups`, of the same pair of
-#' trait groups.
+#' correlations, either of the whole matrix or, with `groups`, of the same pair
+#' of trait groups.
 #'
 #' With `groups`, a missing correlation between a trait of group A and a trait
 #' of group B is filled with the mean of the known correlations between
@@ -10,16 +10,10 @@
 #' of the known correlations within A. When a pair of groups has no known
 #' correlation, the mean of the whole matrix is used.
 #'
-#' The mean ignores what the known elements say about a missing one: with
-#' correlations of 0.9 between traits 1 and 2 and between traits 2 and 3,
-#' the correlation between traits 1 and 3 can't be below 0.62, whatever the
-#' mean of the matrix is. Wrap the method in [fill_within_bounds()] to move
-#' such a fill to the nearest value that the known correlations allow, or
-#' use [fill_trio()], which fills from those bounds. Bending moves a fill
-#' that doesn't fit the other elements, as far as the matrix requires.
-#'
-#' A filled value is an assumption, not an estimate. Report which elements
-#' were filled and how.
+#' The mean ignores what the known correlations say about a missing one (see
+#' [correlation_bounds()]). Wrap the method in [fill_within_bounds()] to move
+#' a fill to the nearest value they allow, or use [fill_trio()], which fills
+#' from those bounds.
 #'
 #' @param groups `NULL` (the default) for the mean of the whole matrix, or a
 #'   vector with the group of each trait, in the order of the rows of the

@@ -1,6 +1,6 @@
 #' Keep a fill within the bounds of the known correlations
 #'
-#' Wraps a fill method so that its fills agree with the known correlations: a
+#' Wraps a fill method so that its fills agree with the known correlations. A
 #' filled value outside the interval of [correlation_bounds()] is moved to
 #' the nearest bound, and a value inside it is left as it is. Use it with a
 #' fill that doesn't look at the known elements around a missing one, such as
@@ -9,35 +9,28 @@
 #'
 #' A mean or a prior value can contradict the known correlations. With
 #' correlations of 0.8 between traits A and B and between B and C, the
-#' correlation between A and C can't be below 0.28, so a fill of 0 makes the
-#' matrix non-positive-definite by itself, and bending then also has to
-#' move the two known correlations to repair it. Within the bounds, the fill
-#' is 0.28 and the estimates are disturbed less.
+#' correlation between A and C can't be below 0.28. A fill of 0 would make
+#' bending move the two known correlations too; within the bounds the fill is
+#' 0.28, and the estimates are disturbed less.
 #'
 #' Phenotypic correlations are often usable stand-ins for genetic ones
 #' \insertCite{cheverud1988;textual}{bendR}; wrapping such a prior in
 #' `fill_within_bounds()` keeps it within what the known genetic correlations
 #' allow.
 #'
-#' The bounds are those of the known elements only, never of other filled
-#' values, so the result doesn't depend on the order of the traits. A missing
-#' correlation without a trait that has a known correlation with both of its
-#' traits has the bounds -1 and 1, and keeps its fill.
-#'
-#' Within the bounds, every trio of traits is consistent with the fill. The
-#' whole matrix doesn't have to be positive-definite; bending takes care of
-#' that. `summary()` of the result of [bend()] shows each fill with its
-#' bounds.
+#' The bounds come from the known elements only, as in
+#' [correlation_bounds()], so the result doesn't depend on the order of the
+#' traits. A fill within them is consistent with every trio of traits, though
+#' the whole matrix may still need bending. `summary()` of the result of
+#' [bend()] shows each fill with its bounds.
 #'
 #' @section Intervals that don't overlap:
 #'
-#' Correlations estimated in separate analyses can contradict each other, so
-#' that the intervals of two trios don't overlap and no value satisfies all
-#' trios; see "Intervals that don't overlap" in [correlation_bounds()].
-#' There is then no interval to keep the fill in, only a gap between the
-#' intervals. A fill in the gap is left as it is, and one outside it is
-#' moved to the nearer end of the gap. Every value in the gap violates the
-#' trios equally little in total.
+#' When the known correlations contradict each other, there is no interval to
+#' keep the fill in, only a gap between intervals; see "Intervals that don't
+#' overlap" in [correlation_bounds()]. A fill in the gap is left as it is, and
+#' one outside it is moved to the nearer end of the gap. Every value in the
+#' gap violates the trios equally little in total.
 #'
 #' @param fill The fill method to keep within the bounds, created by a
 #'   `fill_*()` function or [new_fill_method()].

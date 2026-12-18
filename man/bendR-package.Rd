@@ -19,14 +19,14 @@ positive, or, in bendR, all above a small tolerance; see \code{\link[=is_pd]{is_
 possible to make it positive-definite; see \code{\link[=bend]{bend()}}.
 \item \strong{Type}: \code{"V"} for a (co)variance matrix or \code{"R"} for a correlation
 matrix, which keeps its unit diagonal.
-\item \strong{Iteration}: one round of bending: the bend method proposes a target,
-the weight method moves the matrix towards it, and a correlation matrix
-is rescaled to a unit diagonal. \code{\link[=bend]{bend()}} repeats it until the matrix has
-converged.
-\item \strong{Bend method}: how a target is proposed, e.g. \code{\link[=method_jorjani]{method_jorjani()}}.
+\item \strong{Iteration}: one round of bending, in which the bend method proposes a
+target and the weight method moves the matrix towards it. A correlation
+matrix is then rescaled to a unit diagonal. \code{\link[=bend]{bend()}} repeats it until the
+matrix has converged.
+\item \strong{Bend method}: how a target is proposed, such as \code{\link[=method_jorjani]{method_jorjani()}}.
 \item \strong{Target}: the positive-definite matrix that a bend method proposes in
 an iteration.
-\item \strong{Weight method}: how far each element moves towards the target, e.g.
+\item \strong{Weight method}: how far each element moves towards the target, such as
 \code{\link[=weights_hadamard]{weights_hadamard()}}.
 \item \strong{Multiplier}: the fraction of the way an element moves towards the
 target in an iteration, from 0 (keep it) to 1 (move it fully).

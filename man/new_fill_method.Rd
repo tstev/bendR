@@ -14,7 +14,7 @@ returns the filled matrix.}
 
 \item{call}{The call shown in messages about the fill method and stored
 in the result of \code{\link[=bend]{bend()}}. The default, the call that created the
-method, e.g. \code{fill_zero()}, rarely needs changing.}
+method, such as \code{fill_zero()}, rarely needs changing.}
 }
 \value{
 An object of class \code{bendR_fill}.
@@ -27,43 +27,34 @@ way.
 }
 \details{
 \code{\link[=bend]{bend()}} and \code{\link[=fill_missing]{fill_missing()}} call \code{fill()} once, before bending, and only
-when the matrix has missing elements. They do the shared work: they check
-the pattern of missing elements, put the matrix on the correlation scale,
-and check what \code{fill()} returns.
+when the matrix has missing elements. They check the pattern of missing
+elements, put the matrix on the correlation scale and check what \code{fill()}
+returns. An error inside \code{fill()}, or a result that fails these checks, is
+reported with the \code{call} of the method, such as \code{fill_zero()}.
+\link{bendR-extending} has the whole contract, including how to \code{\link[=force]{force()}} the
+arguments of your method.
 }
-\section{What \code{fill()} gets}{
+\section{The \code{fill()} function}{
 
 \itemize{
-\item \code{mat}: the matrix on the correlation scale, with a unit diagonal and
-\code{NA} at the missing elements. A (co)variance matrix is divided by the
-standard deviations of its traits first, and the filled correlations are
-multiplied back, so \code{fill()} never sees variances and one method works
-for both matrix types. Row and column names are kept.
-\item \code{missing}: a logical matrix the size of \code{mat}, \code{TRUE} at the missing
-elements. It equals \code{is.na(mat)}.
+\item \code{fill()} gets \code{mat} on the correlation scale, with a unit diagonal and \code{NA}
+at the missing elements. \code{\link[=bend]{bend()}} divides a (co)variance matrix by the
+standard deviations of its traits first, and scales the filled correlations
+back, so one fill method works for both matrix types. Row and column names
+are kept.
+\item \code{fill()} can also have \code{missing}, a logical matrix that is \code{TRUE} at the
+missing elements, the same as \code{is.na(mat)}.
+\item \code{fill()} returns \code{mat} with every \code{NA} replaced by a correlation in
+[-1, 1], symmetrically, and all known elements unchanged. Changing
+estimates is the job of bending, so the filled matrix doesn't have to be
+positive-definite.
+\item \code{fill()} has no state and runs once. Anything else it needs is an argument
+of the function that creates the method.
 }
 
-\code{fill()} is passed only the arguments it has, so a method that only needs
-\code{mat} lists only that; a function with \code{...} receives both. It runs once,
-so anything else it needs is an argument of the function that creates the
-method. Force those arguments with \code{\link[=force]{force()}}, or by checking them, so that
-methods created in a loop each keep their own value.
-}
-
-\section{What \code{fill()} returns}{
-
-
-The filled matrix: numeric, with the dimensions of \code{mat}, and
-\itemize{
-\item no \code{NA} left;
-\item the known elements unchanged: changing estimates is what bending does;
-\item filled values that are symmetric and in [-1, 1].
-}
-
-The filled matrix doesn't have to be positive-definite: making it so is
-what bending is for. An error inside \code{fill()}, or a result that fails
-these checks, is reported with the \code{call} of the method, e.g.
-\code{fill_zero()}.
+\code{\link[=correlation_bounds]{correlation_bounds()}} gives the interval that the known correlations allow
+for each missing one, as \code{\link[=fill_trio]{fill_trio()}} uses. \code{\link[=fill_missing]{fill_missing()}} runs a fill
+method without bending.
 }
 
 \examples{
@@ -82,20 +73,8 @@ fill_zero <- function() {
 
 bend(RG_gaps, fill = fill_zero(), type = "R")
 
-# With `missing` and an argument: a quantile of the known correlations
-fill_quantile <- function(prob = 0.5) {
-  force(prob)
-  new_fill_method(
-    fill = function(mat, missing) {
-      known <- !missing & row(mat) != col(mat)
-      mat[missing] <- stats::quantile(mat[known], prob)
-      mat
-    }
-  )
-}
-
-filled <- fill_missing(RG_gaps, fill = fill_quantile(0.25), type = "R")
-filled[1, 3]
+# The `missing` argument lets a method use only the known elements; see
+# vignette("extending-bendR") for an example
 
 }
 \seealso{

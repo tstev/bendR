@@ -19,8 +19,8 @@ symmetrises it.
 \description{
 Rebuilds a symmetric matrix from the eigenvectors of an eigen-decomposition
 and a new set of eigenvalues, \eqn{U \mathrm{diag}(values) U'}. A building
-block for bend methods; see \code{\link[=new_bend_method]{new_bend_method()}}. The result is positive
-definite only if all \code{values} are positive.
+block for bend methods; see \code{\link[=new_bend_method]{new_bend_method()}}. The result is
+positive-definite only if all \code{values} are positive.
 }
 \examples{
 eig <- eigen(V, symmetric = TRUE)

@@ -2,8 +2,8 @@
 #'
 #' Rebuilds a symmetric matrix from the eigenvectors of an eigen-decomposition
 #' and a new set of eigenvalues, \eqn{U \mathrm{diag}(values) U'}. A building
-#' block for bend methods; see [new_bend_method()]. The result is positive
-#' definite only if all `values` are positive.
+#' block for bend methods; see [new_bend_method()]. The result is
+#' positive-definite only if all `values` are positive.
 #'
 #' @param eig An eigen-decomposition, as returned by [eigen()].
 #' @param values New eigenvalues: a numeric vector of finite values, one per

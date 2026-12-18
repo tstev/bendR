@@ -1,14 +1,14 @@
 #' Fill missing elements with given values
 #'
-#' Fills each missing element with a value you supply: one number for all of
-#' them, or a matrix with a value for each, e.g. estimates of the same
+#' Fills each missing element with a value you supply, either one number for all
+#' of them or a matrix with a value for each, such as estimates of the same
 #' correlations published for another population.
 #'
 #' The values are correlations, also when the matrix that is filled is a
-#' (co)variance matrix: [bend()] fills on the correlation scale and scales the
-#' filled values with the standard deviations of the traits. Convert the result
-#' of [fill_missing()] with `stats::cov2cor()` before you edit one of its
-#' filled elements and supply it here.
+#' (co)variance matrix, because [bend()] fills on the correlation scale and
+#' scales the filled values with the standard deviations of the traits. Convert
+#' the result of [fill_missing()] with `stats::cov2cor()` before you edit one of
+#' its filled elements and supply it here.
 #'
 #' A matrix of values is only used at the missing elements, so it may be
 #' `NA` anywhere else. When it and the matrix that is filled both have row
@@ -16,9 +16,6 @@
 #'
 #' A supplied value can contradict the known correlations; wrap the method
 #' in [fill_within_bounds()] to keep it within what they allow.
-#'
-#' A supplied value is an assumption, not an estimate from your data. Report
-#' which elements were filled and where the values come from.
 #'
 #' @param value A single number in \[-1, 1\], or a symmetric numeric matrix of
 #'   correlations with the dimensions of the matrix that is filled.

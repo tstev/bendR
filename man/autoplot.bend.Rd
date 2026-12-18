@@ -55,7 +55,7 @@ positive and strong negative correlations stand out alike. With at most 12
 traits, the values are printed in the tiles with 2 decimals.
 
 A missing element of the input is an empty tile with a dashed outline.
-The input can have correlations outside [-1, 1], e.g. estimates that
+The input can have correlations outside [-1, 1], such as estimates that
 were out of range or covariances larger than the variances allow. They
 have the colour of -1 or 1, with a dark outline.
 

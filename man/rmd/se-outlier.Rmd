@@ -1,0 +1,5 @@
+Decide what an outlying standard error means, and handle it explicitly. If
+the estimate comes from very little data, cap its standard error at a
+plausible maximum. If the correlation was never estimated, set it to `NA` and
+fill it; see `?fill_missing`. Report the choice, because it changes the bent
+matrix, not only the number of iterations.

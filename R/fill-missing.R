@@ -7,17 +7,17 @@
 #'
 #' @section Missing elements:
 #'
-#' A matrix assembled from separate analyses often lacks elements, e.g. the
+#' A matrix assembled from separate analyses often lacks elements, such as the
 #' genetic correlation between two traits that were never analysed together.
-#' Bending can't supply them, as it only makes a matrix positive-definite and
-#' knows nothing about the traits. A fill method proposes a value from the
-#' known elements or from prior information supplied by the user:
+#' Bending can't supply them, because it knows nothing about the traits. A
+#' fill method proposes a value from the known elements or from prior
+#' information you supply:
 #'
 #' * [fill_trio()]: the midpoint of the interval that the known correlations
 #'   allow, from [correlation_bounds()].
 #' * [fill_mean()]: the mean of the known correlations, overall or by pair of
 #'   trait groups.
-#' * [fill_value()]: a constant, or values you supply, e.g. published
+#' * [fill_value()]: a constant, or values you supply, such as published
 #'   estimates.
 #' * [new_fill_method()]: a method of your own.
 #'
@@ -25,14 +25,16 @@
 #' interval that the known correlations allow.
 #'
 #' Only off-diagonal elements can be missing, and when element `[i, j]` is
-#' missing, `[j, i]` must be too. Filling works on the correlation scale: a
+#' missing, `[j, i]` must be too. Filling works on the correlation scale. A
 #' (co)variance matrix is filled as correlations, which are scaled with the
 #' standard deviations of the traits, so its variances must be positive.
 #'
-#' A filled value is an assumption, not an estimate. Bending moves it, like
-#' any other element, as far as a positive-definite matrix requires. Make sure
-#' to report which elements were filled and how. [bend_sensitivity()] can show
-#' how much the bent matrix depends on the fill.
+#' ```{r child = "man/rmd/filled-assumption.Rmd"}
+#' ```
+#'
+#' Bending moves a filled value like any other element, as far as a
+#' positive-definite matrix requires. [bend_sensitivity()] shows how much the
+#' bent matrix depends on the fill.
 #'
 #' @section Bending a filled matrix:
 #'

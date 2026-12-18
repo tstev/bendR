@@ -1,12 +1,12 @@
-#' Check positive-definite matrix
+#' Check whether a matrix is positive-definite
 #'
 #' A matrix is positive-definite (**PD**) when all its eigenvalues are positive.
 #'
-#' `is_pd()` checks this directly, with a tolerance: the smallest eigenvalue
+#' `is_pd()` checks this directly, with a tolerance. The smallest eigenvalue
 #' must be above `tol`. This is the rule [bend()] uses, so a matrix that
 #' `is_pd()` accepts is one that `bend()` treats as done.
 #'
-#' `is_pd2()` is the less strict check, and cheaper for large matrices: it asks
+#' `is_pd2()` is the less strict check, and cheaper for large matrices. It asks
 #' whether a [Cholesky][base::chol] decomposition exists, which is true for any
 #' PD matrix. It has no tolerance, so it accepts a matrix whose smallest
 #' eigenvalue is positive but tiny (say `1e-9`), which `is_pd()` rejects with
@@ -14,8 +14,8 @@
 #' can cause trouble when inverted.
 #'
 #' @param A A numeric \eqn{n \times n} [base::matrix()].
-#' @param tol Threshold the minimum eigenvalue must exceed for the matrix
-#'   to be considered positive-definite. The default is about `1.5e-8`.
+#' @param tol The threshold that the smallest eigenvalue must exceed for the
+#'   matrix to count as positive-definite. The default is about `1.5e-8`.
 #'
 #' @return A logical value indicating whether the matrix is positive-definite.
 #'

@@ -1,7 +1,7 @@
 #' Illustrative covariance and weight matrices
 #'
 #' The small example that \insertCite{jorjani2003;textual}{bendR} use to
-#' illustrate weighted bending: a covariance matrix that is not
+#' illustrate weighted bending, with a covariance matrix that is not
 #' positive-definite (`V`, their Matrix \[1\]) and the number of animals used
 #' to estimate each element (`W`, their Matrix \[2\]). They weight by the
 #' reciprocal of the number of animals, which is what

@@ -58,20 +58,22 @@ fit
 `plot()` shows the input and the bent matrix side by side, on the correlation
 scale:
 
-```{r usage-plot, fig.alt = "Heat maps of the lower triangle of V and of the bent matrix, on the correlation scale. Bending lowers the largest correlations, e.g. from 0.95 to 0.87 or 0.90.", fig.width = 7, fig.height = 4}
+```{r usage-plot, fig.alt = "Heat maps of the lower triangle of V and of the bent matrix, on the correlation scale. Bending lowers the largest correlations, for example from 0.95 to 0.87 or 0.90.", fig.width = 7, fig.height = 4}
 plot(fit)
 ```
 
 ## Learn more
 
 - `vignette("bendR")` starts from this example and then works through a
-  published genetic correlation matrix [@ren2024]: weighting, the condition
+  published genetic correlation matrix [@ren2024], covering weighting, the condition
   number, missing elements, writing the result and checking how much your
   choices matter.
 - `vignette("condition-number")` explains why a PD matrix can still be too
   close to singular.
 - `vignette("covariance-or-correlation")` compares bending a covariance
   matrix with bending its correlation matrix.
+- `vignette("weighting")` shows how to check and prepare standard errors for
+  weighted bending.
 - `vignette("extending-bendR")` shows how to write your own bend, weight or
   fill method.
 

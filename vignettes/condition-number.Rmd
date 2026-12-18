@@ -85,7 +85,11 @@ error_for <- function(kappa) {
     x_hat <- solve(A, A %*% x)
     sqrt(sum((x_hat - x)^2)) / sqrt(sum(x^2))
   })
-  c(kappa = kappa, bound = kappa * .Machine$double.eps, observed = median(errors))
+  c(
+    kappa = kappa,
+    bound = kappa * .Machine$double.eps,
+    observed = median(errors)
+  )
 }
 
 signif(t(sapply(c(1e2, 1e6, 1e10), error_for)), 2)
@@ -94,23 +98,23 @@ signif(t(sapply(c(1e2, 1e6, 1e10), error_for)), 2)
 The observed error stays below the bound and grows in proportion to $\kappa$.
 With $\kappa = 10^6$ about 11 digits are correct, and with $\kappa = 10^{10}$
 only about 7. Even $\kappa = 10^3$, a common limit for covariance matrices,
-can lose up to about 3 of the 16 digits. That alone would allow much larger values than
-1000, but there are reasons to aim lower.
+can lose up to about 3 of the 16 digits. That alone would allow much larger
+values than 1000, but there are reasons to aim lower.
 
 ## Why aim lower
 
 ### Condition numbers multiply
 
 In the mixed model equations, a covariance matrix is combined with a
-relationship matrix $A$ through the Kronecker product $G_0^{-1} \otimes A^{-1}$ of
-their inverses. The condition number of a Kronecker product is the product of
-the condition numbers:
+relationship matrix $A$ through the Kronecker product
+$G_0^{-1} \otimes A^{-1}$ of their inverses. The condition number of a
+Kronecker product is the product of the condition numbers:
 
 $$\kappa(G_0 \otimes A) = \kappa(G_0) \, \kappa(A).$$
 
 Pedigree and especially genomic relationship matrices are often badly
 conditioned themselves, so the covariance matrix should use little of the
-budget.
+budget. A small example with a well-conditioned $G_0$:
 
 ```{r kronecker}
 G0 <- as.matrix(bend(
@@ -139,7 +143,7 @@ with $\kappa$; for conjugate gradients roughly with $\sqrt{\kappa}$
 ### Sampling error spreads the eigenvalues
 
 Estimated covariance matrices have eigenvalues that are spread more widely than
-those of the true matrix: the largest are biased upwards and the smallest
+those of the true matrix. The largest are biased upwards and the smallest
 downwards [@meyer2011]. For genetic covariance matrices estimated from limited
 data this makes non-positive-definite estimates common, especially with many
 traits [@hill1978; @meyer2010].
@@ -152,7 +156,11 @@ observations, 2000 times:
 set.seed(2)
 eigenvalues <- replicate(
   2000,
-  eigen(cov(matrix(rnorm(15 * 8), nrow = 15)), symmetric = TRUE, only.values = TRUE)$values
+  eigen(
+    cov(matrix(rnorm(15 * 8), nrow = 15)),
+    symmetric = TRUE,
+    only.values = TRUE
+  )$values
 )
 
 c(
@@ -172,7 +180,7 @@ the methods in this package only raise the smallest eigenvalues.
 ## Choose the limit with bendR
 
 A value around 1000 is a common rule of thumb for covariance matrices used in
-mixed model equations. It depends on the units of the traits, though: the
+mixed model equations. It depends on the units of the traits, though. The
 condition number of a covariance matrix changes when a trait is measured in
 other units, and that of the correlation matrix does not.
 `vignette("covariance-or-correlation")` shows this. Ask for a limit with
@@ -180,19 +188,20 @@ other units, and that of the correlation matrix does not.
 is both positive-definite and has a condition number of at most
 `max_condition`.
 
-Whether it can reach the limit depends on the bend method, because the method
-decides how well-conditioned the target of each step is, and weighted bending
-stops before it reaches the target. "Choosing max_condition" in
-`?bend_control` gives the rule for each method. For `method_jorjani()` on a
-covariance matrix, choose `eps` around $2 \lambda_1 / \kappa$, where
-$\lambda_1$ is the largest eigenvalue and $\kappa$ the `max_condition` you
-want. `method_schaeffer()` can't lower the condition number of a matrix that
-is already positive-definite.
+Whether it can reach the limit depends on the bend method, because the
+method decides how well-conditioned the target of each step is, and weighted
+bending stops before it reaches the target. Set the floor of the method for
+a target with about half of `max_condition` ("Choosing max_condition" in
+`?bend_control`):
 
-`method_scaled_clip()` makes the choice simpler. Its floor is `eps` times the
-largest eigenvalue, so the target has a condition number of about `1 / eps`
-for any matrix: choose `eps` around $2 / \kappa$, without computing an
-eigenvalue.
+```{r child = "../man/rmd/eps-jorjani.Rmd"}
+```
+
+```{r child = "../man/rmd/eps-scaled-clip.Rmd"}
+```
+
+```{r child = "../man/rmd/eps-schaeffer.Rmd"}
+```
 
 The largest eigenvalue of `V` is about 400, so a limit of 1000 needs `eps` of
 about 0.8:
@@ -217,7 +226,7 @@ weighted bend stops as soon as the matrix is positive-definite, so its
 condition number is
 `r format(signif(summary(fit_default)$condition[["after"]], 2), big.mark = ",", scientific = FALSE)`.
 With the limit it is `r round(summary(fit_limit)$condition[["after"]])`, at the
-price of a slightly larger change to the matrix: the relative change from `V`
+price of a slightly larger change to the matrix. The relative change from `V`
 goes from
 `r round(100 * summary(fit_default)$distance[["relative"]], 1)`% to
 `r round(100 * summary(fit_limit)$distance[["relative"]], 1)`%.
@@ -233,12 +242,12 @@ r <- c(0.9, 0.99, 0.999)
 setNames((1 + r) / (1 - r), r)
 ```
 
-Such correlations are not necessarily implausible, since genetic correlations
-can be 1 or -1 for biologically very similar traits, but they are undesired:
-mixed model software struggles to solve a system that verges on singularity.
+Such correlations are not necessarily implausible, since genetic
+correlations can be 1 or -1 for very similar traits, but mixed model software
+struggles to solve a system that verges on singularity.
 `bend_control(max_correlation = )` caps every off-diagonal correlation at that
 absolute value, keeping its sign, and keeps the variances. It is a separate
-tool from `max_condition`: capping limits the correlations, but on its own it
+tool from `max_condition`. Capping limits the correlations, but on its own it
 does not make the matrix well-conditioned. In `V`, whose largest correlation is
 `r max(abs(stats::cov2cor(V)[upper.tri(V)]))`, a cap of 0.8 gives:
 
@@ -267,9 +276,9 @@ max(abs(stats::cov2cor(as.matrix(fit_both))[upper.tri(V)]))
   number, the largest eigenvalue divided by the smallest, measures how close.
 - Inverting a matrix loses up to about $\log_{10}(\kappa)$ of the roughly 16
   significant digits of double precision.
-- Aim well below what the digits alone allow: condition numbers multiply with
-  those of the relationship matrix, iterative solvers slow down, and sampling
-  error spreads the eigenvalues.
+- Aim well below what the digits alone allow, because condition numbers
+  multiply with those of the relationship matrix, iterative solvers slow
+  down, and sampling error spreads the eigenvalues.
 - About 1000 is a common limit. Use `bend_control(max_condition = )` and choose
   `eps` of `method_jorjani()` around
   $2 \lambda_{\max} / \text{max\_condition}$, or `eps` of `method_scaled_clip()`

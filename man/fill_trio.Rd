@@ -23,12 +23,12 @@ fill_upper()
 An object of class \code{bendR_fill}.
 }
 \description{
-Fills each missing correlation from the interval that the known
-correlations allow for it, as given by \code{\link[=correlation_bounds]{correlation_bounds()}}: with its
-middle by default, or with one of its ends or a random point. Unlike
-\code{\link[=fill_mean]{fill_mean()}}, it uses what the known elements say about the missing one:
-when traits A and B are strongly correlated, and B and C too, the filled
-correlation between A and C is high as well.
+Fills each missing correlation from the interval that the known correlations
+allow for it, as given by \code{\link[=correlation_bounds]{correlation_bounds()}}. It uses the middle by
+default, or one of the ends or a random point. Unlike \code{\link[=fill_mean]{fill_mean()}}, it uses
+what the known elements say about the missing one. When traits A and B are
+strongly correlated, and B and C too, the filled correlation between A and C
+is high as well.
 }
 \details{
 For a missing correlation between traits A and C, every trait B whose
@@ -56,7 +56,7 @@ the same interval:
 \itemize{
 \item \code{"lower"} and \code{"upper"} are its two ends, the most extreme values that
 every trio still accepts. Use them to see how much a result depends on
-the fill, e.g. with \code{\link[=bend_sensitivity]{bend_sensitivity()}}.
+the fill, for example with \code{\link[=bend_sensitivity]{bend_sensitivity()}}.
 \item \code{"random"} draws a value for each missing correlation, uniformly from
 its interval, so the fill differs from call to call; use \code{\link[=set.seed]{set.seed()}}
 for a result you can repeat.
@@ -68,9 +68,6 @@ When the intervals don't overlap, the interval is the gap between them.
 \code{fill_trio(at = "lower")}, \code{fill_trio()} and \code{fill_trio(at = "upper")},
 which read well in a list:
 \code{fill = list(fill_middle(), fill_lower(), fill_upper())}.
-
-A filled value is an assumption, not an estimate. Report which elements
-were filled and how.
 }
 
 \examples{

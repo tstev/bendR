@@ -9,8 +9,7 @@ method_jorjani(eps = 1e-04)
 \arguments{
 \item{eps}{The smallest eigenvalue allowed in the target, in the units of the
 matrix. The default is \code{1e-4}. A larger value gives a better-conditioned
-result but changes the matrix more; see \code{\link[=bend_control]{bend_control()}} for how to
-choose it.}
+result but changes the matrix more; see "Floor and condition number".}
 }
 \value{
 An object of class \code{bendR_method}.
@@ -24,8 +23,35 @@ eigenvalues are rescaled to keep the trace.
 \details{
 Combine with \code{\link[=weights_hadamard]{weights_hadamard()}} for Jorjani's weighted bending.
 }
+\section{Floor and condition number}{
+
+
+The floor \code{eps} is absolute, in the units of the matrix, as published. The
+same \code{eps} floors the eigenvalues of \code{100 * mat} relatively less than those
+of \code{mat}. \code{\link[=method_scaled_clip]{method_scaled_clip()}} has a floor relative to the largest
+eigenvalue instead.
+
+\code{method_jorjani()} floors the eigenvalues at \code{eps}, in the units of the
+matrix, so its target has a condition number of about the largest eigenvalue
+divided by \code{eps}. For a (co)variance matrix, choose \code{eps} around twice the
+largest eigenvalue divided by \code{max_condition}. For a correlation matrix,
+choose half that, because the method floors the eigenvalues of a correlation
+matrix at \code{2 * eps}.
+
+Combine it with \code{bend_control(max_condition = )} to bound the condition
+number of the result; see "Choosing max_condition" in \code{\link[=bend_control]{bend_control()}}.
+
+A result whose smallest eigenvalue is about \code{eps} may not be
+positive-definite once its elements are rounded. With the default \code{eps},
+rounding to 3 decimals is often enough to undo the bend. "Rounding the
+result" in \code{\link[=bend_control]{bend_control()}} explains how to choose \code{eps} and \code{digits}
+together.
+}
+
 \section{Algorithm}{
 
+
+The published algorithm, for readers who want the details.
 
 \insertCite{jorjani2003;textual}{bendR} describe two closely related
 procedures, one for (co)variance matrices and one for correlation
@@ -57,36 +83,7 @@ to preserve the unit diagonal and fixed trace of a correlation matrix:
 }
 
 The floor of \eqn{2\varepsilon}{2 * epsilon} for correlation matrices is as
-published.
-
-In bendR, \code{method_jorjani()} performs the eigenvalue steps, and \code{\link[=bend]{bend()}}
-rescales the diagonal. The weighted update is
-done by \code{\link[=weights_hadamard]{weights_hadamard()}} (or skipped with \code{\link[=weights_none]{weights_none()}}, i.e.
-\eqn{W = J}), and \code{\link[=bend]{bend()}} repeats the steps until the matrix is
-positive-definite.
-}
-
-\section{Floor and condition number}{
-
-
-The floor \code{eps}, \eqn{\varepsilon}{epsilon} in the algorithm, is absolute, in
-the units of the matrix, as in \insertCite{jorjani2003;textual}{bendR}: the
-same \code{eps} floors the eigenvalues of \code{100 * mat} relatively less than those
-of \code{mat}. The target of each step has a condition number of roughly
-\eqn{\lambda_{\max} / \varepsilon}{lambda_max / eps}
-(\eqn{\lambda_{\max} / (2 \varepsilon)}{lambda_max / (2 * eps)} for
-correlation matrices), where \eqn{\lambda_{\max}}{lambda_max} is the
-largest eigenvalue. To bound the condition number of the result, use
-\code{bend_control(max_condition = )}; "Choosing max_condition" in
-\code{\link[=bend_control]{bend_control()}} explains how to choose \code{eps} for it. \code{\link[=method_scaled_clip]{method_scaled_clip()}}
-has a floor relative to the largest eigenvalue instead, which doesn't
-depend on the units of the matrix.
-
-A result whose smallest eigenvalue is about \code{eps} may not be
-positive-definite any more when its elements are rounded, e.g. to write
-them to a file: with the default \code{eps}, rounding to 3 decimals is often
-enough to undo the bend. "Rounding the result" in \code{\link[=bend_control]{bend_control()}} explains
-how to choose \code{eps} and \code{bend_control(digits = )} together.
+published. Without weights, \eqn{W} is a matrix of ones.
 }
 
 \examples{

@@ -9,11 +9,32 @@
 #'
 #' @param eps The smallest eigenvalue allowed in the target, in the units of the
 #'   matrix. The default is `1e-4`. A larger value gives a better-conditioned
-#'   result but changes the matrix more; see [bend_control()] for how to
-#'   choose it.
+#'   result but changes the matrix more; see "Floor and condition number".
 #'
 #' @inherit new_bend_method return
+#'
+#' @section Floor and condition number:
+#'
+#' The floor `eps` is absolute, in the units of the matrix, as published. The
+#' same `eps` floors the eigenvalues of `100 * mat` relatively less than those
+#' of `mat`. [method_scaled_clip()] has a floor relative to the largest
+#' eigenvalue instead.
+#'
+#' ```{r child = "man/rmd/eps-jorjani.Rmd"}
+#' ```
+#'
+#' Combine it with `bend_control(max_condition = )` to bound the condition
+#' number of the result; see "Choosing max_condition" in [bend_control()].
+#'
+#' A result whose smallest eigenvalue is about `eps` may not be
+#' positive-definite once its elements are rounded. With the default `eps`,
+#' rounding to 3 decimals is often enough to undo the bend. "Rounding the
+#' result" in [bend_control()] explains how to choose `eps` and `digits`
+#' together.
+#'
 #' @section Algorithm:
+#'
+#' The published algorithm, for readers who want the details.
 #'
 #' \insertCite{jorjani2003;textual}{bendR} describe two closely related
 #' procedures, one for (co)variance matrices and one for correlation
@@ -45,34 +66,7 @@
 #' }
 #'
 #' The floor of \eqn{2\varepsilon}{2 * epsilon} for correlation matrices is as
-#' published.
-#'
-#' In bendR, `method_jorjani()` performs the eigenvalue steps, and [bend()]
-#' rescales the diagonal. The weighted update is
-#' done by [weights_hadamard()] (or skipped with [weights_none()], i.e.
-#' \eqn{W = J}), and [bend()] repeats the steps until the matrix is
-#' positive-definite.
-#'
-#' @section Floor and condition number:
-#'
-#' The floor `eps`, \eqn{\varepsilon}{epsilon} in the algorithm, is absolute, in
-#' the units of the matrix, as in \insertCite{jorjani2003;textual}{bendR}: the
-#' same `eps` floors the eigenvalues of `100 * mat` relatively less than those
-#' of `mat`. The target of each step has a condition number of roughly
-#' \eqn{\lambda_{\max} / \varepsilon}{lambda_max / eps}
-#' (\eqn{\lambda_{\max} / (2 \varepsilon)}{lambda_max / (2 * eps)} for
-#' correlation matrices), where \eqn{\lambda_{\max}}{lambda_max} is the
-#' largest eigenvalue. To bound the condition number of the result, use
-#' `bend_control(max_condition = )`; "Choosing max_condition" in
-#' [bend_control()] explains how to choose `eps` for it. [method_scaled_clip()]
-#' has a floor relative to the largest eigenvalue instead, which doesn't
-#' depend on the units of the matrix.
-#'
-#' A result whose smallest eigenvalue is about `eps` may not be
-#' positive-definite any more when its elements are rounded, e.g. to write
-#' them to a file: with the default `eps`, rounding to 3 decimals is often
-#' enough to undo the bend. "Rounding the result" in [bend_control()] explains
-#' how to choose `eps` and `bend_control(digits = )` together.
+#' published. Without weights, \eqn{W} is a matrix of ones.
 #'
 #' @references
 #' \insertAllCited{}

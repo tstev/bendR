@@ -28,9 +28,8 @@ matrix the size of the matrix being bent.}
 
 \item{scale}{If \code{TRUE}, divide the multipliers by their largest value.}
 
-\item{fill_multiplier}{The multiplier of the elements that were missing in the
-matrix and have been filled: a number between 0 and 1. See "Filled
-elements".}
+\item{fill_multiplier}{The multiplier of the elements that were missing
+and have been filled, a number between 0 and 1. See "Filled elements".}
 }
 \value{
 An object of class \code{bendR_weights}.
@@ -50,10 +49,10 @@ used.
 
 
 Each iteration computes \eqn{M - (M - T) \odot W}, where \eqn{M} is the
-current matrix, \eqn{T} the target proposed by the bend method, \eqn{W}
-the matrix of multipliers and \eqn{\odot} the element-wise (Hadamard)
-product. A multiplier is the fraction of the way an element moves towards
-the target: 0 keeps it unchanged and 1 moves it fully to the target.
+current matrix, \eqn{T} the target proposed by the bend method, \eqn{W} the
+matrix of multipliers and \eqn{\odot} the element-wise (Hadamard) product. A
+multiplier is the fraction of the way an element moves towards the target. A
+multiplier of 0 keeps it unchanged, and 1 moves it fully to the target.
 
 The multipliers are proportional to the sampling variance of each element,
 so a less reliable element has a larger multiplier and moves more. They
@@ -65,8 +64,8 @@ With \code{scale = TRUE} (the default) the multipliers are divided by their
 largest value, so the least reliable element moves fully to the target.
 Only the ratios between multipliers carry information about reliability,
 and scaling speeds up convergence. With \code{scale = FALSE} the multipliers are
-used as they are, e.g. 0.5 everywhere to move halfway. They must then be at
-most 1.
+used as they are, for example 0.5 everywhere to move halfway. They must
+then be at most 1.
 }
 
 \section{Outlying weights}{
@@ -81,11 +80,11 @@ barely move. Bending doesn't converge even in 300,000 iterations, so with
 the default \code{max_iter} \code{\link[=bend]{bend()}} stops and warns that an outlying weight may
 dominate the scaling.
 
-Look at the weights before bending, decide what an outlying value means,
-e.g. an estimate from very little data or a missing value coded as a
-large number, and handle it explicitly, e.g. by capping it at a plausible
-maximum. Report that choice, because it changes the bent matrix, not only
-the number of iterations.
+Decide what an outlying standard error means, and handle it explicitly. If
+the estimate comes from very little data, cap its standard error at a
+plausible maximum. If the correlation was never estimated, set it to \code{NA} and
+fill it; see \code{?fill_missing}. Report the choice, because it changes the bent
+matrix, not only the number of iterations.
 }
 
 \section{Standard errors of 0}{
@@ -100,9 +99,10 @@ of the 91 standard errors are 0.00. Weighted with them, one correlation of
 \code{RP} changes by 0.13, against 0.03 without weights, and bending needs 1,249
 iterations instead of 104 when they are floored at 0.005.
 
-When standard errors of 0 come from rounding, floor them at half the
-rounding unit, e.g. \code{pmax(se, 0.005)} for two decimals, because a value
-printed as 0.00 lies between 0 and 0.005. Report that choice too.
+A standard error printed as 0.00 lies between 0 and 0.005. When standard
+errors of 0 come from rounding, floor them at half the rounding unit, for
+example \code{pmax(se, 0.005)} for two decimals, and report that choice.
+
 \code{print()} and \link[=summary.bend]{summary()} of the result say how many
 elements stayed fixed.
 }
@@ -110,17 +110,15 @@ elements stayed fixed.
 \section{Filled elements}{
 
 
-When the matrix has missing elements that \code{\link[=bend]{bend()}} fills (see
-\code{\link[=fill_missing]{fill_missing()}}), a filled value is an assumption and not an estimate,
-and there is usually no number of records or standard error for it. The
-filled elements therefore get the multiplier \code{fill_multiplier}, whatever
-\code{multipliers}, \code{n} or \code{se} has at those elements, which may be \code{NA} there
+Filled elements (see \code{\link[=fill_missing]{fill_missing()}}) usually have no number of records
+or standard error. They get the multiplier \code{fill_multiplier}, whatever
+\code{multipliers}, \code{n} or \code{se} has there, which may be \code{NA} at those elements
 and only there. They are left out of the scaling by the largest
 multiplier.
 
 With the default, \code{fill_multiplier = 1}, a filled element moves fully to
 the target, like the least reliable estimate. Use a lower value for a fill
-you trust more, e.g. a published estimate given with \code{\link[=fill_value]{fill_value()}}; 0
+you trust more, such as a published estimate given with \code{\link[=fill_value]{fill_value()}}; 0
 keeps it as it was filled.
 }
 
@@ -130,20 +128,15 @@ bend(V, weights = weights_hadamard(n = W))
 # The same bending: 1 / W scaled to a maximum of 1
 bend(V, weights = weights_hadamard(multipliers = 1 / W))
 
-# Look at standard errors before bending. Here one is made outlying, as a
-# missing value coded as a number would be
+# Cap an outlying standard error at a plausible maximum
 se <- RG_SE
 se["MAS", "MY305"] <- se["MY305", "MAS"] <- 24.1
-quantile(se[upper.tri(se)], c(0.5, 0.99, 1))
-which(se > 1 & upper.tri(se), arr.ind = TRUE)
-
-# Cap it at a plausible maximum, just above the largest of the others
 bend(RG, weights = weights_hadamard(se = pmin(se, 0.3)))
 
 # Standard errors of 0 from rounding to two decimals: floor them at 0.005
 bend(RP, weights = weights_hadamard(se = pmax(RP_SE, 0.005)))
 
-# A missing correlation has no standard error: it is filled, and moves
+# A missing correlation has no standard error. It is filled, and moves
 # fully to the target
 RG_gaps <- RG
 RG_SE_gaps <- RG_SE

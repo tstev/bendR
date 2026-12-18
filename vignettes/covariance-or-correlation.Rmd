@@ -14,13 +14,13 @@ knitr::opts_chunk$set(
 )
 ```
 
-A mixed model needs a covariance matrix. Its correlation matrix is easier to
-interpret, because it has no units. So there are two ways to bend a
-covariance matrix that is not positive-definite: bend it directly, or bend its
-correlation matrix and put the variances back afterwards. bendR gives you the
-tools for both, and which one suits you depends on what must stay fixed, so it
-does not recommend either. This article shows what each route changes and how
-to read `summary()` to compare them. `vignette("bendR")` shows the basic use.
+A mixed model needs a covariance matrix, but its correlation matrix is easier
+to interpret, because it has no units. You can bend a covariance matrix that
+is not positive-definite directly, or bend its correlation matrix and put the
+variances back afterwards. Which route suits you depends on what must stay
+fixed, so bendR supports both and recommends neither. This article shows what
+each route changes and how to compare them with `summary()`.
+`vignette("bendR")` shows the basic use.
 
 ```{r setup}
 library(bendR)
@@ -102,7 +102,7 @@ range(diag(G))
 ```
 
 The genetic variances range from 0.01 for the fertility traits to 0.58 for
-protein percentage. `G` is derived, not published: its heritabilities come
+protein percentage. `G` is derived, not published. Its heritabilities come
 from single-trait models and its correlations from separate two-trait models,
 which is also why it isn't positive-definite. The heritabilities are rounded
 to two decimals, so 0.01 can be anything from 0.005 to 0.015, but that doesn't
@@ -142,16 +142,17 @@ knitr::kable(
 )
 ```
 
-On the direct route the change that is needed is small in absolute terms, since
-the smallest eigenvalue is `r round(min(eigen(G)$values), 3)` against variances
-up to `r max(diag(G))`, but it falls on the traits with the small variances. The variance of the calving interval (CI) changes by
+On the direct route the change that is needed is small in absolute terms,
+since the smallest eigenvalue is `r round(min(eigen(G)$values), 3)` against
+variances up to `r max(diag(G))`, but it falls on the traits with the small
+variances. The variance of the calving interval (CI) changes by
 `r round(100 * summary(direct)$variances["CI", "relative"])`%, while that of
 protein percentage changes by
 `r round(100 * summary(direct)$variances["APROPER", "relative"], 1)`%. A
 correlation changes by up to
 `r sprintf("%.2f", summary(direct)$correlation$max_change)`, against
-`r sprintf("%.2f", summary(via)$deviation$max_change)` on the correlation route. That
-route does not care about scale: it keeps every heritability exactly.
+`r sprintf("%.2f", summary(via)$deviation$max_change)` on the correlation
+route, which doesn't depend on scale and keeps every heritability exactly.
 
 The distance is in the units of the matrix, so the large variances dominate it:
 
@@ -181,7 +182,10 @@ direct route, by giving the diagonal a multiplier of 0 with
 elements fixed needs more iterations, and bending may not converge:
 
 ```{r fixed-diagonal}
-fit_f <- bend(V, weights = weights_hadamard(multipliers = 1 - diag(5), scale = FALSE))
+fit_f <- bend(
+  V,
+  weights = weights_hadamard(multipliers = 1 - diag(5), scale = FALSE)
+)
 fit_f[c("converged", "iterations")]
 round(diag(as.matrix(fit_f)), 2)
 ```
@@ -219,8 +223,8 @@ c(
 The condition number of the covariance matrix changes by a factor of about
 `r format(signif(condition_number(V_grams) / condition_number(V_ok), 2), big.mark = ",", scientific = FALSE)`,
 and that of the correlation matrix does not change at all. The same applies to
-a default such as `eps = 1e-4`, which is a different fraction of each matrix:
-the direct route above ended with a condition number of about
+a default such as `eps = 1e-4`, which is a different fraction of each matrix.
+The direct route above ended with a condition number of about
 `r format(signif(summary(fit_v)$condition[["after"]], 2), big.mark = ",", scientific = FALSE)`
 and the correlation route with about
 `r format(signif(summary(fit_r)$condition[["after"]], 2), big.mark = ",", scientific = FALSE)`.
@@ -242,8 +246,8 @@ c(
 )
 ```
 
-That is expected: the correlation route is constrained to keep the variances,
-so it has less freedom. A smaller distance on the direct route is therefore not
+That is expected, because the correlation route must keep the variances, so
+it has less freedom. A smaller distance on the direct route is therefore not
 a reason to prefer it.
 
 ## Reading summary() to compare the routes
@@ -263,11 +267,10 @@ The two summaries are on different scales, so compare like with like:
 | Did the variances move? | `variances`, for the direct route. On the correlation route they are fixed. |
 | How far is the covariance matrix from the input? | `distance` for the direct route. For the correlation route, compute `V_r - V` yourself, as above. |
 
-Do not compare the `distance` of the two summaries. The one for the correlation
-route is the distance between correlation matrices. Its `relative` value is
-also smaller than the relative change of the correlations alone, because the
-unit diagonal, which cannot change, is part of the matrix. `?summary.bend`
-explains each statistic.
+Do not compare the `distance` of the two summaries. The one for the
+correlation route is the distance between correlation matrices, and its
+`relative` value is smaller than the relative change of the correlations
+alone; see "Distance from the input" in `?summary.bend`.
 
 None of these numbers says how much change is acceptable. That depends on what
 your analysis needs, so the summary shows you the cost of each route and the

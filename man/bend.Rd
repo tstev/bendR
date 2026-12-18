@@ -35,9 +35,8 @@ elements".}
 
 \item{type}{\code{"V"} for a (co)variance matrix or \code{"R"} for a correlation
 matrix, which keeps its unit diagonal. With \code{"R"}, estimates outside
-[-1, 1] are allowed: bending brings them back into range, with a
-warning to check the result. With \code{NULL} (the default), the type is
-detected.}
+[-1, 1] are allowed and bent back into range with a warning; with
+\code{NULL} (the default), the type is detected.}
 
 \item{control}{Iteration settings, created by \code{\link[=bend_control]{bend_control()}}.}
 }
@@ -51,30 +50,27 @@ if \code{bend_control(digits = )} is set.
 \code{mat}, or \code{NULL} when it has none.
 \item \code{fixed}: a logical matrix that is \code{TRUE} at the off-diagonal elements
 with a multiplier of 0, which bending didn't change. \code{NULL} when there
-are none, or when the weight method has its own \code{update()}, because
-the multipliers are then unknown.
+are none, or when the multipliers are unknown (with a custom
+\code{update()}).
 \item \code{filled}: \code{mat} with its missing elements filled by the fill method,
 the matrix that bending started from, or \code{NULL} when \code{mat} has no
 missing elements.
 \item \code{iterations}: the number of iterations performed.
 \item \code{positive_definite}: whether all eigenvalues of \code{result} are above
 \code{bend_control(tol = )}, the rule of \code{\link[=is_pd]{is_pd()}}.
-\item \code{converged}: whether \code{result} is positive-definite and, if
-\code{max_condition} is set, has a condition number of at most
-\code{max_condition} (see \code{\link[=bend_control]{bend_control()}}). Without \code{max_condition} it is
-the same as \code{positive_definite}; with it, \code{positive_definite} tells you
-whether a result that hasn't converged is at least positive-definite.
-When it hasn't converged, \code{bend()} warns.
+\item \code{converged}: whether \code{result} is positive-definite and, with
+\code{max_condition}, has a condition number of at most that limit. Without
+\code{max_condition} it equals \code{positive_definite}; see \code{\link[=bend_control]{bend_control()}}.
 \item \code{type}: the matrix type used, \code{"V"} or \code{"R"}.
 \item \code{method}, \code{weights}, \code{fill}: the calls that created the bend, weight
-and fill methods, e.g. \code{method_jorjani()}; see \code{\link[=new_bend_method]{new_bend_method()}}.
+and fill methods, such as \code{method_jorjani()}.
 \item \code{control}: the settings used, from \code{\link[=bend_control]{bend_control()}}. With \code{digits}, its
 \code{rounding} is the one that was used, also when you left the choice to
 \code{bend()}.
-\item \code{eigenvalues}: a list with the eigenvalues \code{before}, of \code{mat} as given
-(before capping with \code{bend_control(max_correlation = )} and rounding
-with \code{bend_control(digits = )}) or of \code{filled} when \code{mat} has missing
-elements, and \code{after}, of \code{result}.
+\item \code{eigenvalues}: a list with \code{before} and \code{after}, the eigenvalues of \code{mat}
+(or of \code{filled} when \code{mat} has missing elements) and of \code{result}.
+\code{before} is taken before capping with \code{bend_control(max_correlation = )}
+and rounding with \code{bend_control(digits = )}.
 \item \code{trace}: unless \code{bend_control(trace = FALSE)}, a data frame with one row
 per iteration; see "Iteration trace". \code{NULL} otherwise.
 }
@@ -82,20 +78,16 @@ per iteration; see "Iteration trace". \code{NULL} otherwise.
 \description{
 Turns a symmetric (co)variance or correlation matrix that isn't
 positive-definite into one that is, changing it as little as possible.
-The default is unweighted bending; give \code{weights} (e.g.
-\code{\link[=weights_hadamard]{weights_hadamard()}}) to let less reliable elements change more. Use
-\code{\link[=summary.bend]{summary.bend()}} to see how much the matrix changed.
+Give \code{weights}, such as \code{\link[=weights_hadamard]{weights_hadamard()}}, to let less reliable elements
+change more. Use \code{\link[=summary.bend]{summary.bend()}} or \link[=autoplot.bend]{plot()} to see how
+much the matrix changed.
 }
 \details{
-Bending is iterative: \code{\link[=bend]{bend()}} repeats a bend method, optionally combined
-with weights, until the matrix is positive-definite (and, optionally,
-well-conditioned) or the maximum number of iterations is reached. Set
-the limits with \code{\link[=bend_control]{bend_control()}}.
-
-Rounding a bent matrix can undo the bend. If you will use the result with
-a limited number of digits, e.g. in the parameter file of other software,
-set \code{bend_control(digits = )}: the result is then rounded, and
-positive-definite as rounded.
+\code{\link[=bend]{bend()}} repeats a bend method until the matrix is positive-definite, or
+until it reaches the maximum number of iterations. \code{\link[=bend_control]{bend_control()}} sets
+the limits, and can also ask for a well-conditioned result. Rounding can
+undo a bend, so if you use the result with a limited number of digits, set
+\code{bend_control(digits = )}.
 
 With \code{type = NULL}, a matrix with a unit diagonal and all values in
 [-1, 1] is treated as a correlation matrix and anything else as a
@@ -105,21 +97,20 @@ pass \code{type} to skip the message.
 \section{Missing elements}{
 
 
-A matrix assembled from separate analyses can lack elements. Bending
-can't supply them, so by default \code{bend()} stops when \code{mat} has \code{NA}. With a
-fill method in \code{fill}, \code{bend()} fills the missing elements once, before
-the first iteration, and says so. Bending starts from the filled matrix
-and moves the filled values like any other element; \code{\link[=weights_hadamard]{weights_hadamard()}}
-lets you choose how freely. \code{\link[=fill_missing]{fill_missing()}}
-explains what can be missing and how it is filled, and shows the filled
-matrix without bending it.
+By default \code{bend()} stops when \code{mat} has \code{NA}. With a fill method in
+\code{fill}, it fills the missing elements once, before the first iteration,
+and then bends the filled values like any other element.
+\code{\link[=weights_hadamard]{weights_hadamard()}} lets you choose how freely they move, and
+\code{\link[=fill_missing]{fill_missing()}} describes the fill methods.
 
-The result keeps the stages apart: \code{input} is the matrix as given,
+A filled value is an assumption, not an estimate. Report which elements were
+filled and how.
+
+The result keeps the stages apart. \code{input} is the matrix as given,
 \code{filled} the matrix after filling and \code{result} the bent matrix, with
-\code{missing} marking the filled elements. A filled value is an assumption,
-not an estimate, so the distances of the iteration trace and of
-\code{\link[=summary.bend]{summary.bend()}} are measured from \code{filled} over the known elements only:
-they say how far the estimates moved.
+\code{missing} marking the filled elements. The distances of the iteration
+trace and of \code{\link[=summary.bend]{summary.bend()}} are measured from \code{filled} over the known
+elements only, so they say how far the estimates moved.
 }
 
 \section{Iteration trace}{
@@ -141,20 +132,18 @@ iteration.
 Frobenius norm of the difference. Filled elements are left out of this
 and the next two columns; see "Missing elements".
 \item \code{relative_distance}: \code{distance} as a fraction of the Frobenius norm of
-\code{mat}. It is unit-free, so it can be compared across matrices: 0.02
-means the matrix changed by 2\%.
+\code{mat}. It is unit-free, so it can be compared across matrices. A value
+of 0.02 means the matrix changed by 2\%.
 \item \code{weighted_distance}: like \code{distance}, but a change in a reliable element
 counts more than the same change in an unreliable one; see "Weighted
 distance". Without weights it equals \code{distance}.
 }
 
-\code{\link[=summary.bend]{summary.bend()}} explains \code{distance} and \code{relative_distance} and reports
-them for the final result, with the effect of the change on the variance of
-combinations of traits.
+\code{\link[=summary.bend]{summary.bend()}} reports the distances for the final result.
 
 With \code{bend_control(digits = )} the rows describe the rounded matrix, which
-is the one that \code{bend()} checks and returns. Only \code{max_change} is that of
-the matrix at full precision, from which the iterations continue.
+\code{bend()} checks and returns. Only \code{max_change} is that of the matrix at full
+precision, from which the iterations continue.
 }
 
 \section{Weighted distance}{
@@ -168,16 +157,17 @@ sampling variance of each element (\eqn{1 / n} for record counts,
 squared changes by them is inverse-variance weighting. Elements with a
 multiplier of 0 are fixed and left out.
 
-Because the multipliers are only known up to a constant, e.g. after
-\code{scale = TRUE}, compare weighted distances within one weighting, not across
-weightings. With a custom \code{update()} the multipliers aren't known, and
-\code{weighted_distance} is \code{NA}.
+The multipliers are only known up to a constant, for example after
+\code{scale = TRUE}, so compare weighted distances within one weighting, not
+across weightings. With a custom \code{update()} the multipliers aren't known,
+and \code{weighted_distance} is \code{NA}.
 }
 
 \section{Conditions}{
 
 
-To handle its messages and warnings in code, \code{bend()} signals:
+This section is for code that handles the messages and warnings of
+\code{bend()}. It signals:
 \itemize{
 \item a message of class \code{bendR_message_type} when it detects a correlation
 matrix;

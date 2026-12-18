@@ -24,7 +24,7 @@
 #'   declares what the method can bend, unlike the `type` argument of
 #'   [bend()], which is the type of one matrix.
 #' @param call The call shown in messages about the method and stored in the
-#'   result of [bend()]. The default, the call that created the method, e.g.
+#'   result of [bend()]. The default, the call that created the method, such as
 #'   `method_clip(floor = 0.001)`, rarely needs changing.
 #'
 #' @return An object of class `bendR_method`.
@@ -62,47 +62,8 @@
 #'
 #' bend(RG, method = method_clip())
 #'
-#' # A method with state: `init()` computes a floor, relative to the largest
-#' # eigenvalue of the input, which every `step()` passes on. This is how
-#' # method_scaled_clip() works
-#' method_relative_clip <- function(eps = 1e-3) {
-#'   force(eps)
-#'   new_bend_method(
-#'     init = function(mat) {
-#'       eps * max(eigen(mat, symmetric = TRUE, only.values = TRUE)$values)
-#'     },
-#'     step = function(mat, state) {
-#'       eig <- eigen(mat, symmetric = TRUE)
-#'       target <- reconstruct(eig, pmax(eig$values, state))
-#'       list(target = target, state = state)
-#'     }
-#'   )
-#' }
-#'
-#' bend(V, method = method_relative_clip())
-#'
-#' # A state that changes: the floor doubles on every even iteration. The
-#' # method is only an illustration of how `step()` passes on a different
-#' # state each time
-#' method_growing_floor <- function(eps = 1e-6, growth = 2) {
-#'   force(eps)
-#'   force(growth)
-#'   new_bend_method(
-#'     init = \() list(iteration = 1, floor = eps),
-#'     step = function(mat, state) {
-#'       eig <- eigen(mat, symmetric = TRUE)
-#'       target <- reconstruct(eig, pmax(eig$values, state$floor))
-#'       if (state$iteration %% 2 == 0) {
-#'         state$floor <- state$floor * growth
-#'       }
-#'       state$iteration <- state$iteration + 1
-#'       list(target = target, state = state)
-#'     },
-#'     supports = "V"
-#'   )
-#' }
-#'
-#' bend(V, method = method_growing_floor(), weights = weights_hadamard(n = W))
+#' # `init()` and a `state` argument let a method remember the input; see
+#' # vignette("extending-bendR") for examples
 #'
 #' @export
 new_bend_method <- function(

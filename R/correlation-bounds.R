@@ -3,7 +3,7 @@
 #' The known correlations limit what a missing one can be, because a
 #' correlation matrix must be positive semi-definite. `correlation_bounds()`
 #' returns the interval that each missing correlation must lie in according
-#' to its *trios*: the pairs of known correlations it shares a trait with.
+#' to its *trios*, the pairs of known correlations it shares a trait with.
 #' A narrow interval means that the known elements nearly determine the
 #' missing one, so how you fill it hardly matters. [fill_trio()] fills with
 #' the midpoint of the interval.
@@ -19,7 +19,7 @@
 #'   sqrt((1 - r_AB^2)(1 - r_BC^2)) <= r_AC <= r_AB r_BC +
 #'   sqrt((1 - r_AB^2)(1 - r_BC^2)).}
 #'
-#' With \eqn{r_{AB} = r_{BC} = 0.8}, \eqn{r_{AC}} lies between 0.28 and 1: if
+#' With \eqn{r_{AB} = r_{BC} = 0.8}, \eqn{r_{AC}} lies between 0.28 and 1. If
 #' A and B are strongly correlated, and B and C too, then A and C must be
 #' correlated as well. The midpoint, \eqn{r_{AB} r_{BC}}, is the value for
 #' which A and C are uncorrelated given B. See
@@ -27,7 +27,7 @@
 #' where missing correlations are common.
 #'
 #' Every trait B whose correlations with both A and C are known gives such an
-#' interval. The bounds returned are those of their intersection: the largest
+#' interval. The bounds returned are those of their intersection, the largest
 #' lower bound and the smallest upper bound. Only known correlations are
 #' used, never the bounds of other missing ones. Without any such trait, the
 #' bounds are -1 and 1.
@@ -35,16 +35,16 @@
 #' A known estimate outside \[-1, 1\] counts as -1 or 1 here, so the bounds
 #' always lie within \[-1, 1\].
 #'
-#' The bounds are necessary but not sufficient: a value inside them makes
+#' The bounds are necessary but not sufficient. A value inside them makes
 #' every trio positive semi-definite, not necessarily the whole matrix.
 #'
 #' @section Intervals that don't overlap:
 #'
 #' Correlations estimated in separate analyses can contradict each other, so
-#' that the intervals of two trios don't overlap: one trio says the missing
-#' correlation is at least 0.8, another that it is at most 0.7. No value
-#' satisfies all trios then, and the matrix can't be made positive-definite
-#' by filling alone. Bending resolves that.
+#' that the intervals of two trios don't overlap. For example, one trio says the
+#' missing correlation is at least 0.8, and another that it is at most 0.7. No
+#' value satisfies all trios then, and the matrix can't be made
+#' positive-definite by filling alone. Bending resolves that.
 #'
 #' For such an element, `lower` and `upper` are the two ends of the gap
 #' between the intervals, so `lower` is greater than `upper`; in the example,
@@ -53,8 +53,8 @@
 #' @param mat A symmetric correlation matrix, with `NA` at the missing
 #'   elements. For a (co)variance matrix, use `stats::cov2cor(mat)`.
 #'
-#' @return A list with two matrices the size of `mat`, `lower` and `upper`:
-#'   the bounds of each missing correlation. At the known elements both
+#' @return A list with two matrices the size of `mat`, `lower` and `upper`,
+#'   with the bounds of each missing correlation. At the known elements both
 #'   equal `mat`.
 #'
 #' @references

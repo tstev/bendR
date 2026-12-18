@@ -2,19 +2,15 @@
 #'
 #' Turns a symmetric (co)variance or correlation matrix that isn't
 #' positive-definite into one that is, changing it as little as possible.
-#' The default is unweighted bending; give `weights` (e.g.
-#' [weights_hadamard()]) to let less reliable elements change more. Use
-#' [summary.bend()] to see how much the matrix changed.
+#' Give `weights`, such as [weights_hadamard()], to let less reliable elements
+#' change more. Use [summary.bend()] or [plot()][autoplot.bend()] to see how
+#' much the matrix changed.
 #'
-#' Bending is iterative: [bend()] repeats a bend method, optionally combined
-#' with weights, until the matrix is positive-definite (and, optionally,
-#' well-conditioned) or the maximum number of iterations is reached. Set
-#' the limits with [bend_control()].
-#'
-#' Rounding a bent matrix can undo the bend. If you will use the result with
-#' a limited number of digits, e.g. in the parameter file of other software,
-#' set `bend_control(digits = )`: the result is then rounded, and
-#' positive-definite as rounded.
+#' [bend()] repeats a bend method until the matrix is positive-definite, or
+#' until it reaches the maximum number of iterations. [bend_control()] sets
+#' the limits, and can also ask for a well-conditioned result. Rounding can
+#' undo a bend, so if you use the result with a limited number of digits, set
+#' `bend_control(digits = )`.
 #'
 #' With `type = NULL`, a matrix with a unit diagonal and all values in
 #' \[-1, 1\] is treated as a correlation matrix and anything else as a
@@ -38,9 +34,8 @@
 #'   elements".
 #' @param type `"V"` for a (co)variance matrix or `"R"` for a correlation
 #'   matrix, which keeps its unit diagonal. With `"R"`, estimates outside
-#'   \[-1, 1\] are allowed: bending brings them back into range, with a
-#'   warning to check the result. With `NULL` (the default), the type is
-#'   detected.
+#'   \[-1, 1\] are allowed and bent back into range with a warning; with
+#'   `NULL` (the default), the type is detected.
 #' @param control Iteration settings, created by [bend_control()].
 #'
 #' @return An object of class `bend`: a list with
@@ -51,50 +46,46 @@
 #'     `mat`, or `NULL` when it has none.
 #'   * `fixed`: a logical matrix that is `TRUE` at the off-diagonal elements
 #'     with a multiplier of 0, which bending didn't change. `NULL` when there
-#'     are none, or when the weight method has its own `update()`, because
-#'     the multipliers are then unknown.
+#'     are none, or when the multipliers are unknown (with a custom
+#'     `update()`).
 #'   * `filled`: `mat` with its missing elements filled by the fill method,
 #'     the matrix that bending started from, or `NULL` when `mat` has no
 #'     missing elements.
 #'   * `iterations`: the number of iterations performed.
 #'   * `positive_definite`: whether all eigenvalues of `result` are above
 #'     `bend_control(tol = )`, the rule of [is_pd()].
-#'   * `converged`: whether `result` is positive-definite and, if
-#'     `max_condition` is set, has a condition number of at most
-#'     `max_condition` (see [bend_control()]). Without `max_condition` it is
-#'     the same as `positive_definite`; with it, `positive_definite` tells you
-#'     whether a result that hasn't converged is at least positive-definite.
-#'     When it hasn't converged, `bend()` warns.
+#'   * `converged`: whether `result` is positive-definite and, with
+#'     `max_condition`, has a condition number of at most that limit. Without
+#'     `max_condition` it equals `positive_definite`; see [bend_control()].
 #'   * `type`: the matrix type used, `"V"` or `"R"`.
 #'   * `method`, `weights`, `fill`: the calls that created the bend, weight
-#'     and fill methods, e.g. `method_jorjani()`; see [new_bend_method()].
+#'     and fill methods, such as `method_jorjani()`.
 #'   * `control`: the settings used, from [bend_control()]. With `digits`, its
 #'     `rounding` is the one that was used, also when you left the choice to
 #'     `bend()`.
-#'   * `eigenvalues`: a list with the eigenvalues `before`, of `mat` as given
-#'     (before capping with `bend_control(max_correlation = )` and rounding
-#'     with `bend_control(digits = )`) or of `filled` when `mat` has missing
-#'     elements, and `after`, of `result`.
+#'   * `eigenvalues`: a list with `before` and `after`, the eigenvalues of `mat`
+#'     (or of `filled` when `mat` has missing elements) and of `result`.
+#'     `before` is taken before capping with `bend_control(max_correlation = )`
+#'     and rounding with `bend_control(digits = )`.
 #'   * `trace`: unless `bend_control(trace = FALSE)`, a data frame with one row
 #'     per iteration; see "Iteration trace". `NULL` otherwise.
 #'
 #' @section Missing elements:
 #'
-#' A matrix assembled from separate analyses can lack elements. Bending
-#' can't supply them, so by default `bend()` stops when `mat` has `NA`. With a
-#' fill method in `fill`, `bend()` fills the missing elements once, before
-#' the first iteration, and says so. Bending starts from the filled matrix
-#' and moves the filled values like any other element; [weights_hadamard()]
-#' lets you choose how freely. [fill_missing()]
-#' explains what can be missing and how it is filled, and shows the filled
-#' matrix without bending it.
+#' By default `bend()` stops when `mat` has `NA`. With a fill method in
+#' `fill`, it fills the missing elements once, before the first iteration,
+#' and then bends the filled values like any other element.
+#' [weights_hadamard()] lets you choose how freely they move, and
+#' [fill_missing()] describes the fill methods.
 #'
-#' The result keeps the stages apart: `input` is the matrix as given,
+#' ```{r child = "man/rmd/filled-assumption.Rmd"}
+#' ```
+#'
+#' The result keeps the stages apart. `input` is the matrix as given,
 #' `filled` the matrix after filling and `result` the bent matrix, with
-#' `missing` marking the filled elements. A filled value is an assumption,
-#' not an estimate, so the distances of the iteration trace and of
-#' [summary.bend()] are measured from `filled` over the known elements only:
-#' they say how far the estimates moved.
+#' `missing` marking the filled elements. The distances of the iteration
+#' trace and of [summary.bend()] are measured from `filled` over the known
+#' elements only, so they say how far the estimates moved.
 #'
 #' @section Iteration trace:
 #'
@@ -114,19 +105,17 @@
 #'   Frobenius norm of the difference. Filled elements are left out of this
 #'   and the next two columns; see "Missing elements".
 #' * `relative_distance`: `distance` as a fraction of the Frobenius norm of
-#'   `mat`. It is unit-free, so it can be compared across matrices: 0.02
-#'   means the matrix changed by 2%.
+#'   `mat`. It is unit-free, so it can be compared across matrices. A value
+#'   of 0.02 means the matrix changed by 2%.
 #' * `weighted_distance`: like `distance`, but a change in a reliable element
 #'   counts more than the same change in an unreliable one; see "Weighted
 #'   distance". Without weights it equals `distance`.
 #'
-#' [summary.bend()] explains `distance` and `relative_distance` and reports
-#' them for the final result, with the effect of the change on the variance of
-#' combinations of traits.
+#' [summary.bend()] reports the distances for the final result.
 #'
 #' With `bend_control(digits = )` the rows describe the rounded matrix, which
-#' is the one that `bend()` checks and returns. Only `max_change` is that of
-#' the matrix at full precision, from which the iterations continue.
+#' `bend()` checks and returns. Only `max_change` is that of the matrix at full
+#' precision, from which the iterations continue.
 #'
 #' @section Weighted distance:
 #'
@@ -138,14 +127,15 @@
 #' squared changes by them is inverse-variance weighting. Elements with a
 #' multiplier of 0 are fixed and left out.
 #'
-#' Because the multipliers are only known up to a constant, e.g. after
-#' `scale = TRUE`, compare weighted distances within one weighting, not across
-#' weightings. With a custom `update()` the multipliers aren't known, and
-#' `weighted_distance` is `NA`.
+#' The multipliers are only known up to a constant, for example after
+#' `scale = TRUE`, so compare weighted distances within one weighting, not
+#' across weightings. With a custom `update()` the multipliers aren't known,
+#' and `weighted_distance` is `NA`.
 #'
 #' @section Conditions:
 #'
-#' To handle its messages and warnings in code, `bend()` signals:
+#' This section is for code that handles the messages and warnings of
+#' `bend()`. It signals:
 #'
 #' * a message of class `bendR_message_type` when it detects a correlation
 #'   matrix;

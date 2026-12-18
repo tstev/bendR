@@ -19,8 +19,8 @@ Weighted bending lets precise estimates change less than imprecise ones
 [@jorjani2003]. With `weights_hadamard(se = )` the standard errors decide how
 much each element moves, so the bent matrix depends on them as much as on the
 estimates. This article shows how the standard errors become weights, what to
-look for before bending, and what to do about the two extremes: a standard
-error far larger than the others, and standard errors of 0.
+look for before bending, and what to do about the two extremes, a standard
+error far larger than the others and standard errors of 0.
 `vignette("bendR")` shows the basic use.
 
 ```{r setup}
@@ -33,9 +33,9 @@ off <- \(x) x[upper.tri(x)]
 ## From standard errors to multipliers
 
 In every iteration, each element moves part of the way towards a
-positive-definite target. That part is its *multiplier*: 0 keeps the element,
-1 moves it fully. `weights_hadamard(se = )` makes the multipliers proportional
-to the sampling variances, the squared standard errors, and divides them by
+positive-definite target. That part is its *multiplier*, from 0 (keep the
+element) to 1 (move it fully). `weights_hadamard(se = )` makes the
+multipliers proportional to the squared standard errors, and divides them by
 the largest. For the genetic correlations of @ren2024:
 
 ```{r multipliers}
@@ -95,17 +95,18 @@ fit_out <- bend(
 )
 ```
 
-The warning points at the cause. Decide what the value means and handle it
-explicitly. If the estimate comes from very little data, cap its standard
-error at a plausible maximum, here just above the largest of the others:
+The warning points at the cause.
+
+```{r child = "../man/rmd/se-outlier.Rmd"}
+```
+
+Suppose the estimate comes from very little data, and cap its standard error
+just above the largest of the others:
 
 ```{r outlier-cap}
 fit_cap <- bend(RG, weights = weights_hadamard(se = pmin(se, 0.3)), type = "R")
 fit_cap$iterations
 ```
-
-If the correlation was never estimated, set it to `NA` instead, and let
-`bend()` fill it; see `?fill_missing`.
 
 ## Standard errors of 0
 
@@ -119,11 +120,14 @@ two decimals:
 table(off(RP_SE))
 ```
 
-A standard error printed as 0.00 lies somewhere between 0 and 0.005. Bending
-must still make the matrix positive-definite, and the correlations that can't
-move push all the change onto the others. Compare bending without weights,
-with the published standard errors, and with those of 0 floored at half the
-rounding unit:
+Bending must still make the matrix positive-definite, so the correlations
+that can't move push all the change onto the others.
+
+```{r child = "../man/rmd/se-zero.Rmd"}
+```
+
+Compare bending without weights, with the published standard errors, and
+with those of 0 floored at 0.005:
 
 ```{r zeros-bend}
 fits <- list(
@@ -151,7 +155,7 @@ those without weights, and bending needs far fewer iterations than with the
 published standard errors.
 
 Rounding also limits what the weights can say. Most of the other standard
-errors of `RP_SE` are 0.01, which can be anything from 0.005 to 0.015: their
+errors of `RP_SE` are 0.01, which can be anything from 0.005 to 0.015, so their
 squares, and so their multipliers, can differ by a factor of 9. With
 standard errors this coarse, weighting adds little information, and bending
 without weights is a reasonable alternative.
@@ -186,7 +190,7 @@ size of the largest change above. Report the choice you made, and why.
   plausible maximum, or set the estimate to `NA` and fill it.
 - Standard errors of 0 freeze their elements and push the change onto the
   others. When they come from rounding, floor them at half the rounding
-  unit, e.g. `pmax(se, 0.005)` for two decimals.
+  unit, such as `pmax(se, 0.005)` for two decimals.
 - Coarsely rounded standard errors carry little information; consider
   bending without weights.
 - Compare the choices with `bend_sensitivity()`, and report them.

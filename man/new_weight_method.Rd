@@ -7,32 +7,32 @@
 new_weight_method(init, update = NULL, call = rlang::caller_call())
 }
 \arguments{
-\item{init}{A function returning the state of the weight method. It is
-called once, before the first iteration, and can have \code{mat}, the input
-matrix, \code{type}, and \code{missing}, a logical matrix that is \code{TRUE} at the
-elements of \code{mat} that were missing and have been filled. With the
-default \code{update}, the state is the multipliers: a single number, or a
-matrix the size of \code{mat}, with values between 0 and 1.}
+\item{init}{A function returning the state of the weight method. It is called
+once, before the first iteration, and can have \code{mat}, the input matrix,
+\code{type}, and \code{missing}, a logical matrix that is \code{TRUE} at the elements of
+\code{mat} that were missing and have been filled. With the default \code{update},
+the state is the multipliers, either a single number or a matrix the size
+of \code{mat}, with values between 0 and 1.}
 
 \item{update}{\code{NULL} for the default element-wise update with the
 multipliers (see "How the multipliers work" in \code{\link[=weights_hadamard]{weights_hadamard()}}), or
-a function returning the next weighted matrix. It has \code{mat}, the current matrix,
-and \code{target}, and can have \code{state}, the result of \code{init()}, which is the
-same in every iteration.}
+a function returning the next weighted matrix. It has \code{mat}, the current
+matrix, and \code{target}, and can have \code{state}, the result of \code{init()}, which
+is the same in every iteration.}
 
 \item{call}{The call shown in messages about the weight method and stored
 in the result of \code{\link[=bend]{bend()}}. The default, the call that created the weight
-method, e.g. \code{weights_half()}, rarely needs changing.}
+method, such as \code{weights_half()}, rarely needs changing.}
 }
 \value{
 An object of class \code{bendR_weights}.
 }
 \description{
 A weight method decides how far each element moves from the current matrix
-towards the target proposed by the bend method, with a \emph{multiplier} for
-each element between 0 and 1: 0 keeps the element and 1 moves it fully to
-the target. Use \code{new_weight_method()} to add your own. \code{\link[=weights_hadamard]{weights_hadamard()}}
-is built the same way, and is the example to read.
+towards the target proposed by the bend method, with a \emph{multiplier} for each
+element between 0 and 1. A multiplier of 0 keeps the element, and 1 moves it
+fully to the target. Use \code{new_weight_method()} to add your own.
+\code{\link[=weights_hadamard]{weights_hadamard()}} is built the same way, and is the example to read.
 }
 \details{
 Most weight methods only need \code{init()}, which returns the multipliers once,
@@ -48,20 +48,8 @@ weights_half <- function() {
 
 bend(V, weights = weights_half())
 
-# A custom `update()`: no element changes by more than a fraction of the
-# largest absolute element of the input in one iteration. `init()` computes
-# that limit once, and `update()` receives it as `state`
-weights_capped <- function(fraction = 0.05) {
-  force(fraction)
-  new_weight_method(
-    init = function(mat) fraction * max(abs(mat)),
-    update = function(mat, target, state) {
-      mat + pmax(pmin(target - mat, state), -state)
-    }
-  )
-}
-
-bend(V, weights = weights_capped())
+# A custom `update()` computes the next matrix itself; see
+# vignette("extending-bendR") for an example
 
 }
 \seealso{

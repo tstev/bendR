@@ -1,30 +1,30 @@
 #' Create a weight method
 #'
 #' A weight method decides how far each element moves from the current matrix
-#' towards the target proposed by the bend method, with a *multiplier* for
-#' each element between 0 and 1: 0 keeps the element and 1 moves it fully to
-#' the target. Use `new_weight_method()` to add your own. [weights_hadamard()]
-#' is built the same way, and is the example to read.
+#' towards the target proposed by the bend method, with a *multiplier* for each
+#' element between 0 and 1. A multiplier of 0 keeps the element, and 1 moves it
+#' fully to the target. Use `new_weight_method()` to add your own.
+#' [weights_hadamard()] is built the same way, and is the example to read.
 #'
 #' Most weight methods only need `init()`, which returns the multipliers once,
 #' before the first iteration. A custom `update()` replaces the element-wise
 #' update. [bendR-extending] has the full contract, and
 #' `vignette("extending-bendR")` writes a weight method step by step.
 #'
-#' @param init A function returning the state of the weight method. It is
-#'   called once, before the first iteration, and can have `mat`, the input
-#'   matrix, `type`, and `missing`, a logical matrix that is `TRUE` at the
-#'   elements of `mat` that were missing and have been filled. With the
-#'   default `update`, the state is the multipliers: a single number, or a
-#'   matrix the size of `mat`, with values between 0 and 1.
+#' @param init A function returning the state of the weight method. It is called
+#'   once, before the first iteration, and can have `mat`, the input matrix,
+#'   `type`, and `missing`, a logical matrix that is `TRUE` at the elements of
+#'   `mat` that were missing and have been filled. With the default `update`,
+#'   the state is the multipliers, either a single number or a matrix the size
+#'   of `mat`, with values between 0 and 1.
 #' @param update `NULL` for the default element-wise update with the
 #'   multipliers (see "How the multipliers work" in [weights_hadamard()]), or
-#'   a function returning the next weighted matrix. It has `mat`, the current matrix,
-#'   and `target`, and can have `state`, the result of `init()`, which is the
-#'   same in every iteration.
+#'   a function returning the next weighted matrix. It has `mat`, the current
+#'   matrix, and `target`, and can have `state`, the result of `init()`, which
+#'   is the same in every iteration.
 #' @param call The call shown in messages about the weight method and stored
 #'   in the result of [bend()]. The default, the call that created the weight
-#'   method, e.g. `weights_half()`, rarely needs changing.
+#'   method, such as `weights_half()`, rarely needs changing.
 #'
 #' @return An object of class `bendR_weights`.
 #'
@@ -38,20 +38,8 @@
 #'
 #' bend(V, weights = weights_half())
 #'
-#' # A custom `update()`: no element changes by more than a fraction of the
-#' # largest absolute element of the input in one iteration. `init()` computes
-#' # that limit once, and `update()` receives it as `state`
-#' weights_capped <- function(fraction = 0.05) {
-#'   force(fraction)
-#'   new_weight_method(
-#'     init = function(mat) fraction * max(abs(mat)),
-#'     update = function(mat, target, state) {
-#'       mat + pmax(pmin(target - mat, state), -state)
-#'     }
-#'   )
-#' }
-#'
-#' bend(V, weights = weights_capped())
+#' # A custom `update()` computes the next matrix itself; see
+#' # vignette("extending-bendR") for an example
 #'
 #' @export
 new_weight_method <- function(
@@ -90,8 +78,8 @@ new_weight_method <- function(
 
 #' No weighting
 #'
-#' Unweighted bending, the default of [bend()]: every element moves fully to
-#' the target proposed by the bend method.
+#' `weights_none()` is unweighted bending, the default of [bend()]. Every
+#' element moves fully to the target proposed by the bend method.
 #'
 #' @inherit new_weight_method return
 #'

@@ -1,0 +1,3 @@
+A small range says that the choice doesn't matter for that correlation. A
+large range doesn't say which choice is right. It says to report the choice,
+or to find better information.

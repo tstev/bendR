@@ -6,38 +6,14 @@
 #' way.
 #'
 #' [bend()] and [fill_missing()] call `fill()` once, before bending, and only
-#' when the matrix has missing elements. They do the shared work: they check
-#' the pattern of missing elements, put the matrix on the correlation scale,
-#' and check what `fill()` returns.
+#' when the matrix has missing elements. They check the pattern of missing
+#' elements, put the matrix on the correlation scale and check what `fill()`
+#' returns. An error inside `fill()`, or a result that fails these checks, is
+#' reported with the `call` of the method, such as `fill_zero()`.
+#' [bendR-extending] has the whole contract, including how to [force()] the
+#' arguments of your method.
 #'
-#' @section What `fill()` gets:
-#'
-#' * `mat`: the matrix on the correlation scale, with a unit diagonal and
-#'   `NA` at the missing elements. A (co)variance matrix is divided by the
-#'   standard deviations of its traits first, and the filled correlations are
-#'   multiplied back, so `fill()` never sees variances and one method works
-#'   for both matrix types. Row and column names are kept.
-#' * `missing`: a logical matrix the size of `mat`, `TRUE` at the missing
-#'   elements. It equals `is.na(mat)`.
-#'
-#' `fill()` is passed only the arguments it has, so a method that only needs
-#' `mat` lists only that; a function with `...` receives both. It runs once,
-#' so anything else it needs is an argument of the function that creates the
-#' method. Force those arguments with [force()], or by checking them, so that
-#' methods created in a loop each keep their own value.
-#'
-#' @section What `fill()` returns:
-#'
-#' The filled matrix: numeric, with the dimensions of `mat`, and
-#'
-#' * no `NA` left;
-#' * the known elements unchanged: changing estimates is what bending does;
-#' * filled values that are symmetric and in \[-1, 1\].
-#'
-#' The filled matrix doesn't have to be positive-definite: making it so is
-#' what bending is for. An error inside `fill()`, or a result that fails
-#' these checks, is reported with the `call` of the method, e.g.
-#' `fill_zero()`.
+#' @inheritSection bendR-extending The `fill()` function
 #'
 #' @param fill A function filling the missing elements. It has the argument
 #'   `mat`, a correlation matrix with `NA` at the missing elements, and can
@@ -45,7 +21,7 @@
 #'   returns the filled matrix.
 #' @param call The call shown in messages about the fill method and stored
 #'   in the result of [bend()]. The default, the call that created the
-#'   method, e.g. `fill_zero()`, rarely needs changing.
+#'   method, such as `fill_zero()`, rarely needs changing.
 #'
 #' @return An object of class `bendR_fill`.
 #'
@@ -68,20 +44,8 @@
 #'
 #' bend(RG_gaps, fill = fill_zero(), type = "R")
 #'
-#' # With `missing` and an argument: a quantile of the known correlations
-#' fill_quantile <- function(prob = 0.5) {
-#'   force(prob)
-#'   new_fill_method(
-#'     fill = function(mat, missing) {
-#'       known <- !missing & row(mat) != col(mat)
-#'       mat[missing] <- stats::quantile(mat[known], prob)
-#'       mat
-#'     }
-#'   )
-#' }
-#'
-#' filled <- fill_missing(RG_gaps, fill = fill_quantile(0.25), type = "R")
-#' filled[1, 3]
+#' # The `missing` argument lets a method use only the known elements; see
+#' # vignette("extending-bendR") for an example
 #'
 #' @export
 new_fill_method <- function(fill, call = rlang::caller_call()) {
@@ -106,9 +70,10 @@ new_fill_method <- function(fill, call = rlang::caller_call()) {
 
 #' No filling
 #'
-#' The default of [bend()]: missing elements aren't filled, so [bend()] stops
-#' with an error when the matrix has `NA`. Choose a fill method, such as
-#' [fill_trio()], [fill_mean()] or [fill_value()], to say how they are filled.
+#' `fill_none()` is the default of [bend()]. It doesn't fill missing elements,
+#' so [bend()] stops with an error when the matrix has `NA`. Choose a fill
+#' method, such as [fill_trio()], [fill_mean()] or [fill_value()], to say how
+#' they are filled.
 #'
 #' @inherit new_fill_method return
 #'

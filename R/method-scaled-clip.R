@@ -15,7 +15,26 @@
 #'   condition number of at most 1000.
 #'
 #' @inherit new_bend_method return
+#'
+#' @section Condition number:
+#'
+#' Because the floor is relative, `bend(100 * mat)` gives 100 times
+#' `bend(mat)`, and measuring a trait in other units doesn't change how the
+#' matrix is bent. Every eigenvalue of the target is at least `eps` times the
+#' largest eigenvalue of the input, so an unweighted bend has a condition
+#' number of at most about `1 / eps`. For a correlation matrix, rescaling to a
+#' unit diagonal can put it slightly above `1 / eps`.
+#'
+#' Weighted bending stops at the first positive-definite matrix, before it
+#' reaches the target, so its result can have a much larger condition number.
+#' To bound it, combine the method with `bend_control(max_condition = )`.
+#'
+#' ```{r child = "man/rmd/eps-scaled-clip.Rmd"}
+#' ```
+#'
 #' @section Algorithm:
+#'
+#' The algorithm, for readers who want the details.
 #'
 #' Before the first iteration the floor is computed once, as
 #' \eqn{f = \varepsilon \lambda_{\max}}{f = eps * lambda_max}, where
@@ -29,31 +48,10 @@
 #' so the whole run has one target and the result follows from the input and
 #' `eps` alone. The input needs a positive eigenvalue.
 #'
-#' Unlike [method_jorjani()], the floor is the same for both matrix types:
-#' there is no factor 2 and no rescaling of the eigenvalues to keep the trace
+#' Unlike [method_jorjani()], the floor is the same for both matrix types.
+#' There is no factor 2 and no rescaling of the eigenvalues to keep the trace
 #' of a correlation matrix. `eps` then means the same for a (co)variance and
 #' a correlation matrix.
-#'
-#' @section Units:
-#'
-#' Because the floor is relative, `bend(100 * mat)` gives 100 times
-#' `bend(mat)`: measuring a trait in other units doesn't change how the
-#' matrix is bent. With the absolute floor of [method_jorjani()], the same
-#' `eps` is 100 times smaller next to the eigenvalues of `100 * mat`.
-#'
-#' @section Condition number:
-#'
-#' Every eigenvalue of the target is at least `eps` times the largest
-#' eigenvalue of the input, so its condition number is at most about
-#' `1 / eps`. An unweighted bend returns that target. For a correlation
-#' matrix, rescaling to a unit diagonal changes the eigenvalues a little, so
-#' the condition number can be slightly above `1 / eps`.
-#'
-#' Weighted bending stops at the first positive-definite matrix, before it
-#' reaches the target, and its result can have a much larger condition number
-#' than `1 / eps`. To bound it, combine the method with
-#' `bend_control(max_condition = )` and choose `eps` of about
-#' `2 / max_condition`; see "Choosing max_condition" in [bend_control()].
 #'
 #' @family bend methods
 #'

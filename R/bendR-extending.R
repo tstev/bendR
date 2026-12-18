@@ -21,6 +21,10 @@
 #' [new_weight_method()] and [new_fill_method()].
 #' `vignette("extending-bendR")` writes methods step by step.
 #'
+#' New features of this interface come as optional arguments of the
+#' constructors and optional elements of the results, so methods written for
+#' this version keep working.
+#'
 #' @section One iteration:
 #'
 #' In outline, [bend()] does this:
@@ -42,10 +46,10 @@
 #' }
 #' ```
 #'
-#' The default `update()` is \eqn{M - (M - T) \odot w}{M - (M - T) * w},
-#' where \eqn{M} is the current matrix, \eqn{T} the target and \eqn{w} the
-#' multipliers returned by the weight method's `init()`: a multiplier of 0
-#' keeps an element and 1 moves it fully to the target.
+#' The default `update()` is \eqn{M - (M - T) \odot w}{M - (M - T) * w}, where
+#' \eqn{M} is the current matrix, \eqn{T} the target and \eqn{w} the multipliers
+#' returned by the weight method's `init()`. A multiplier of 0 keeps an element,
+#' and 1 moves it fully to the target.
 #'
 #' @section The functions:
 #'
@@ -53,7 +57,7 @@
 #' |---|---|---|---|
 #' | `step()` | every iteration | `mat` (required), `type`, `state` | the target, or `list(target = , state = )` if it has `state` |
 #' | `init()` of a bend method | once, before the first iteration | `mat`, `type`, `missing` | the state of the first `step()` |
-#' | `init()` of a weight method | once, before the first iteration | `mat`, `type`, `missing` | the state of the weight method: the multipliers with the default update |
+#' | `init()` of a weight method | once, before the first iteration | `mat`, `type`, `missing` | the state of the weight method, which is the multipliers with the default update |
 #' | `update()` | every iteration | `mat` and `target` (required), `state` | the next weighted matrix |
 #' | `fill()` | once, before `init()`, if the input has missing elements | `mat` (required), `missing` | the filled matrix |
 #'
@@ -65,8 +69,8 @@
 #' * `missing`: a logical matrix the size of `mat`, `TRUE` at the elements
 #'   that were missing in the input and have been filled by the fill method
 #'   (see [fill_missing()]), and `FALSE` everywhere without missing elements.
-#'   A filled value is an assumption, not an estimate, so a weight method
-#'   can let it move more freely, as [weights_hadamard()] does.
+#'   A weight method can use it to let filled elements move more freely, as
+#'   [weights_hadamard()] does.
 #' * `type`: `"V"` for a (co)variance matrix or `"R"` for a correlation
 #'   matrix.
 #' * `state`: for `step()`, the state returned by the previous `step()`, or
@@ -86,41 +90,39 @@
 #' bending could diverge. When the multipliers and `mat` both have row and
 #' column names, [bend()] matches them by name, otherwise by position.
 #'
-#' @section Fill methods:
+#' @section The `fill()` function:
 #'
-#' `fill()` differs from the other functions in what it gets and in what it
-#' may change:
-#'
-#' * Its `mat` is always on the correlation scale, with a unit diagonal and
-#'   `NA` at the missing elements. [bend()] divides a (co)variance matrix by
-#'   the standard deviations of its traits first, and scales the filled
-#'   correlations back, so one fill method works for both matrix types and
-#'   `fill()` has no `type` argument.
-#' * It returns `mat` with every `NA` replaced by a correlation in
+#' * `fill()` gets `mat` on the correlation scale, with a unit diagonal and `NA`
+#'   at the missing elements. [bend()] divides a (co)variance matrix by the
+#'   standard deviations of its traits first, and scales the filled correlations
+#'   back, so one fill method works for both matrix types. Row and column names
+#'   are kept.
+#' * `fill()` can also have `missing`, a logical matrix that is `TRUE` at the
+#'   missing elements, the same as `is.na(mat)`.
+#' * `fill()` returns `mat` with every `NA` replaced by a correlation in
 #'   \[-1, 1\], symmetrically, and all known elements unchanged. Changing
-#'   estimates is the job of the bend method. The filled matrix doesn't have
-#'   to be positive-definite.
-#' * It has no state: it runs once, so anything it needs is an argument of
-#'   the function that creates the method.
+#'   estimates is the job of bending, so the filled matrix doesn't have to be
+#'   positive-definite.
+#' * `fill()` has no state and runs once. Anything else it needs is an argument
+#'   of the function that creates the method.
 #'
-#' After filling, the bend and weight methods see a complete matrix, and
-#' learn which elements were filled from the `missing` argument of their
-#' `init()`. [correlation_bounds()] gives the interval that the known
-#' correlations allow for each missing one, as [fill_trio()] uses.
-#' [fill_missing()] runs a fill method without bending.
+#' [correlation_bounds()] gives the interval that the known correlations allow
+#' for each missing one, as [fill_trio()] uses. [fill_missing()] runs a fill
+#' method without bending.
 #'
 #' @section State:
 #'
 #' `mat` is all most bend methods need. The state is for a method that needs
-#' more than the current matrix: a value computed once from the input, which
-#' `step()` no longer sees after the first iteration, or a value that changes
-#' from one iteration to the next, such as the correction term of an
-#' alternating projection method. The next `step()` gets exactly the state that
-#' this one returns, so a value that every call needs must be returned by every
-#' call. [bend()] checks the shape of the result of `step()` at every call, so
-#' a `step()` with `state` can't lose its state by returning only the target.
+#' more than the current matrix. That can be a value computed once from the
+#' input, which `step()` no longer sees after the first iteration, or a value
+#' that changes from one iteration to the next, such as the correction term of
+#' an alternating projection method. The next `step()` gets exactly the state
+#' that this one returns, so a value that every call needs must be returned by
+#' every call. [bend()] checks the shape of the result of `step()` at every
+#' call, so a `step()` with `state` can't lose its state by returning only the
+#' target.
 #'
-#' A weight method's state can't change: `update()` gets the result of
+#' A weight method's state can't change, because `update()` gets the result of
 #' `init()` in every iteration.
 #'
 #' @section Correlation matrices:
@@ -142,7 +144,7 @@
 #'
 #' The functions are checked when the method is created, and their results
 #' each time [bend()] calls them. An error inside one of them is reported by
-#' [bend()] with the `call` of the method, e.g. `method_floor()`, so that the
+#' [bend()] with the `call` of the method, such as `method_floor()`, so that the
 #' user sees which method failed. The `call` argument of the constructors sets
 #' that call, and it is stored in the result of [bend()]. It defaults to the
 #' call of the function that created the method, which is almost always what
@@ -153,6 +155,11 @@
 #' constructor with [force()], or by checking them, so that methods created in
 #' a loop each keep their own value.
 #'
+#' [bend_sensitivity()] can run the bends on mirai workers. bendR is attached
+#' there, so your method can call its functions, such as [reconstruct()], by
+#' name. It can't rely on objects in your global environment, so pass
+#' everything it needs as arguments of its constructor.
+#'
 #' @section Methods that do their own weighting:
 #'
 #' `step()` doesn't receive the weights. A method that weights the change
@@ -160,6 +167,15 @@
 #' next matrix as its target, and is used with the default
 #' `weights = weights_none()`, which moves the matrix fully to the target.
 #' Combined with another weight method, the change would be weighted twice.
+#'
+#' @section Condition number:
+#'
+#' To let `bend_control(max_condition = )` work with your method, give it a
+#' setting that bounds the condition number of its target, usually a floor
+#' under the eigenvalues, and apply the rule of "Choosing max_condition" in
+#' [bend_control()] to it. A method without one behaves like
+#' [method_schaeffer()]. It can't lower the condition number of a matrix that
+#' is already positive-definite.
 #'
 #' @section Fixed elements and capping:
 #'
@@ -172,7 +188,7 @@
 #'
 #' [bend()] finds the fixed elements from the multipliers, which it only has
 #' with the default update. A custom `update()` can change the matrix in any
-#' way, so [bend()] then treats no element as fixed: all elements are capped,
+#' way, so [bend()] then treats no element as fixed. All elements are capped,
 #' and the `weighted_distance` of the iteration trace is `NA`.
 #'
 #' @references

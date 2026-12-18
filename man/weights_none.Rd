@@ -10,8 +10,8 @@ weights_none()
 An object of class \code{bendR_weights}.
 }
 \description{
-Unweighted bending, the default of \code{\link[=bend]{bend()}}: every element moves fully to
-the target proposed by the bend method.
+\code{weights_none()} is unweighted bending, the default of \code{\link[=bend]{bend()}}. Every
+element moves fully to the target proposed by the bend method.
 }
 \examples{
 bend(V, weights = weights_none())

@@ -1,0 +1,6 @@
+`method_jorjani()` floors the eigenvalues at `eps`, in the units of the
+matrix, so its target has a condition number of about the largest eigenvalue
+divided by `eps`. For a (co)variance matrix, choose `eps` around twice the
+largest eigenvalue divided by `max_condition`. For a correlation matrix,
+choose half that, because the method floors the eigenvalues of a correlation
+matrix at `2 * eps`.

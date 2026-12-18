@@ -10,9 +10,10 @@ fill_none()
 An object of class \code{bendR_fill}.
 }
 \description{
-The default of \code{\link[=bend]{bend()}}: missing elements aren't filled, so \code{\link[=bend]{bend()}} stops
-with an error when the matrix has \code{NA}. Choose a fill method, such as
-\code{\link[=fill_trio]{fill_trio()}}, \code{\link[=fill_mean]{fill_mean()}} or \code{\link[=fill_value]{fill_value()}}, to say how they are filled.
+\code{fill_none()} is the default of \code{\link[=bend]{bend()}}. It doesn't fill missing elements,
+so \code{\link[=bend]{bend()}} stops with an error when the matrix has \code{NA}. Choose a fill
+method, such as \code{\link[=fill_trio]{fill_trio()}}, \code{\link[=fill_mean]{fill_mean()}} or \code{\link[=fill_value]{fill_value()}}, to say how
+they are filled.
 }
 \examples{
 bend(V, fill = fill_none())

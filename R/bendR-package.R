@@ -6,14 +6,14 @@
 #'   possible to make it positive-definite; see [bend()].
 #' * **Type**: `"V"` for a (co)variance matrix or `"R"` for a correlation
 #'   matrix, which keeps its unit diagonal.
-#' * **Iteration**: one round of bending: the bend method proposes a target,
-#'   the weight method moves the matrix towards it, and a correlation matrix
-#'   is rescaled to a unit diagonal. [bend()] repeats it until the matrix has
-#'   converged.
-#' * **Bend method**: how a target is proposed, e.g. [method_jorjani()].
+#' * **Iteration**: one round of bending, in which the bend method proposes a
+#'   target and the weight method moves the matrix towards it. A correlation
+#'   matrix is then rescaled to a unit diagonal. [bend()] repeats it until the
+#'   matrix has converged.
+#' * **Bend method**: how a target is proposed, such as [method_jorjani()].
 #' * **Target**: the positive-definite matrix that a bend method proposes in
 #'   an iteration.
-#' * **Weight method**: how far each element moves towards the target, e.g.
+#' * **Weight method**: how far each element moves towards the target, such as
 #'   [weights_hadamard()].
 #' * **Multiplier**: the fraction of the way an element moves towards the
 #'   target in an iteration, from 0 (keep it) to 1 (move it fully).

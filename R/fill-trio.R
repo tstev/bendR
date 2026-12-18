@@ -1,11 +1,11 @@
 #' Fill missing elements from the bounds of their trios
 #'
-#' Fills each missing correlation from the interval that the known
-#' correlations allow for it, as given by [correlation_bounds()]: with its
-#' middle by default, or with one of its ends or a random point. Unlike
-#' [fill_mean()], it uses what the known elements say about the missing one:
-#' when traits A and B are strongly correlated, and B and C too, the filled
-#' correlation between A and C is high as well.
+#' Fills each missing correlation from the interval that the known correlations
+#' allow for it, as given by [correlation_bounds()]. It uses the middle by
+#' default, or one of the ends or a random point. Unlike [fill_mean()], it uses
+#' what the known elements say about the missing one. When traits A and B are
+#' strongly correlated, and B and C too, the filled correlation between A and C
+#' is high as well.
 #'
 #' For a missing correlation between traits A and C, every trait B whose
 #' correlations with A and C are both known gives an interval; see "Trios" in
@@ -30,7 +30,7 @@
 #'
 #' * `"lower"` and `"upper"` are its two ends, the most extreme values that
 #'   every trio still accepts. Use them to see how much a result depends on
-#'   the fill, e.g. with [bend_sensitivity()].
+#'   the fill, for example with [bend_sensitivity()].
 #' * `"random"` draws a value for each missing correlation, uniformly from
 #'   its interval, so the fill differs from call to call; use [set.seed()]
 #'   for a result you can repeat.
@@ -41,9 +41,6 @@
 #' `fill_trio(at = "lower")`, `fill_trio()` and `fill_trio(at = "upper")`,
 #' which read well in a list:
 #' `fill = list(fill_middle(), fill_lower(), fill_upper())`.
-#'
-#' A filled value is an assumption, not an estimate. Report which elements
-#' were filled and how.
 #'
 #' @param at Where in the interval to fill: `"middle"` (the default),
 #'   `"lower"`, `"upper"` or `"random"`.

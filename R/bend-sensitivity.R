@@ -3,14 +3,14 @@
 #' Bends a matrix several times, each time with another bend method, weight
 #' method, fill method or setting, and reports how much the bent matrices
 #' differ. Use it to see whether a choice matters before you rely on one
-#' result: a fill is an assumption, a weight method needs standard errors
-#' that may have outliers, and a floor for the eigenvalues is a judgment.
+#' result, because a fill is an assumption, standard errors can have outliers
+#' and a floor for the eigenvalues is a judgement.
 #'
-#' The arguments are those of [bend()] and mean the same, with one addition:
+#' The arguments are those of [bend()] and mean the same, except that
 #' `method`, `weights`, `fill` and `control` can each be a list.
 #'
 #' * A single object is held constant, as in [bend()].
-#' * A list is varied: one bend per entry. Lists in several arguments are
+#' * A list is varied, with one bend per entry. Lists in several arguments are
 #'   crossed, so two weight methods and three fill methods are six bends.
 #' * The first entry of a list is its *reference*, what the others are
 #'   compared with. Reorder the list to change it.
@@ -18,7 +18,7 @@
 #'   created the methods do, and a `bend_control()` object is labelled by the
 #'   settings that differ from the default.
 #'
-#' At least one argument must be a list with two or more entries: otherwise
+#' At least one argument must be a list with two or more entries. Otherwise
 #' there is one bend and nothing to compare.
 #'
 #' @section What is compared:
@@ -28,31 +28,30 @@
 #' for every pair of traits, the largest minus the smallest bent correlation:
 #'
 #' * `all`: over all bends.
-#' * One matrix for each argument that is varied, e.g. `weights`: over the
-#'   bends that differ in that argument only, with the other arguments at
-#'   their reference. It says which choice a correlation depends on.
+#' * One matrix for each varied argument, such as `weights`, over the bends
+#'   that differ in that argument only, with the other arguments at their
+#'   reference. It says which choice a correlation depends on.
 #'
-#' A small range says that the choice doesn't matter for that correlation.
-#' A large one says to report the choice, or to find better information.
+#' ```{r child = "man/rmd/sensitivity-range.Rmd"}
+#' ```
 #'
-#' For a (co)variance matrix the bends also differ in the variances they
-#' give each trait. `variances` holds, for every trait, the variance in the
-#' reference bend and the range of its bent variance as a fraction of that
-#' variance, over all bends and for each varied argument: 0.02 means that the
+#' For a (co)variance matrix the bends also differ in the variances they give
+#' each trait. `variances` holds, for every trait, the variance in the reference
+#' bend and the range of its bent variance as a fraction of that variance, over
+#' all bends and for each varied argument. A range of 0.02 means that the
 #' variance differs by 2% of its reference value between the bends. Relative
-#' ranges can be compared between traits measured in different units.
-#' Together with the correlations they describe the covariances. Covariances
-#' themselves aren't reported, because they aren't comparable between traits;
-#' the bent matrices are in `$results` for any other comparison.
+#' ranges can be compared between traits measured in different units. Together
+#' with the correlations they describe the covariances. Covariances themselves
+#' aren't reported, because they aren't comparable between traits; the bent
+#' matrices are in `$results` for any other comparison.
 #'
 #' @section Missing elements:
 #'
-#' As in [bend()], a matrix with `NA` needs a fill method. A filled value is
-#' an assumption, so how much the result depends on it is worth knowing: give
-#' `fill` a list of fill methods. With [fill_trio()] at the two ends and in
-#' the middle of the interval that the known correlations allow, the bends
-#' span what is possible; see the examples. A fill method of your own works
-#' the same way.
+#' As in [bend()], a matrix with `NA` needs a fill method, and how much the
+#' result depends on the fill is worth knowing. Give `fill` a list of fill
+#' methods. With [fill_trio()] at the two ends and in the
+#' middle of the interval that the known correlations allow, the bends span what
+#' is possible; see the examples. A fill method of your own works the same way.
 #'
 #' With `fill_mix = FALSE` (the default), all missing elements are filled by
 #' the same method within one bend, so three fill methods are three bends.
@@ -72,11 +71,11 @@
 #'   combination every missing element takes its value from a method drawn
 #'   at random.
 #'
-#' With sampled combinations the ranges are lower limits, and the result
-#' depends on the random numbers; use [set.seed()] for a result you can
-#' repeat. A mixed fill can be one that no method would propose: a method
-#' that fills the missing elements jointly loses that consistency when one
-#' of them comes from another method.
+#' With sampled combinations the ranges are lower limits, and the result depends
+#' on the random numbers; use [set.seed()] for a result you can repeat. A mixed
+#' fill can be one that no method would propose, because a method that fills the
+#' missing elements jointly loses that consistency when one of them comes from
+#' another method.
 #'
 #' `mix` in the result has the method that filled each missing element in
 #' each mixed fill.
@@ -89,10 +88,9 @@
 #' bends pay off with weighted bending, which needs many iterations per
 #' bend.
 #'
-#' The workers need bendR installed, in a library they can see. bendR is
-#' attached on them, so a method of your own can call its functions by name,
-#' e.g. [reconstruct()]; it still can't rely on objects in your global
-#' environment; see "Checks and errors" in [bendR-extending].
+#' The workers need bendR installed, in a library they can see. A method of
+#' your own can't rely on objects in your global environment; see "Checks and
+#' errors" in [bendR-extending].
 #'
 #' @inheritParams bend
 #' @param method A bend method, or a list of bend methods to compare.
@@ -109,13 +107,13 @@
 #'   `bend_sensitivity()` stops.
 #'
 #' @return An object of class `bend_sensitivity`: a list with
-#'   * `bends`: a data frame with one row per bend: the labels of its
+#'   * `bends`: a data frame with one row per bend, with the labels of its
 #'     `method`, `weights`, `fill` and `control`, whether it `converged` and
 #'     its number of `iterations`. The first row is the reference.
 #'   * `results`: the bent matrices, in the order of `bends`.
 #'   * `range`: a list of matrices, as in "What is compared".
 #'   * `variances`: for a (co)variance matrix, a data frame with one row per
-#'     trait: the variance in the `reference` bend, and its relative range
+#'     trait, with the variance in the `reference` bend and its relative range
 #'     over `all` bends and for each varied argument. `NULL` for a
 #'     correlation matrix.
 #'   * `varied`: the arguments that were varied.

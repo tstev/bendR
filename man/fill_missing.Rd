@@ -15,9 +15,8 @@ fill_missing(mat, fill, type = NULL)
 
 \item{type}{\code{"V"} for a (co)variance matrix or \code{"R"} for a correlation
 matrix, which keeps its unit diagonal. With \code{"R"}, estimates outside
-[-1, 1] are allowed: bending brings them back into range, with a
-warning to check the result. With \code{NULL} (the default), the type is
-detected.}
+[-1, 1] are allowed and bent back into range with a warning; with
+\code{NULL} (the default), the type is detected.}
 }
 \value{
 The filled matrix, on the scale of \code{mat}. When elements were filled,
@@ -34,17 +33,17 @@ use it to look at the filled values before you bend.
 \section{Missing elements}{
 
 
-A matrix assembled from separate analyses often lacks elements, e.g. the
+A matrix assembled from separate analyses often lacks elements, such as the
 genetic correlation between two traits that were never analysed together.
-Bending can't supply them, as it only makes a matrix positive-definite and
-knows nothing about the traits. A fill method proposes a value from the
-known elements or from prior information supplied by the user:
+Bending can't supply them, because it knows nothing about the traits. A
+fill method proposes a value from the known elements or from prior
+information you supply:
 \itemize{
 \item \code{\link[=fill_trio]{fill_trio()}}: the midpoint of the interval that the known correlations
 allow, from \code{\link[=correlation_bounds]{correlation_bounds()}}.
 \item \code{\link[=fill_mean]{fill_mean()}}: the mean of the known correlations, overall or by pair of
 trait groups.
-\item \code{\link[=fill_value]{fill_value()}}: a constant, or values you supply, e.g. published
+\item \code{\link[=fill_value]{fill_value()}}: a constant, or values you supply, such as published
 estimates.
 \item \code{\link[=new_fill_method]{new_fill_method()}}: a method of your own.
 }
@@ -53,14 +52,16 @@ estimates.
 interval that the known correlations allow.
 
 Only off-diagonal elements can be missing, and when element \verb{[i, j]} is
-missing, \verb{[j, i]} must be too. Filling works on the correlation scale: a
+missing, \verb{[j, i]} must be too. Filling works on the correlation scale. A
 (co)variance matrix is filled as correlations, which are scaled with the
 standard deviations of the traits, so its variances must be positive.
 
-A filled value is an assumption, not an estimate. Bending moves it, like
-any other element, as far as a positive-definite matrix requires. Make sure
-to report which elements were filled and how. \code{\link[=bend_sensitivity]{bend_sensitivity()}} can show
-how much the bent matrix depends on the fill.
+A filled value is an assumption, not an estimate. Report which elements were
+filled and how.
+
+Bending moves a filled value like any other element, as far as a
+positive-definite matrix requires. \code{\link[=bend_sensitivity]{bend_sensitivity()}} shows how much the
+bent matrix depends on the fill.
 }
 
 \section{Bending a filled matrix}{

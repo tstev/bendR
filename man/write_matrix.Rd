@@ -32,9 +32,9 @@ digits, or \code{NULL} (the default) to take it from \code{x}.}
 }
 \description{
 Writes a symmetric matrix, such as a bent matrix, to a text file that other
-software can read, e.g. as the (co)variance matrix of a mixed model. The
-values are rounded, and \code{write_matrix()} checks that the matrix is still
-positive-definite as it is written.
+software can read, for example as the (co)variance matrix of a mixed model.
+The values are rounded, and \code{write_matrix()} checks that the matrix is
+still positive-definite as it is written.
 }
 \section{Forms}{
 

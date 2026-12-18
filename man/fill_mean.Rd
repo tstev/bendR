@@ -17,8 +17,8 @@ An object of class \code{bendR_fill}.
 }
 \description{
 Fills each missing element with the mean of the known off-diagonal
-correlations: of the whole matrix, or, with \code{groups}, of the same pair of
-trait groups.
+correlations, either of the whole matrix or, with \code{groups}, of the same pair
+of trait groups.
 }
 \details{
 With \code{groups}, a missing correlation between a trait of group A and a trait
@@ -27,16 +27,10 @@ traits of A and traits of B, and one between two traits of A with the mean
 of the known correlations within A. When a pair of groups has no known
 correlation, the mean of the whole matrix is used.
 
-The mean ignores what the known elements say about a missing one: with
-correlations of 0.9 between traits 1 and 2 and between traits 2 and 3,
-the correlation between traits 1 and 3 can't be below 0.62, whatever the
-mean of the matrix is. Wrap the method in \code{\link[=fill_within_bounds]{fill_within_bounds()}} to move
-such a fill to the nearest value that the known correlations allow, or
-use \code{\link[=fill_trio]{fill_trio()}}, which fills from those bounds. Bending moves a fill
-that doesn't fit the other elements, as far as the matrix requires.
-
-A filled value is an assumption, not an estimate. Report which elements
-were filled and how.
+The mean ignores what the known correlations say about a missing one (see
+\code{\link[=correlation_bounds]{correlation_bounds()}}). Wrap the method in \code{\link[=fill_within_bounds]{fill_within_bounds()}} to move
+a fill to the nearest value they allow, or use \code{\link[=fill_trio]{fill_trio()}}, which fills
+from those bounds.
 }
 \examples{
 RG_gaps <- RG

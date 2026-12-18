@@ -29,9 +29,8 @@ only used when \code{mat} has missing elements.}
 
 \item{type}{\code{"V"} for a (co)variance matrix or \code{"R"} for a correlation
 matrix, which keeps its unit diagonal. With \code{"R"}, estimates outside
-[-1, 1] are allowed: bending brings them back into range, with a
-warning to check the result. With \code{NULL} (the default), the type is
-detected.}
+[-1, 1] are allowed and bent back into range with a warning; with
+\code{NULL} (the default), the type is detected.}
 
 \item{control}{Iteration settings, created by \code{\link[=bend_control]{bend_control()}}, or a list
 of them to compare.}
@@ -47,13 +46,13 @@ many combinations; if the lists alone ask for more bends,
 \value{
 An object of class \code{bend_sensitivity}: a list with
 \itemize{
-\item \code{bends}: a data frame with one row per bend: the labels of its
+\item \code{bends}: a data frame with one row per bend, with the labels of its
 \code{method}, \code{weights}, \code{fill} and \code{control}, whether it \code{converged} and
 its number of \code{iterations}. The first row is the reference.
 \item \code{results}: the bent matrices, in the order of \code{bends}.
 \item \code{range}: a list of matrices, as in "What is compared".
 \item \code{variances}: for a (co)variance matrix, a data frame with one row per
-trait: the variance in the \code{reference} bend, and its relative range
+trait, with the variance in the \code{reference} bend and its relative range
 over \code{all} bends and for each varied argument. \code{NULL} for a
 correlation matrix.
 \item \code{varied}: the arguments that were varied.
@@ -72,15 +71,15 @@ whether only some were bent. \code{NULL} otherwise.
 Bends a matrix several times, each time with another bend method, weight
 method, fill method or setting, and reports how much the bent matrices
 differ. Use it to see whether a choice matters before you rely on one
-result: a fill is an assumption, a weight method needs standard errors
-that may have outliers, and a floor for the eigenvalues is a judgment.
+result, because a fill is an assumption, standard errors can have outliers
+and a floor for the eigenvalues is a judgement.
 }
 \details{
-The arguments are those of \code{\link[=bend]{bend()}} and mean the same, with one addition:
+The arguments are those of \code{\link[=bend]{bend()}} and mean the same, except that
 \code{method}, \code{weights}, \code{fill} and \code{control} can each be a list.
 \itemize{
 \item A single object is held constant, as in \code{\link[=bend]{bend()}}.
-\item A list is varied: one bend per entry. Lists in several arguments are
+\item A list is varied, with one bend per entry. Lists in several arguments are
 crossed, so two weight methods and three fill methods are six bends.
 \item The first entry of a list is its \emph{reference}, what the others are
 compared with. Reorder the list to change it.
@@ -89,7 +88,7 @@ created the methods do, and a \code{bend_control()} object is labelled by the
 settings that differ from the default.
 }
 
-At least one argument must be a list with two or more entries: otherwise
+At least one argument must be a list with two or more entries. Otherwise
 there is one bend and nothing to compare.
 }
 \section{What is compared}{
@@ -100,34 +99,34 @@ matrix, because correlations are comparable between traits. \code{range} holds,
 for every pair of traits, the largest minus the smallest bent correlation:
 \itemize{
 \item \code{all}: over all bends.
-\item One matrix for each argument that is varied, e.g. \code{weights}: over the
-bends that differ in that argument only, with the other arguments at
-their reference. It says which choice a correlation depends on.
+\item One matrix for each varied argument, such as \code{weights}, over the bends
+that differ in that argument only, with the other arguments at their
+reference. It says which choice a correlation depends on.
 }
 
-A small range says that the choice doesn't matter for that correlation.
-A large one says to report the choice, or to find better information.
+A small range says that the choice doesn't matter for that correlation. A
+large range doesn't say which choice is right. It says to report the choice,
+or to find better information.
 
-For a (co)variance matrix the bends also differ in the variances they
-give each trait. \code{variances} holds, for every trait, the variance in the
-reference bend and the range of its bent variance as a fraction of that
-variance, over all bends and for each varied argument: 0.02 means that the
+For a (co)variance matrix the bends also differ in the variances they give
+each trait. \code{variances} holds, for every trait, the variance in the reference
+bend and the range of its bent variance as a fraction of that variance, over
+all bends and for each varied argument. A range of 0.02 means that the
 variance differs by 2\% of its reference value between the bends. Relative
-ranges can be compared between traits measured in different units.
-Together with the correlations they describe the covariances. Covariances
-themselves aren't reported, because they aren't comparable between traits;
-the bent matrices are in \verb{$results} for any other comparison.
+ranges can be compared between traits measured in different units. Together
+with the correlations they describe the covariances. Covariances themselves
+aren't reported, because they aren't comparable between traits; the bent
+matrices are in \verb{$results} for any other comparison.
 }
 
 \section{Missing elements}{
 
 
-As in \code{\link[=bend]{bend()}}, a matrix with \code{NA} needs a fill method. A filled value is
-an assumption, so how much the result depends on it is worth knowing: give
-\code{fill} a list of fill methods. With \code{\link[=fill_trio]{fill_trio()}} at the two ends and in
-the middle of the interval that the known correlations allow, the bends
-span what is possible; see the examples. A fill method of your own works
-the same way.
+As in \code{\link[=bend]{bend()}}, a matrix with \code{NA} needs a fill method, and how much the
+result depends on the fill is worth knowing. Give \code{fill} a list of fill
+methods. With \code{\link[=fill_trio]{fill_trio()}} at the two ends and in the
+middle of the interval that the known correlations allow, the bends span what
+is possible; see the examples. A fill method of your own works the same way.
 
 With \code{fill_mix = FALSE} (the default), all missing elements are filled by
 the same method within one bend, so three fill methods are three bends.
@@ -148,11 +147,11 @@ combination every missing element takes its value from a method drawn
 at random.
 }
 
-With sampled combinations the ranges are lower limits, and the result
-depends on the random numbers; use \code{\link[=set.seed]{set.seed()}} for a result you can
-repeat. A mixed fill can be one that no method would propose: a method
-that fills the missing elements jointly loses that consistency when one
-of them comes from another method.
+With sampled combinations the ranges are lower limits, and the result depends
+on the random numbers; use \code{\link[=set.seed]{set.seed()}} for a result you can repeat. A mixed
+fill can be one that no method would propose, because a method that fills the
+missing elements jointly loses that consistency when one of them comes from
+another method.
 
 \code{mix} in the result has the method that filled each missing element in
 each mixed fill.
@@ -167,10 +166,9 @@ they run one after the other. The result is the same either way. Parallel
 bends pay off with weighted bending, which needs many iterations per
 bend.
 
-The workers need bendR installed, in a library they can see. bendR is
-attached on them, so a method of your own can call its functions by name,
-e.g. \code{\link[=reconstruct]{reconstruct()}}; it still can't rely on objects in your global
-environment; see "Checks and errors" in \link{bendR-extending}.
+The workers need bendR installed, in a library they can see. A method of
+your own can't rely on objects in your global environment; see "Checks and
+errors" in \link{bendR-extending}.
 }
 
 \examples{

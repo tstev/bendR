@@ -1,147 +1,108 @@
 #' Iteration settings for `bend()`
 #'
-#' Settings for [bend()]: how many iterations to run, how strict the result
-#' must be (the tolerance for positive-definiteness and, optionally, a limit on
-#' the condition number), an optional cap on correlations, and whether to keep
-#' the iteration trace.
+#' Sets how many iterations [bend()] runs, the tolerance for
+#' positive-definiteness, and three optional limits: on the condition number,
+#' on the size of correlations and on the digits of the result. It also sets
+#' whether to keep the iteration trace.
 #'
 #' @section Choosing max_condition:
 #'
-#' A matrix can be positive-definite and still be nearly singular, which makes
-#' it unstable to invert, e.g. for the mixed model equations. The condition
-#' number \eqn{\kappa}, the largest eigenvalue divided by the smallest,
-#' measures this; `vignette("condition-number")` explains why it matters. A
-#' value of `max_condition = 1000` is a common rule of thumb for covariance
-#' matrices used in mixed model equations. [bend()] then keeps bending until
-#' the matrix is both positive-definite and has a condition number of at most
-#' `max_condition`.
+#' With `max_condition`, [bend()] keeps bending until the matrix is
+#' positive-definite and has a condition number of at most `max_condition`
+#' (about 1000 is a common limit for covariance matrices in mixed model
+#' equations; see `vignette("condition-number")`).
 #'
-#' Whether that is reachable depends on the bend method, because the method
-#' decides how well-conditioned the target of each step is. Weighted bending
-#' stops before it reaches the target, so the result has a larger condition
-#' number than the target. Choose the method's settings so that the condition
-#' number of its target is about half of `max_condition`. This is a rule of
-#' thumb and not a guarantee: if [bend()] reports `converged = FALSE`, tighten
-#' the setting. A method can only be steered this way if it has a setting that
-#' bounds its target's condition number, usually a floor under the
-#' eigenvalues. How to set it depends on the method:
+#' [bend()] can only reach the limit if the bend method proposes a
+#' well-conditioned target. Weighted bending stops before it reaches the
+#' target, so set the method's floor for a target with a condition number of
+#' about half of `max_condition`, and raise it if [bend()] reports
+#' `converged = FALSE`.
 #'
-#' * [method_jorjani()] floors the eigenvalues at `eps`, in the units of the
-#'   matrix, so the condition number of its target is about
-#'   \eqn{\lambda_1 / \varepsilon}{lambda_1 / eps}, where
-#'   \eqn{\lambda_1}{lambda_1} is the largest eigenvalue of the matrix. For a
-#'   (co)variance matrix choose `eps` around
-#'   \eqn{2 \lambda_1 / \kappa}{2 * lambda_1 / kappa}, where
-#'   \eqn{\kappa}{kappa} is the `max_condition` you want. For a correlation
-#'   matrix choose `eps` around \eqn{\lambda_1 / \kappa}{lambda_1 / kappa},
-#'   because the method floors the eigenvalues at `2 * eps` for correlation
-#'   matrices, which gives the same target. See the example.
-#' * [method_scaled_clip()] floors the eigenvalues at `eps` times the largest
-#'   eigenvalue of the input, so the condition number of its target is about
-#'   `1 / eps` for any matrix, whatever its units. Choose `eps` around
-#'   \eqn{2 / \kappa}{2 / kappa}; you don't need the largest eigenvalue.
-#' * [method_schaeffer()] has no such setting. It only changes negative
-#'   eigenvalues, so it can't lower the condition number of a matrix that is
-#'   already positive-definite. [bend()] reports `converged = FALSE` if the
-#'   condition number is still too large; use a method with a floor, or a
-#'   larger `max_condition`.
-#' * For a method of your own, apply the same rule to the setting that bounds
-#'   its target's condition number. Without one, it behaves like
-#'   [method_schaeffer()].
+#' ```{r child = "man/rmd/eps-jorjani.Rmd"}
+#' ```
 #'
-#' The condition number depends on the units of the traits, which
-#' `vignette("covariance-or-correlation")` shows.
+#' ```{r child = "man/rmd/eps-scaled-clip.Rmd"}
+#' ```
+#'
+#' ```{r child = "man/rmd/eps-schaeffer.Rmd"}
+#' ```
+#'
+#' The condition number of a covariance matrix depends on the units of the
+#' traits; see `vignette("covariance-or-correlation")`.
 #'
 #' @section Maximum absolute correlation:
 #'
-#' Correlations close to -1 or 1 make the matrix nearly singular
-#' (ill-conditioned), which mixed model software struggles to solve. Genetic
-#' correlations can be 1 or -1 for biologically very similar or identical
-#' traits, so a cap trades some fidelity for a better-conditioned matrix; it
-#' doesn't say that larger correlations are implausible. With
-#' `max_correlation`, [bend()] caps every off-diagonal correlation at that
-#' absolute value, keeping its sign: with `max_correlation = 0.8`, 0.9
-#' becomes 0.8 and -0.9 becomes -0.8.
+#' With `max_correlation`, [bend()] caps every off-diagonal correlation at
+#' that absolute value and keeps its sign. With `max_correlation = 0.8`, 0.9
+#' becomes 0.8 and -0.9 becomes -0.8. Genetic correlations can be 1 or -1 for
+#' very similar traits, so a cap trades some fidelity for a better-conditioned
+#' matrix. It doesn't say that larger correlations are implausible.
 #'
-#' For a (co)variance matrix the limit applies to the implied correlation:
-#' a covariance \eqn{c_{ij}} is capped at
-#' \eqn{\pm} `max_correlation` \eqn{\sqrt{c_{ii} c_{jj}}}. This needs positive
-#' variances, because the implied correlation
-#' \eqn{c_{ij} / \sqrt{c_{ii} c_{jj}}}{c_ij / sqrt(c_ii * c_jj)} isn't defined
-#' otherwise, so [bend()] stops with an error if the input has a variance that
-#' isn't positive. Capping never changes the variances. For a correlation
-#' matrix the off-diagonal elements are capped directly.
+#' For a (co)variance matrix the limit applies to the implied correlation, so
+#' a covariance \eqn{c_{ij}} is capped at \eqn{\pm} `max_correlation`
+#' \eqn{\sqrt{c_{ii} c_{jj}}}. This needs positive variances, so [bend()] stops
+#' with an error if a variance of the input isn't positive. Capping never
+#' changes the variances.
 #'
-#' The input is capped before the first iteration and the matrix again after
-#' every iteration, so the result always satisfies the limit, also when the
-#' input needs no bending. Positive-definiteness and the condition number are
-#' checked on the capped matrix. Capping can undo part of each bending step;
-#' if it undoes all of it, [bend()] stops and reports `converged = FALSE`.
-#'
-#' Elements that the weight method keeps fixed, with a multiplier of 0, are
-#' never capped; see "Fixed elements and capping" in [bendR-extending].
+#' [bend()] caps the input before the first iteration and the matrix after
+#' every iteration, so the result always meets the limit, also when the input
+#' needs no bending, and checks positive-definiteness on the capped matrix.
+#' If capping undoes all of a bending step, [bend()] stops and reports
+#' `converged = FALSE`. Elements that the weights keep fixed are
+#' never capped.
 #'
 #' @section Rounding the result:
 #'
-#' A bent matrix is used with a limited number of digits: it is printed in a
-#' report, or written to the parameter file of other software. Rounding can
-#' undo the bend. The smallest eigenvalue of a bent matrix is small, about
-#' `eps` with [method_jorjani()], and rounding the elements can make it
-#' negative again.
+#' A bent matrix is often used with a limited number of digits, for example in
+#' the parameter file of other software. Its smallest eigenvalue is small, so
+#' rounding can make it negative again.
 #'
-#' With `digits`, [bend()] makes rounding part of the bending. After every
-#' iteration it rounds a copy of the matrix, and checks positive-definiteness
-#' and `max_condition` on that copy. The result is the rounded copy, so it is
-#' positive-definite exactly as it is written with those digits. The
-#' iterations themselves continue at full precision, so that the small steps
-#' of weighted bending add up. Weighted bending then takes a few more
-#' iterations than without `digits`.
+#' With `digits`, [bend()] rounds a copy of the matrix after every iteration
+#' and checks positive-definiteness and `max_condition` on that copy. The
+#' result is the rounded copy, so it is positive-definite exactly as written
+#' with those digits. The iterations continue at full precision, so that the
+#' small steps of weighted bending add up, which takes a few more iterations.
 #'
 #' `rounding` says what `digits` counts:
 #'
-#' * `"decimals"`: decimals, as in [round()]. Every element gets the same
-#'   absolute precision. This suits a correlation matrix, whose elements are
-#'   all on one scale.
-#' * `"significant"`: significant digits, as in [signif()]. Every element gets
-#'   the same relative precision, whatever the units of the traits. This suits
-#'   a (co)variance matrix: with traits in different units, a number of
-#'   decimals that is right for a large variance wipes out a small one.
+#' * `"decimals"`, as in [round()], gives every element the same absolute
+#'   precision. This suits a correlation matrix.
+#' * `"significant"`, as in [signif()], gives every element the same relative
+#'   precision, whatever the units of the traits. This suits a (co)variance
+#'   matrix, where a number of decimals that is right for a large variance
+#'   wipes out a small one.
 #'
 #' With `rounding = NULL` (the default), [bend()] rounds a correlation matrix
-#' to decimals and a (co)variance matrix to significant digits, so
-#' `digits = 4` means something else for each. The result says which was
-#' used, in `control$rounding`.
+#' to decimals and a (co)variance matrix to significant digits. The result
+#' says which it used, in `control$rounding`.
 #'
-#' Rounding never helps convergence. It adds a condition, so `digits` and the
-#' bend method must fit together: the floor that the method puts under the
-#' eigenvalues must be well above what rounding changes. As rules of thumb:
+#' Rounding never helps convergence, so the floor that the bend method puts
+#' under the eigenvalues must be well above what rounding changes. As rules of
+#' thumb:
 #'
-#' * For decimals, a floor of at least `10^-digits`. [method_jorjani()] with
-#'   its default `eps = 1e-4` needs `digits = 4` or more, and `digits = 2`
-#'   needs `eps = 0.01` or more.
-#' * For significant digits, a floor of at least `10^-digits` times the
-#'   largest eigenvalue, which is what [method_scaled_clip()] with
-#'   `eps = 10^-digits` gives. The floor of [method_jorjani()] is absolute and
-#'   rarely fits: for `V`, with variances of about 100, its default `eps`
-#'   needs 7 significant digits.
+#' * For decimals, use a floor of at least `10^-digits`. [method_jorjani()]
+#'   with its default `eps = 1e-4` needs `digits = 4` or more, and
+#'   `digits = 2` needs `eps = 0.01` or more.
+#' * For significant digits, use a floor of at least `10^-digits` times the
+#'   largest eigenvalue, which [method_scaled_clip()] with `eps = 10^-digits`
+#'   gives. The absolute floor of [method_jorjani()] rarely fits. For `V`, with
+#'   variances of about 100, its default `eps` needs 7 significant digits.
 #'
 #' If the matrix is positive-definite at full precision but not when rounded,
-#' [bend()] reports `converged = FALSE` and says which floor to use.
+#' [bend()] reports `converged = FALSE` and says which floor to use. All
+#' elements are rounded, including fixed elements and capped correlations,
+#' which can then end slightly above `max_correlation`.
 #'
-#' All elements are rounded, also those that the weight method keeps fixed and
-#' correlations capped with `max_correlation`, which can then end slightly
-#' above the limit.
+#' Write the matrix with the same digits, for example with [write_matrix()].
+#' A matrix derived from the result, such as a (co)variance matrix made with
+#' [cor2cov()], is another matrix, so check it with [is_pd()] after rounding.
 #'
-#' Write the matrix with the same digits. A matrix that is derived from the
-#' result, such as a (co)variance matrix made with [cor2cov()] from a bent
-#' correlation matrix, is another matrix: check it with [is_pd()] after
-#' rounding it.
-#'
-#' @param max_iter Maximum number of iterations, a whole number of at least 1.
-#'   Weighted bending can need thousands of iterations, e.g. with standard
-#'   errors from published estimates (see [matrices_ren]), so the default is
-#'   high. An iteration of a small matrix takes well under a millisecond.
-#' @param tol Tolerance for positive-definiteness, as in [is_pd()]: the
+#' @param max_iter The maximum number of iterations, a whole number of at
+#'   least 1. Weighted bending can need thousands of iterations, for example
+#'   with standard errors from published estimates (see [matrices_ren]), so the
+#'   default is high. An iteration of a small matrix takes well under a
+#'   millisecond.
+#' @param tol The tolerance for positive-definiteness, as in [is_pd()]. The
 #'   result is positive-definite when all its eigenvalues are above `tol`.
 #' @param max_condition `NULL` (the default) for no limit, or a number
 #'   greater than 1: the maximum condition number (largest / smallest
@@ -188,8 +149,8 @@
 #' max(abs(fit$result[upper.tri(fit$result)]))
 #'
 #' # A correlation matrix that is positive-definite as written with 2
-#' # decimals. The floor of the bend method must fit the rounding: eps of at
-#' # least 10^-2
+#' # decimals. The floor of the bend method must fit the rounding, with eps of
+#' # at least 10^-2
 #' fit <- bend(
 #'   RG,
 #'   method = method_jorjani(eps = 0.01),
