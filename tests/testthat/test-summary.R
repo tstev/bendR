@@ -130,12 +130,34 @@ test_that("summary() reports the change in the variances", {
   expect_null(summary(bend(negative, control = no_trace))$variances)
 })
 
+test_that("summary() counts the fixed elements once per pair of traits", {
+  w <- 1 / W
+  w[1, 2] <- w[2, 1] <- 0
+  fit <- bend(
+    V,
+    weights = weights_hadamard(multipliers = w),
+    control = no_trace
+  )
+
+  expect_equal(summary(fit)$fixed, 1L)
+  expect_equal(summary(bend(V, control = no_trace))$fixed, 0L)
+})
+
 test_that("print() of summary() describes the changes", {
   named <- V
   dimnames(named) <- list(paste0("t", 1:5), paste0("t", 1:5))
+  fixed <- 1 / W
+  fixed[1, 2] <- fixed[2, 1] <- fixed[1, 3] <- fixed[3, 1] <- 0
 
   expect_snapshot({
     summary(bend(V, weights = weights_hadamard(n = W), control = no_trace))
+    summary(
+      bend(
+        V,
+        weights = weights_hadamard(multipliers = fixed),
+        control = no_trace
+      )
+    )
     summary(bend(RG, method = method_schaeffer(), control = no_trace))
     print(summary(bend(named, control = no_trace)), digits = 3)
     summary(

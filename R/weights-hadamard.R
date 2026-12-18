@@ -61,6 +61,8 @@
 #' When standard errors of 0 come from rounding, floor them at half the
 #' rounding unit, e.g. `pmax(se, 0.005)` for two decimals, because a value
 #' printed as 0.00 lies between 0 and 0.005. Report that choice too.
+#' `print()` and [summary()][summary.bend()] of the result say how many
+#' elements stayed fixed.
 #'
 #' @section Filled elements:
 #'

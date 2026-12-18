@@ -49,6 +49,10 @@ if \code{bend_control(digits = )} is set.
 \item \code{input}: the input matrix, \code{mat}, as given.
 \item \code{missing}: a logical matrix that is \code{TRUE} at the missing elements of
 \code{mat}, or \code{NULL} when it has none.
+\item \code{fixed}: a logical matrix that is \code{TRUE} at the off-diagonal elements
+with a multiplier of 0, which bending didn't change. \code{NULL} when there
+are none, or when the weight method has its own \code{update()}, because
+the multipliers are then unknown.
 \item \code{filled}: \code{mat} with its missing elements filled by the fill method,
 the matrix that bending started from, or \code{NULL} when \code{mat} has no
 missing elements.

@@ -29,6 +29,35 @@
         relative to the input                            0.08452
         largest for a trait combination (spectral norm)  22.95
     Code
+      summary(bend(V, weights = weights_hadamard(multipliers = fixed), control = no_trace))
+    Output
+      <summary.bend> 5x5 (co)variance matrix, method_jorjani(), weights_hadamard(multipliers = fixed)
+      positive-definite after 813 iterations
+      2 elements fixed by the weights (a multiplier of 0)
+      
+                          before     after
+      smallest eigenvalue -18.52 5.625e-07
+      condition number        NA 6.871e+08
+      
+      Changes (upper triangle with the diagonal):
+        mean absolute deviation (aad)       3.568
+        root mean squared deviation (rmsd)  6.393
+        largest absolute change             19.52 at [2, 4]
+      
+      Changes in correlations (upper triangle without the diagonal):
+        mean absolute deviation (aad)       0.05395
+        root mean squared deviation (rmsd)  0.08
+        largest absolute change             0.1986 at [2, 4]
+      
+      Changes in variances (relative to the input):
+        mean absolute change  0.4695%
+        largest change        0.8573% at [2]
+      
+      Distance from the input:
+        total (Frobenius norm)                           34.99
+        relative to the input                            0.08482
+        largest for a trait combination (spectral norm)  22.5
+    Code
       summary(bend(RG, method = method_schaeffer(), control = no_trace))
     Output
       <summary.bend> 14x14 correlation matrix, method_schaeffer(), weights_none()

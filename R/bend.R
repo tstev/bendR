@@ -49,6 +49,10 @@
 #'   * `input`: the input matrix, `mat`, as given.
 #'   * `missing`: a logical matrix that is `TRUE` at the missing elements of
 #'     `mat`, or `NULL` when it has none.
+#'   * `fixed`: a logical matrix that is `TRUE` at the off-diagonal elements
+#'     with a multiplier of 0, which bending didn't change. `NULL` when there
+#'     are none, or when the weight method has its own `update()`, because
+#'     the multipliers are then unknown.
 #'   * `filled`: `mat` with its missing elements filled by the fill method,
 #'     the matrix that bending started from, or `NULL` when `mat` has no
 #'     missing elements.
@@ -244,10 +248,10 @@ bend <- function(
   multipliers <- if (is.null(weights$update)) weights_state
 
   max_correlation <- control$max_correlation
-  fixed <- NULL
+  # reported in the result, and never capped
+  fixed <- fixed_elements(mat, multipliers)
   if (!is.null(max_correlation)) {
     check_positive_variances(mat, type, call)
-    fixed <- fixed_elements(mat, multipliers)
   }
 
   state <- call_init(method, mat, type, was_missing, labels, method$call)
@@ -404,6 +408,7 @@ bend <- function(
       result = result,
       input = input,
       missing = missing,
+      fixed = fixed,
       filled = filled,
       iterations = iterations,
       positive_definite = is_pd_values(ev, control$tol),
@@ -512,7 +517,7 @@ check_fixed_correlation <- function(
   iteration,
   call
 ) {
-  if (is.null(fixed)) {
+  if (is.null(fixed) || is.null(max_correlation)) {
     return(invisible(NULL))
   }
 

@@ -30,6 +30,7 @@
     Output
       <bend> 5x5 (co)variance matrix, method_jorjani(), weights_hadamard(...)
       not positive-definite after 1 iteration; smallest eigenvalue -18.5 -> -18.5; condition number NA
+      10 elements fixed by the weights (a multiplier of 0)
       
            [,1] [,2] [,3] [,4] [,5]
       [1,]  100   95   80   40   40
@@ -37,6 +38,20 @@
       [3,]   80   95  100   95   80
       [4,]   40   80   95  100   95
       [5,]   40   40   80   95  100
+    Code
+      print(bend(V, weights = weights_hadamard(multipliers = one_fixed), control = no_trace),
+      digits = 3)
+    Output
+      <bend> 5x5 (co)variance matrix, method_jorjani(), weights_hadamard(multipliers = one_fixed)
+      positive-definite after 439 iterations; smallest eigenvalue -18.5 -> 1.76e-06; condition number 2.2e+08
+      1 element fixed by the weights (a multiplier of 0)
+      
+            [,1]  [,2]  [,3]  [,4]  [,5]
+      [1,] 100.2  95.0  83.3  43.6  39.2
+      [2,]  95.0 100.6  94.0  59.7  45.9
+      [3,]  83.3  94.0 100.7  84.8  73.1
+      [4,]  43.6  59.7  84.8 100.3  94.2
+      [5,]  39.2  45.9  73.1  94.2 100.2
     Code
       print(ill_conditioned, digits = 3)
     Output

@@ -7,6 +7,8 @@ test_that("print() summarises the result", {
       control = no_trace
     )
   )
+  one_fixed <- 1 / W
+  one_fixed[1, 2] <- one_fixed[2, 1] <- 0
   ill_conditioned <- suppressWarnings(bend(
     V,
     method = method_schaeffer(),
@@ -20,6 +22,14 @@ test_that("print() summarises the result", {
     )
     print(bend(V, control = bend_control(trace = TRUE)), digits = 3)
     print(unchanged, digits = 3)
+    print(
+      bend(
+        V,
+        weights = weights_hadamard(multipliers = one_fixed),
+        control = no_trace
+      ),
+      digits = 3
+    )
     print(ill_conditioned, digits = 3)
     print(
       bend(V, control = bend_control(max_correlation = 0.8, trace = FALSE)),

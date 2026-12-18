@@ -122,6 +122,9 @@
 #'   * `filled`: a data frame with one row per filled element and the columns
 #'     `row`, `col`, `filled`, `result`, `lower` and `upper`, as in "Filled
 #'     elements". `NULL` when the matrix had no missing elements.
+#'   * `fixed`: the number of off-diagonal elements that the weights kept
+#'     fixed with a multiplier of 0, counting each pair of traits once; see
+#'     `fixed` in the result of [bend()].
 #'
 #'   `print()` returns `x` invisibly.
 #'
@@ -186,7 +189,8 @@ summary.bend <- function(object, ...) {
       correlation = correlation,
       variances = variances,
       distance = change_norms(result, input, missing),
-      filled = filled_elements_summary(input, result, missing)
+      filled = filled_elements_summary(input, result, missing),
+      fixed = count_missing(object$fixed)
     ),
     class = "summary.bend"
   )
@@ -202,6 +206,7 @@ print.summary.bend <- function(x, digits = 4, ...) {
   )
   print_max_correlation(x$max_correlation)
   print_filled_count(NROW(x$filled), x$fill)
+  print_fixed_count(x$fixed)
   cat("\n")
 
   fmt <- function(values) {

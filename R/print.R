@@ -14,6 +14,7 @@ print.bend <- function(x, digits = 4, ...) {
   ))
   print_max_correlation(x$control$max_correlation)
   print_filled_count(count_missing(x$missing), x$fill)
+  print_fixed_count(count_missing(x$fixed))
   print_rounding(x$control$digits, x$control$rounding)
   if (!is.null(x$trace)) {
     cat("Iteration trace in `$trace`\n")
@@ -29,7 +30,7 @@ print_max_correlation <- function(max_correlation) {
   }
 }
 
-# the number of missing elements, counting each pair of traits once
+# the number of missing (or fixed) elements, counting each pair of traits once
 count_missing <- function(missing) {
   if (is.null(missing)) {
     return(0L)
@@ -46,6 +47,17 @@ print_filled_count <- function(n, fill) {
       n,
       if (n == 1L) "" else "s",
       call_label(fill)
+    ))
+  }
+}
+
+# say how many elements the weights kept fixed, e.g. by standard errors of 0
+print_fixed_count <- function(n) {
+  if (n > 0L) {
+    cat(sprintf(
+      "%d element%s fixed by the weights (a multiplier of 0)\n",
+      n,
+      if (n == 1L) "" else "s"
     ))
   }
 }

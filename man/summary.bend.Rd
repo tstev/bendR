@@ -40,6 +40,9 @@ the input".
 \item \code{filled}: a data frame with one row per filled element and the columns
 \code{row}, \code{col}, \code{filled}, \code{result}, \code{lower} and \code{upper}, as in "Filled
 elements". \code{NULL} when the matrix had no missing elements.
+\item \code{fixed}: the number of off-diagonal elements that the weights kept
+fixed with a multiplier of 0, counting each pair of traits once; see
+\code{fixed} in the result of \code{\link[=bend]{bend()}}.
 }
 
 \code{print()} returns \code{x} invisibly.

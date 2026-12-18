@@ -209,9 +209,22 @@ test_that("elements with a multiplier of 0 stay fixed in correlation matrices", 
   expect_true(fit$converged)
   expect_equal(fit$result[1, 2], 0.9)
   expect_equal(diag(fit$result), rep(1, 3))
+  fixed <- matrix(FALSE, 3, 3)
+  fixed[1, 2] <- fixed[2, 1] <- TRUE
+  expect_identical(fit$fixed, fixed)
 
   # a single number moves the diagonal too, then rescales
   expect_equal(bend(RG, type = "R", control = no_trace)$iterations, 1L)
+})
+
+test_that("no elements are fixed without multipliers of 0, or without multipliers", {
+  expect_null(bend(V, control = no_trace)$fixed)
+
+  custom <- new_weight_method(
+    init = \() NULL,
+    update = \(mat, target) (mat + target) / 2
+  )
+  expect_null(bend(V, weights = custom, control = no_trace)$fixed)
 })
 
 test_that("positive_definite and the status use the tolerance of bend()", {
