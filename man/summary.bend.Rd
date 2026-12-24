@@ -5,12 +5,18 @@
 \alias{print.summary.bend}
 \title{Summarise a bend result}
 \usage{
-\method{summary}{bend}(object, ...)
+\method{summary}{bend}(object, se = NULL, ...)
 
 \method{print}{summary.bend}(x, digits = 3, ...)
 }
 \arguments{
 \item{object}{A \code{bend} object, as returned by \code{\link[=bend]{bend()}}.}
+
+\item{se}{The standard error of each element, to compare the changes with: a
+symmetric non-negative matrix the size of the bent matrix. When both have
+row and column names they are matched by name, otherwise by position. It
+may be \code{NA} at the filled elements. The diagonal isn't used for a
+correlation matrix. \code{NULL}, the default, leaves the comparison out.}
 
 \item{...}{Not used.}
 
@@ -35,6 +41,14 @@ correlation matrix, or when a variance of the input isn't positive.
 a list with \code{aad}, \code{rmsd}, \code{max_change}, \code{row} and \code{col}. \code{deviation} is
 \code{NULL} for a 1x1 correlation matrix; \code{correlation} is \code{NULL} unless
 the matrix is a (co)variance matrix with a positive diagonal.
+\item \code{se}: the statistics of "Changes relative to the standard errors", a
+list with \code{n}, the number of elements with a standard error above 0;
+\code{over_1} and \code{over_2}, how many of them changed by more than 1 and 2
+standard errors; \code{max_change}, the largest change in standard errors,
+with its \code{row} and \code{col}; \code{n_zero}, the number of elements with a
+standard error of 0; \code{n_zero_moved}, how many of them changed; and
+\code{max_zero_change}, their largest absolute change. \code{NULL} without \code{se},
+and for a 1x1 correlation matrix.
 \item \code{distance}: \code{total}, \code{relative} and \code{spectral}, as in "Distance from
 the input".
 \item \code{filled}: a data frame with one row per filled element and the columns
@@ -100,6 +114,30 @@ Nor is there a relative change when a variance of the input isn't positive.
 covariance matrix with bending its correlation matrix.
 }
 
+\section{Changes relative to the standard errors}{
+
+
+A change of 0.1 matters when the standard error of an estimate is 0.02, and
+hardly when it is 0.3. With \code{se}, the summary divides the absolute change of
+each element by its standard error, over the same elements as the deviation
+statistics. It reports how many elements changed by more than 1 and by more
+than 2 standard errors, and the largest change in standard errors. Look at
+both, because weighting by the standard errors can lower the largest change
+and still raise the number of elements that change by more than 2 standard
+errors, as it does for \code{RG}.
+
+The standard errors must be on the scale of the matrix that was bent. For a
+(co)variance matrix they are those of the variances and covariances, not of
+the correlations.
+
+Elements with a standard error of 0 are counted on their own, because their
+change can't be divided by it. A 0 often comes from rounding, so a small
+change of such an element needn't be a problem.
+
+\code{se} doesn't have to be the weights of the bend. It works in the same way
+for a bend without weights, or one weighted by numbers of records.
+}
+
 \section{Distance from the input}{
 
 
@@ -142,8 +180,9 @@ size of the most negative eigenvalue of the input.
 
 When \code{\link[=bend]{bend()}} filled missing elements of the matrix, "the input" in all of
 the above is the filled matrix, \code{filled} in the result of \code{\link[=bend]{bend()}}, and the
-filled elements are left out of the deviation statistics and of the
-distances, where their change counts as 0. A filled value is an
+filled elements are left out of the deviation statistics, of the changes
+relative to the standard errors, and of the distances, where their change
+counts as 0. A filled value is an
 assumption, so its change isn't a change of an estimate. The eigenvalues
 \code{before} are those of the filled matrix.
 
@@ -161,6 +200,10 @@ summary(fit)
 
 # The statistics as a list
 summary(fit)$correlation
+
+# Are the changes within the estimation error?
+fit_rg <- bend(RG, type = "R")
+summary(fit_rg, se = RG_SE)
 
 }
 \seealso{

@@ -140,6 +140,23 @@ changes more, from
 Weighting puts the change where the estimates are least reliable, but it
 doesn't make it smaller.
 
+Give the standard errors to `summary()` to see whether the changes are within
+the estimation error:
+
+```{r summary-se}
+in_se <- rbind(
+  unweighted = unlist(summary(fit, se = RG_SE)$se[c("over_2", "max_change")]),
+  weighted = unlist(summary(fit_w, se = RG_SE)$se[c("over_2", "max_change")])
+)
+round(in_se, 1)
+```
+
+`over_2` is the number of correlations that changed by more than 2 standard
+errors, and `max_change` the largest change in standard errors. With weights
+more correlations pass 2 standard errors, but none is as far off as the
+correlation of `CI` with `FSTC` is without weights. `summary(fit, se = RG_SE)`
+prints these numbers with the other changes.
+
 ## Plot the result
 
 `plot()` shows where bending changed the matrix; it needs the ggplot2

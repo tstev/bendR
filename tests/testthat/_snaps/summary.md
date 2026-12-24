@@ -1,3 +1,81 @@
+# summary() checks the standard errors
+
+    Code
+      summary(fit, se = 0.1)
+    Condition <rlang_error>
+      Error in `summary()`:
+      ! `se` must be a matrix, not the number 0.1.
+    Code
+      summary(fit, se = RG_SE[1:3, 1:3])
+    Condition <rlang_error>
+      Error in `summary()`:
+      ! `se` must have the same dimensions as the bent matrix.
+      i The bent matrix is a 14x14 matrix.
+      x `se` is a 3x3 matrix.
+    Code
+      summary(fit, se = missing)
+    Condition <rlang_error>
+      Error in `summary()`:
+      ! `se` can't contain NA values, except at the filled elements.
+      x It is NA at 1 element that wasn't filled.
+    Code
+      summary(fit, se = negative)
+    Condition <rlang_error>
+      Error in `summary()`:
+      ! `se` can't contain negative values.
+    Code
+      summary(fit, se = renamed)
+    Condition <rlang_error>
+      Error in `summary()`:
+      ! `se` must have the same row and column names as the bent matrix, in any order.
+      x Names in only one of them: "other" and "MAS".
+      i Remove the names of one of them to match by position.
+
+# print() of summary() describes the changes in standard errors
+
+    Code
+      fit <- bend(RG, type = "R", control = no_trace)
+      summary(fit, se = RG_SE)
+    Output
+      <summary.bend> 14x14 correlation matrix
+      v Positive-definite after 1 iteration
+        Method   method_jorjani()
+        Weights  weights_none()
+      
+                            before    after
+        Smallest eigenvalue -0.506 0.000173
+        Condition number        NA   25,339
+      
+      Absolute changes
+                       mean    rms largest         at
+        Correlations 0.0322 0.0531   0.197 [FSTC, CI]
+      
+      Changes relative to the standard errors
+        More than 1 SE  13 of 89 elements
+        More than 2 SE  7 of 89 elements
+        Largest         19.7 SE  [FSTC, CI]
+        SE of 0         2 of 2 elements moved, by at most 0.0719
+      
+      Distance from the input
+        Frobenius norm  0.717, 11.4% of the input
+        Spectral norm   0.53, the largest for a trait combination
+    Code
+      print_se(summary(fit, se = only_zero)$se, digits = 3)
+    Output
+      
+      Changes relative to the standard errors
+        SE of 0  91 of 91 elements moved, by at most 0.197
+    Code
+      fit_w <- bend(RG, weights = weighted, type = "R", control = no_trace)
+      print_se(summary(fit_w, se = RG_SE)$se, digits = 3)
+    Output
+      
+      Changes relative to the standard errors
+        More than 1 SE  35 of 89 elements
+        More than 2 SE  15 of 89 elements
+        Largest         4.14 SE  [MY305, CI]
+        SE of 0         0 of 2 elements moved
+
 # print() of summary() describes the changes
 
     Code

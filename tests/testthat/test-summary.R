@@ -143,6 +143,106 @@ test_that("summary() counts the fixed elements once per pair of traits", {
   expect_equal(summary(bend(V, control = no_trace))$fixed, 0L)
 })
 
+test_that("summary() compares the changes with the standard errors", {
+  fit <- bend(RG, type = "R", control = no_trace)
+  s <- summary(fit, se = RG_SE)$se
+
+  positive <- upper.tri(RG) & RG_SE > 0
+  zero <- upper.tri(RG) & RG_SE == 0
+  change <- abs(fit$result - RG)
+  ratio <- change[positive] / RG_SE[positive]
+  expect_equal(s$n, sum(positive))
+  expect_equal(s$over_1, sum(ratio > 1))
+  expect_equal(s$over_2, sum(ratio > 2))
+  expect_equal(s$max_change, max(ratio))
+  expect_equal(change[s$row, s$col] / RG_SE[s$row, s$col], max(ratio))
+  expect_equal(s$n_zero, sum(zero))
+  expect_equal(s$n_zero_moved, sum(zero))
+  expect_equal(s$max_zero_change, max(change[zero]))
+
+  expect_null(summary(fit)$se)
+})
+
+test_that("summary() compares (co)variances with their standard errors", {
+  fit <- bend(V, control = no_trace)
+  se <- matrix(2, 5, 5)
+  se[1, 1] <- 0.1
+  s <- summary(fit, se = se)$se
+
+  change <- abs(fit$result - V)
+  expect_equal(s$n, 15L)
+  expect_equal(s$max_change, change[1, 1] / 0.1)
+  expect_equal(c(s$row, s$col), c(1L, 1L))
+})
+
+test_that("summary() matches the standard errors by name", {
+  fit <- bend(RG, type = "R", control = no_trace)
+  reverse <- rev(rownames(RG))
+
+  expect_equal(
+    summary(fit, se = RG_SE[reverse, reverse])$se,
+    summary(fit, se = RG_SE)$se
+  )
+  expect_equal(
+    summary(fit, se = unname(RG_SE))$se,
+    summary(fit, se = RG_SE)$se
+  )
+})
+
+test_that("summary() ignores standard errors that it doesn't need", {
+  gaps <- with_gaps(RG)
+  fit <- bend(gaps, fill = fill_zero(), type = "R", control = no_trace)
+  expected <- summary(fit, se = RG_SE)$se
+  expect_equal(expected$n + expected$n_zero, sum(!is.na(gaps[upper.tri(gaps)])))
+
+  se <- RG_SE
+  se[is.na(gaps)] <- NA
+  diag(se) <- NA
+  expect_equal(summary(fit, se = se)$se, expected)
+})
+
+test_that("a change of exactly 2 standard errors isn't more than 2", {
+  from <- diag(3)
+  to <- from
+  # 0.3 - 0.1 is just above 2 * 0.1 in floating-point numbers
+  from[1, 2] <- 0.1
+  to[1, 2] <- 0.3
+  s <- se_stats(from, to, matrix(0.1, 3, 3), diag = FALSE)
+
+  expect_equal(s$over_1, 1L)
+  expect_equal(s$over_2, 0L)
+})
+
+test_that("summary() checks the standard errors", {
+  fit <- bend(RG, type = "R", control = no_trace)
+  missing <- negative <- renamed <- RG_SE
+  missing[1, 2] <- missing[2, 1] <- NA
+  negative[1, 2] <- negative[2, 1] <- -0.1
+  rownames(renamed)[1] <- colnames(renamed)[1] <- "other"
+
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
+    summary(fit, se = 0.1)
+    summary(fit, se = RG_SE[1:3, 1:3])
+    summary(fit, se = missing)
+    summary(fit, se = negative)
+    summary(fit, se = renamed)
+  })
+})
+
+test_that("print() of summary() describes the changes in standard errors", {
+  weighted <- weights_hadamard(se = RG_SE)
+  only_zero <- matrix(0, 14, 14)
+
+  expect_snapshot({
+    fit <- bend(RG, type = "R", control = no_trace)
+    summary(fit, se = RG_SE)
+    # the summary itself is tested above
+    print_se(summary(fit, se = only_zero)$se, digits = 3)
+    fit_w <- bend(RG, weights = weighted, type = "R", control = no_trace)
+    print_se(summary(fit_w, se = RG_SE)$se, digits = 3)
+  })
+})
+
 test_that("print() of summary() describes the changes", {
   named <- V
   dimnames(named) <- list(paste0("t", 1:5), paste0("t", 1:5))

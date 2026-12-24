@@ -151,12 +151,14 @@ call_weights_init <- function(weights, mat, type, missing, labels, call) {
 
 # put the multipliers `w` in the order of the rows and columns of `mat` when
 # both have names; otherwise they are matched by position. Symmetric
-# matrices have the same row and column names. `what` names `w` in the error.
+# matrices have the same row and column names. `what` and `target` name `w` and
+# `mat` in the error.
 match_names <- function(
   w,
   mat,
   call,
-  what = "The multipliers of {.code {call_label(call)}}"
+  what = "The multipliers of {.code {call_label(call)}}",
+  target = "{.arg mat}"
 ) {
   names_w <- rownames(w)
   names_mat <- rownames(mat)
@@ -177,7 +179,8 @@ match_names <- function(
     c(
       paste(
         cli::format_inline(what),
-        "must have the same row and column names as {.arg mat}, in any order."
+        "must have the same row and column names as",
+        paste0(target, ", in any order.")
       ),
       "x" = if (length(only_one)) {
         "Names in only one of them: {.val {only_one}}."

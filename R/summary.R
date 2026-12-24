@@ -47,6 +47,28 @@
 #' `vignette("covariance-or-correlation")` uses it to compare bending a
 #' covariance matrix with bending its correlation matrix.
 #'
+#' @section Changes relative to the standard errors:
+#'
+#' A change of 0.1 matters when the standard error of an estimate is 0.02, and
+#' hardly when it is 0.3. With `se`, the summary divides the absolute change of
+#' each element by its standard error, over the same elements as the deviation
+#' statistics. It reports how many elements changed by more than 1 and by more
+#' than 2 standard errors, and the largest change in standard errors. Look at
+#' both, because weighting by the standard errors can lower the largest change
+#' and still raise the number of elements that change by more than 2 standard
+#' errors, as it does for `RG`.
+#'
+#' The standard errors must be on the scale of the matrix that was bent. For a
+#' (co)variance matrix they are those of the variances and covariances, not of
+#' the correlations.
+#'
+#' Elements with a standard error of 0 are counted on their own, because their
+#' change can't be divided by it. A 0 often comes from rounding, so a small
+#' change of such an element needn't be a problem.
+#'
+#' `se` doesn't have to be the weights of the bend. It works in the same way
+#' for a bend without weights, or one weighted by numbers of records.
+#'
 #' @section Distance from the input:
 #'
 #' The deviation statistics compare element with element. These measure the
@@ -85,8 +107,9 @@
 #'
 #' When [bend()] filled missing elements of the matrix, "the input" in all of
 #' the above is the filled matrix, `filled` in the result of [bend()], and the
-#' filled elements are left out of the deviation statistics and of the
-#' distances, where their change counts as 0. A filled value is an
+#' filled elements are left out of the deviation statistics, of the changes
+#' relative to the standard errors, and of the distances, where their change
+#' counts as 0. A filled value is an
 #' assumption, so its change isn't a change of an estimate. The eigenvalues
 #' `before` are those of the filled matrix.
 #'
@@ -98,6 +121,11 @@
 #' from. The print method shows the first ten filled elements.
 #'
 #' @param object A `bend` object, as returned by [bend()].
+#' @param se The standard error of each element, to compare the changes with: a
+#'   symmetric non-negative matrix the size of the bent matrix. When both have
+#'   row and column names they are matched by name, otherwise by position. It
+#'   may be `NA` at the filled elements. The diagonal isn't used for a
+#'   correlation matrix. `NULL`, the default, leaves the comparison out.
 #' @param x A `summary.bend` object.
 #' @param digits Number of significant digits to print.
 #' @param ... Not used.
@@ -117,6 +145,14 @@
 #'     a list with `aad`, `rmsd`, `max_change`, `row` and `col`. `deviation` is
 #'     `NULL` for a 1x1 correlation matrix; `correlation` is `NULL` unless
 #'     the matrix is a (co)variance matrix with a positive diagonal.
+#'   * `se`: the statistics of "Changes relative to the standard errors", a
+#'     list with `n`, the number of elements with a standard error above 0;
+#'     `over_1` and `over_2`, how many of them changed by more than 1 and 2
+#'     standard errors; `max_change`, the largest change in standard errors,
+#'     with its `row` and `col`; `n_zero`, the number of elements with a
+#'     standard error of 0; `n_zero_moved`, how many of them changed; and
+#'     `max_zero_change`, their largest absolute change. `NULL` without `se`,
+#'     and for a 1x1 correlation matrix.
 #'   * `distance`: `total`, `relative` and `spectral`, as in "Distance from
 #'     the input".
 #'   * `filled`: a data frame with one row per filled element and the columns
@@ -137,14 +173,21 @@
 #' # The statistics as a list
 #' summary(fit)$correlation
 #'
+#' # Are the changes within the estimation error?
+#' fit_rg <- bend(RG, type = "R")
+#' summary(fit_rg, se = RG_SE)
+#'
 #' @export
-summary.bend <- function(object, ...) {
+summary.bend <- function(object, se = NULL, ...) {
   # bending started from the filled matrix; the changes are those of the
   # known elements
   input <- bend_start(object)
   missing <- object$missing
   result <- object$result
   is_cov <- identical(object$type, "V")
+  if (!is.null(se)) {
+    se <- match_se(se, object)
+  }
 
   correlation <- NULL
   if (is_cov && all(diag(input) > 0) && all(diag(result) > 0)) {
@@ -183,6 +226,9 @@ summary.bend <- function(object, ...) {
       ),
       correlation = correlation,
       variances = bend_variances(object),
+      se = if (!is.null(se)) {
+        se_stats(input, result, se, diag = is_cov, missing = missing)
+      },
       distance = change_norms(result, input, missing),
       filled = filled_elements_summary(input, result, missing),
       fixed = count_missing(object$fixed)
@@ -209,6 +255,7 @@ print.summary.bend <- function(x, digits = 3, ...) {
   ))
 
   print_changes(x, digits)
+  print_se(x$se, digits)
 
   distance <- format_number(x$distance, digits)
   relative <- x$distance[["relative"]]
@@ -310,10 +357,7 @@ change_norms <- function(x, mat, missing = NULL) {
 # deviation statistics between `from` and `to` over the upper triangle, with
 # or without the diagonal, and without the `missing` elements
 deviation_stats <- function(from, to, diag, missing = NULL) {
-  keep <- upper.tri(from, diag = diag)
-  if (!is.null(missing)) {
-    keep <- keep & !missing
-  }
+  keep <- known_elements(from, diag, missing)
   if (!any(keep)) {
     return(NULL)
   }
@@ -328,6 +372,13 @@ deviation_stats <- function(from, to, diag, missing = NULL) {
     row = element_label(rownames(from), at[1]),
     col = element_label(colnames(from), at[2])
   )
+}
+
+# the elements of the upper triangle that weren't filled, with or without the
+# diagonal
+known_elements <- function(mat, diag, missing = NULL) {
+  keep <- upper.tri(mat, diag = diag)
+  if (is.null(missing)) keep else keep & !missing
 }
 
 # the row and column, as a one-row matrix, of the largest of the changes
@@ -371,6 +422,113 @@ print_changes <- function(x, digits) {
   colnames(table) <- c("mean", "rms", "largest", "at")
   cat_cli(cli_title("{.strong Absolute changes}"))
   print_table(table)
+}
+
+# check the standard errors `se` of a bend result, and put them in the order of
+# its matrix. They may be NA where they aren't used: at the filled elements, and
+# on the diagonal of a correlation matrix
+match_se <- function(se, object, call = rlang::caller_env()) {
+  check_symmetric_matrix(se, allow_na = TRUE, call = call)
+  check_numeric(se, allow_na = TRUE, call = call)
+  if (any(se < 0, na.rm = TRUE)) {
+    cli::cli_abort("{.arg se} can't contain negative values.", call = call)
+  }
+
+  mat <- object$input
+  if (!identical(dim(se), dim(mat))) {
+    cli::cli_abort(
+      c(
+        "{.arg se} must have the same dimensions as the bent matrix.",
+        "i" = "The bent matrix is a {nrow(mat)}x{ncol(mat)} matrix.",
+        "x" = "{.arg se} is a {nrow(se)}x{ncol(se)} matrix."
+      ),
+      call = call
+    )
+  }
+  se <- match_names(
+    se,
+    mat,
+    call,
+    what = "{.arg se}",
+    target = "the bent matrix"
+  )
+
+  used <- known_elements(mat, identical(object$type, "V"), object$missing)
+  n_na <- sum(is.na(se) & used)
+  if (n_na > 0L) {
+    cli::cli_abort(
+      c(
+        "{.arg se} can't contain NA values, except at the filled elements.",
+        "x" = "It is NA at {n_na} element{?s} that {?wasn't/weren't} filled."
+      ),
+      call = call
+    )
+  }
+
+  se
+}
+
+# the changes from `from` to `to` in standard errors, over the same elements as
+# deviation_stats(). Elements with a standard error of 0 are counted apart
+se_stats <- function(from, to, se, diag, missing = NULL) {
+  keep <- known_elements(from, diag, missing)
+  if (!any(keep)) {
+    return(NULL)
+  }
+
+  change <- abs(to - from)
+  zero <- keep & se == 0
+  positive <- keep & se > 0
+  # with rounded input, a change of exactly 2 standard errors is common, and
+  # rounding error must not count it as more
+  over <- function(limit) {
+    sum(change[positive] / se[positive] > limit * (1 + 1e-8))
+  }
+  # rounding error is no change either, relative to the size of the traits
+  size <- sqrt(abs(diag(from)))
+  moved <- zero & change > 64 * .Machine$double.eps * outer(size, size)
+
+  at <- if (any(positive)) largest_element(change / se, positive)
+  list(
+    n = sum(positive),
+    over_1 = over(1),
+    over_2 = over(2),
+    max_change = if (is.null(at)) NA_real_ else (change / se)[at],
+    row = if (is.null(at)) NA else element_label(rownames(from), at[1]),
+    col = if (is.null(at)) NA else element_label(colnames(from), at[2]),
+    n_zero = sum(zero),
+    n_zero_moved = sum(moved),
+    max_zero_change = if (any(zero)) max(change[zero]) else NA_real_
+  )
+}
+
+print_se <- function(stats, digits) {
+  if (is.null(stats)) {
+    return(invisible())
+  }
+
+  count <- \(n, of) cli::pluralize("{n} of {of} element{?s}")
+  any_se <- stats$n > 0L
+  cat_cli({
+    cli_title("{.strong Changes relative to the standard errors}")
+    cli_fields(list(
+      "More than 1 SE" = if (any_se) count(stats$over_1, stats$n),
+      "More than 2 SE" = if (any_se) count(stats$over_2, stats$n),
+      "Largest" = if (any_se) {
+        largest <- format_number(stats$max_change, digits)
+        sprintf("%s SE  [%s, %s]", largest, stats$row, stats$col)
+      },
+      "SE of 0" = if (stats$n_zero > 0L) {
+        paste0(
+          count(stats$n_zero_moved, stats$n_zero),
+          " moved",
+          if (stats$n_zero_moved > 0L) {
+            paste(", by at most", format_number(stats$max_zero_change, digits))
+          }
+        )
+      }
+    ))
+  })
 }
 
 # the first of the largest values, treating values equal up to rounding as
