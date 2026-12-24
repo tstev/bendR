@@ -1,0 +1,253 @@
+# bendR
+
+## Overview
+
+bendR makes symmetric matrices that are not positive-definite (PD) PD
+again, changing them as little as possible (“bending”).
+
+In animal breeding, genetic parameters come from the literature or from
+separate analyses with varying amounts of data. Combined in one
+covariance matrix, for example for breeding value estimation, they often
+give a matrix that is not PD. bendR bends such matrices with unweighted
+(Schaeffer 2014) or weighted (Jorjani, Klei, and Emanuelson 2003)
+methods, fills missing elements, and shows how much the result depends
+on these choices.
+
+## Installation
+
+You can install the development version of bendR from
+[GitHub](https://github.com/tstev/bendR) with:
+
+``` r
+
+# install.packages("pak")
+pak::pak("tstev/bendR")
+```
+
+## Usage
+
+`V` is a small covariance matrix that is not PD, from the example of
+Jorjani, Klei, and Emanuelson (2003).
+[`bend()`](https://tstev.github.io/bendR/reference/bend.md) returns a PD
+matrix close to it:
+
+``` r
+
+library(bendR)
+
+fit <- bend(V)
+fit
+#> <bend> 5x5 (co)variance matrix
+#> ✔ Positive-definite after 1 iteration
+#>   Method                      method_jorjani()
+#>   Weights                     weights_none()
+#>   Smallest eigenvalue         -18.5 → 0.0001
+#>   Condition number            3,990,000
+#>   Largest correlation change  0.800 → 0.696  [2, 4]
+#>   Largest variance change     100 → 106  [2], +6.5%
+#> 
+#>       [,1]  [,2]  [,3]  [,4]  [,5]
+#> [1,] 103.2  90.8  79.5  44.5  37.1
+#> [2,]  90.8 106.5  94.2  74.1  44.5
+#> [3,]  79.5  94.2 102.3  94.2  79.5
+#> [4,]  44.5  74.1  94.2 106.5  90.8
+#> [5,]  37.1  44.5  79.5  90.8 103.2
+#> # `summary()` shows all changes, `plot()` draws them
+```
+
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) shows the input
+and the bent matrix side by side, on the correlation scale:
+
+``` r
+
+plot(fit)
+```
+
+![Heat maps of the lower triangle of V and of the bent matrix, on the
+correlation scale. Bending lowers the largest correlations, for example
+from 0.95 to 0.87 or 0.90.](reference/figures/README-usage-plot-1.png)
+
+## Learn more
+
+- [`vignette("bendR")`](https://tstev.github.io/bendR/articles/bendR.md)
+  starts from this example and then works through a published genetic
+  correlation matrix (Ren et al. 2024), covering weighting, the
+  condition number, missing elements, writing the result and checking
+  how much your choices matter.
+- [`vignette("condition-number")`](https://tstev.github.io/bendR/articles/condition-number.md)
+  explains why a PD matrix can still be too close to singular.
+- [`vignette("covariance-or-correlation")`](https://tstev.github.io/bendR/articles/covariance-or-correlation.md)
+  compares bending a covariance matrix with bending its correlation
+  matrix.
+- [`vignette("weighting")`](https://tstev.github.io/bendR/articles/weighting.md)
+  shows how to check and prepare standard errors for weighted bending.
+- [`vignette("extending-bendR")`](https://tstev.github.io/bendR/articles/extending-bendR.md)
+  shows how to write your own bend, weight or fill method.
+
+## Citation
+
+``` R
+To cite package 'bendR' in publications use:
+
+  Stevens T (2026). _bendR: Bend Covariance and Correlation Matrices
+  into Shape_. R package version 0.1.0,
+  <https://tstev.github.io/bendR>.
+
+A BibTeX entry for LaTeX users is
+
+  @Manual{,
+    title = {{bendR}: Bend Covariance and Correlation Matrices into Shape},
+    author = {Tomas Stevens},
+    year = {2026},
+    note = {R package version 0.1.0},
+    url = {https://tstev.github.io/bendR},
+  }
+```
+
+## References
+
+Jorjani, H., L. Klei, and U. Emanuelson. 2003. “A Simple Method for
+Weighted Bending of Genetic (Co)variance Matrices.” *Journal of Dairy
+Science* 86 (2): 677–79.
+<https://doi.org/10.3168/jds.S0022-0302(03)73646-7>.
+
+Ren, Xiaoli, Haibo Lu, Yachun Wang, Lei Yan, Changlei Liu, Chu Chu, Zhuo
+Yang, et al. 2024. “Phenotypic and Genetic Analyses of Mastitis,
+Endometritis, and Ketosis on Milk Production and Reproduction Traits in
+Chinese Holstein Cattle.” *Animals* 14 (16): 2372.
+<https://doi.org/10.3390/ani14162372>.
+
+Schaeffer, L. R. 2014. “Making Covariance Matrices Positive Definite.”
+<https://animalbiosciences.uoguelph.ca/~lrs/ELARES/PDforce.pdf>.
+
+# Package index
+
+## Bending
+
+Make a matrix positive-definite, see how much it changed, and check how
+much the result depends on the choices you made.
+
+- [`bend()`](https://tstev.github.io/bendR/reference/bend.md) : Bend a
+  matrix to positive-definiteness
+
+- [`bend_control()`](https://tstev.github.io/bendR/reference/bend_control.md)
+  :
+
+  Iteration settings for
+  [`bend()`](https://tstev.github.io/bendR/reference/bend.md)
+
+- [`summary(`*`<bend>`*`)`](https://tstev.github.io/bendR/reference/summary.bend.md)
+  [`print(`*`<summary.bend>`*`)`](https://tstev.github.io/bendR/reference/summary.bend.md)
+  : Summarise a bend result
+
+- [`autoplot(`*`<bend>`*`)`](https://tstev.github.io/bendR/reference/autoplot.bend.md)
+  [`plot(`*`<bend>`*`)`](https://tstev.github.io/bendR/reference/autoplot.bend.md)
+  : Plot a bend result
+
+- [`bend_sensitivity()`](https://tstev.github.io/bendR/reference/bend_sensitivity.md)
+  : How much a bent matrix depends on the choices made
+
+## Bend methods
+
+How a target is proposed in each iteration.
+
+- [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md)
+  : Jorjani's bending method
+- [`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md)
+  : Schaeffer's bending method
+- [`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md)
+  : Scaled clip: a floor relative to the largest eigenvalue
+
+## Weight methods
+
+How far each element moves towards the target.
+
+- [`weights_none()`](https://tstev.github.io/bendR/reference/weights_none.md)
+  : No weighting
+- [`weights_hadamard()`](https://tstev.github.io/bendR/reference/weights_hadamard.md)
+  : Hadamard weighting
+
+## Missing elements
+
+Fill the missing elements of a matrix before bending, and see what the
+known correlations allow for them.
+
+- [`fill_missing()`](https://tstev.github.io/bendR/reference/fill_missing.md)
+  : Fill the missing elements of a matrix
+- [`fill_none()`](https://tstev.github.io/bendR/reference/fill_none.md)
+  : No filling
+- [`fill_trio()`](https://tstev.github.io/bendR/reference/fill_trio.md)
+  [`fill_lower()`](https://tstev.github.io/bendR/reference/fill_trio.md)
+  [`fill_middle()`](https://tstev.github.io/bendR/reference/fill_trio.md)
+  [`fill_upper()`](https://tstev.github.io/bendR/reference/fill_trio.md)
+  : Fill missing elements from the bounds of their trios
+- [`fill_mean()`](https://tstev.github.io/bendR/reference/fill_mean.md)
+  : Fill missing elements with the mean of the known correlations
+- [`fill_value()`](https://tstev.github.io/bendR/reference/fill_value.md)
+  : Fill missing elements with given values
+- [`fill_within_bounds()`](https://tstev.github.io/bendR/reference/fill_within_bounds.md)
+  : Keep a fill within the bounds of the known correlations
+- [`correlation_bounds()`](https://tstev.github.io/bendR/reference/correlation_bounds.md)
+  : Bounds on missing correlations
+
+## Writing results
+
+Write a bent matrix to disk for other software.
+
+- [`write_matrix()`](https://tstev.github.io/bendR/reference/write_matrix.md)
+  : Write a matrix to a file as its lower triangle
+
+## Matrix tools
+
+- [`is_pd()`](https://tstev.github.io/bendR/reference/is_pd.md)
+  [`is_pd2()`](https://tstev.github.io/bendR/reference/is_pd.md) : Check
+  whether a matrix is positive-definite
+- [`cor2cov()`](https://tstev.github.io/bendR/reference/cor2cov.md) :
+  Convert a correlation matrix to a covariance matrix
+
+## Extending bendR
+
+Write your own bend, weight or fill method.
+
+- [`bendR-extending`](https://tstev.github.io/bendR/reference/bendR-extending.md)
+  : Writing bend, weight and fill methods
+- [`new_bend_method()`](https://tstev.github.io/bendR/reference/new_bend_method.md)
+  : Create a bend method
+- [`new_weight_method()`](https://tstev.github.io/bendR/reference/new_weight_method.md)
+  : Create a weight method
+- [`new_fill_method()`](https://tstev.github.io/bendR/reference/new_fill_method.md)
+  : Create a fill method
+- [`reconstruct()`](https://tstev.github.io/bendR/reference/reconstruct.md)
+  : Reconstruct a matrix from eigenvalues
+
+## Example data
+
+- [`V`](https://tstev.github.io/bendR/reference/matrices_jorjani.md)
+  [`W`](https://tstev.github.io/bendR/reference/matrices_jorjani.md) :
+  Illustrative covariance and weight matrices
+- [`RG`](https://tstev.github.io/bendR/reference/matrices_ren.md)
+  [`RG_SE`](https://tstev.github.io/bendR/reference/matrices_ren.md)
+  [`RP`](https://tstev.github.io/bendR/reference/matrices_ren.md)
+  [`RP_SE`](https://tstev.github.io/bendR/reference/matrices_ren.md)
+  [`ren_traits`](https://tstev.github.io/bendR/reference/matrices_ren.md)
+  : Genetic and phenotypic correlations of Chinese Holstein cows
+
+## Package
+
+- [`bendR`](https://tstev.github.io/bendR/reference/bendR-package.md)
+  [`bendR-package`](https://tstev.github.io/bendR/reference/bendR-package.md)
+  : bendR: Bend Covariance and Correlation Matrices into Shape
+
+# Articles
+
+### Articles
+
+- [Getting started](https://tstev.github.io/bendR/articles/bendR.md):
+- [Condition
+  numbers](https://tstev.github.io/bendR/articles/condition-number.md):
+- [Covariance or correlation
+  matrix?](https://tstev.github.io/bendR/articles/covariance-or-correlation.md):
+- [Weighting with standard
+  errors](https://tstev.github.io/bendR/articles/weighting.md):
+- [Extending
+  bendR](https://tstev.github.io/bendR/articles/extending-bendR.md):
