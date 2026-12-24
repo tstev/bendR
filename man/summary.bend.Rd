@@ -7,7 +7,7 @@
 \usage{
 \method{summary}{bend}(object, ...)
 
-\method{print}{summary.bend}(x, digits = 4, ...)
+\method{print}{summary.bend}(x, digits = 3, ...)
 }
 \arguments{
 \item{object}{A \code{bend} object, as returned by \code{\link[=bend]{bend()}}.}
@@ -60,12 +60,14 @@ The statistics are computed over the upper triangle of the matrix, with the
 diagonal for a (co)variance matrix and without it for a correlation matrix,
 whose unit diagonal doesn't change.
 \itemize{
-\item \code{aad}: the mean absolute deviation, the average of
+\item \code{aad}: the mean absolute deviation, printed as \code{mean}. It is the average of
 \eqn{|b_{ij} - a_{ij}|}, where \eqn{a} is the input and \eqn{b} the
 result.
-\item \code{rmsd}: the root mean squared deviation, the square root of the average
-of \eqn{(b_{ij} - a_{ij})^2}. It weighs large changes more than \code{aad}.
-\item \code{max_change}: the largest absolute change, with its \code{row} and \code{col}
+\item \code{rmsd}: the root mean squared deviation, printed as \code{rms}. It is the square
+root of the average of \eqn{(b_{ij} - a_{ij})^2}, and weighs large changes
+more than \code{aad}.
+\item \code{max_change}: the largest absolute change, printed as \code{largest}, with its
+\code{row} and \code{col}
 (names when the matrix has dimnames, indices otherwise). When several
 elements change by the same amount, up to rounding, the first one in
 column-major order is reported.

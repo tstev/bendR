@@ -11,12 +11,14 @@
 #' diagonal for a (co)variance matrix and without it for a correlation matrix,
 #' whose unit diagonal doesn't change.
 #'
-#' * `aad`: the mean absolute deviation, the average of
+#' * `aad`: the mean absolute deviation, printed as `mean`. It is the average of
 #'   \eqn{|b_{ij} - a_{ij}|}, where \eqn{a} is the input and \eqn{b} the
 #'   result.
-#' * `rmsd`: the root mean squared deviation, the square root of the average
-#'   of \eqn{(b_{ij} - a_{ij})^2}. It weighs large changes more than `aad`.
-#' * `max_change`: the largest absolute change, with its `row` and `col`
+#' * `rmsd`: the root mean squared deviation, printed as `rms`. It is the square
+#'   root of the average of \eqn{(b_{ij} - a_{ij})^2}, and weighs large changes
+#'   more than `aad`.
+#' * `max_change`: the largest absolute change, printed as `largest`, with its
+#'   `row` and `col`
 #'   (names when the matrix has dimnames, indices otherwise). When several
 #'   elements change by the same amount, up to rounding, the first one in
 #'   column-major order is reported.
@@ -139,7 +141,7 @@
 summary.bend <- function(object, ...) {
   # bending started from the filled matrix; the changes are those of the
   # known elements
-  input <- if (is.null(object$filled)) object$input else object$filled
+  input <- bend_start(object)
   missing <- object$missing
   result <- object$result
   is_cov <- identical(object$type, "V")
@@ -152,11 +154,6 @@ summary.bend <- function(object, ...) {
       diag = FALSE,
       missing = missing
     )
-  }
-
-  variances <- NULL
-  if (is_cov && all(diag(input) > 0)) {
-    variances <- variance_changes(input, result)
   }
 
   ev_before <- object$eigenvalues$before
@@ -185,7 +182,7 @@ summary.bend <- function(object, ...) {
         missing = missing
       ),
       correlation = correlation,
-      variances = variances,
+      variances = bend_variances(object),
       distance = change_norms(result, input, missing),
       filled = filled_elements_summary(input, result, missing),
       fixed = count_missing(object$fixed)
@@ -196,56 +193,39 @@ summary.bend <- function(object, ...) {
 
 #' @rdname summary.bend
 #' @export
-print.summary.bend <- function(x, digits = 4, ...) {
-  cat(
-    bend_header("summary.bend", x$dim, x$type, x$method, x$weights),
-    bend_status(x$converged, x$positive_definite, x$iterations),
-    sep = "\n"
-  )
-  print_max_correlation(x$max_correlation)
-  print_filled_count(NROW(x$filled), x$fill)
-  print_fixed_count(x$fixed)
-  cat("\n")
+print.summary.bend <- function(x, digits = 3, ...) {
+  cat_cli({
+    cli::cli_text("{.cls {class(x)}} {matrix_label(x$dim, x$type)}")
+    cli_status(x)
+    cli_fields(c(
+      choice_fields(x, NROW(x$filled), x$fixed),
+      list("Correlations capped at" = x$max_correlation)
+    ))
+    cli::cli_verbatim("")
+  })
+  print_table(rbind(
+    "Smallest eigenvalue" = format_number(x$min_eigenvalue, digits),
+    "Condition number" = format_condition(x$condition)
+  ))
 
-  fmt <- function(values) {
-    vapply(values, format_condition, character(1), digits = digits)
+  print_changes(x, digits)
+
+  distance <- format_number(x$distance, digits)
+  relative <- x$distance[["relative"]]
+  frobenius <- distance[["total"]]
+  # there is no relative distance from a matrix of zeros
+  if (!is.na(relative)) {
+    share <- format_percent(relative, digits)
+    frobenius <- paste0(frobenius, ", ", share, " of the input")
   }
-  eigen_table <- rbind(
-    "smallest eigenvalue" = fmt(x$min_eigenvalue),
-    "condition number" = fmt(x$condition)
+  spectral <- paste0(
+    distance[["spectral"]],
+    ", the largest for a trait combination"
   )
-  print(noquote(eigen_table), right = TRUE)
-
-  diagonal <- if (identical(x$type, "V")) "with" else "without"
-  print_deviation(
-    x$deviation,
-    sprintf("Changes (upper triangle %s the diagonal):", diagonal),
-    digits
-  )
-  print_deviation(
-    x$correlation,
-    "Changes in correlations (upper triangle without the diagonal):",
-    digits
-  )
-
-  print_variances(x$variances, digits)
-
-  distance <- vapply(x$distance, format, character(1), digits = digits)
-  names(distance) <- c(
-    "total (Frobenius norm)",
-    "relative to the input",
-    "largest for a trait combination (spectral norm)"
-  )
-  cat("\nDistance from the input:\n")
-  cat(
-    sprintf(
-      "  %-*s  %s\n",
-      max(nchar(names(distance))),
-      names(distance),
-      distance
-    ),
-    sep = ""
-  )
+  cat_cli({
+    cli_title("{.strong Distance from the input}")
+    cli_fields(list("Frobenius norm" = frobenius, "Spectral norm" = spectral))
+  })
 
   print_filled(x$filled, digits)
 
@@ -287,24 +267,23 @@ print_filled <- function(filled, digits, max = 10L) {
   shown <- utils::head(filled, max)
   values <- vapply(
     shown[c("filled", "result", "lower", "upper")],
-    \(x) format(x, digits = digits),
+    \(x) format_correlation(x, digits),
     character(nrow(shown))
   )
-  values <- matrix(
+  table <- matrix(
     values,
     nrow = nrow(shown),
     dimnames = list(
-      sprintf("  [%s, %s]", shown$row, shown$col),
-      c("filled", "result", "lower", "upper")
+      sprintf("[%s, %s]", shown$row, shown$col),
+      c("filled", "bent", "lower bound", "upper bound")
     )
   )
 
-  cat("\nFilled elements (correlations, with their bounds):\n")
-  print(noquote(values), right = TRUE)
+  cat_cli(cli_title("{.strong Filled correlations}"))
+  print_table(table)
   if (nrow(filled) > max) {
-    cat(sprintf("  ... and %d more in `$filled`\n", nrow(filled) - max))
+    cat_cli(cli_note("{nrow(filled) - max} more in {.code $filled}"))
   }
-  invisible()
 }
 
 # the Frobenius norm, relative Frobenius norm and spectral norm of the change
@@ -340,49 +319,82 @@ deviation_stats <- function(from, to, diag, missing = NULL) {
   }
 
   change <- (to - from)[keep]
-  # positions in the same (column-major) order as `change`
-  where <- unname(which(keep, arr.ind = TRUE))
-  # the first of the largest changes, treating values equal up to rounding as
-  # ties, so the reported location doesn't depend on the platform
-  largest <- first_largest(abs(change))
+  at <- largest_element(to - from, keep)
 
   list(
     aad = mean(abs(change)),
     rmsd = sqrt(mean(change^2)),
-    max_change = abs(change[largest]),
-    row = element_label(rownames(from), where[largest, 1]),
-    col = element_label(colnames(from), where[largest, 2])
+    max_change = abs((to - from)[at]),
+    row = element_label(rownames(from), at[1]),
+    col = element_label(colnames(from), at[2])
   )
 }
 
-print_deviation <- function(stats, title, digits) {
-  if (is.null(stats)) {
+# the row and column, as a one-row matrix, of the largest of the changes
+# `change` among the elements `keep`
+largest_element <- function(change, keep) {
+  # positions in column-major order
+  index <- which(keep)
+  arrayInd(index[first_largest(abs(change[keep]))], dim(change))
+}
+
+# the table of the absolute changes. `aad`, `rmsd` and `max_change` are its
+# columns `mean`, `rms` and `largest`
+print_changes <- function(x, digits) {
+  deviation <- function(stats) {
+    if (!is.null(stats)) {
+      c(
+        format_number(c(stats$aad, stats$rmsd, stats$max_change), digits),
+        sprintf("[%s, %s]", stats$row, stats$col)
+      )
+    }
+  }
+  is_cov <- identical(x$type, "V")
+
+  table <- rbind(
+    "Correlations" = deviation(if (is_cov) x$correlation else x$deviation),
+    "(Co)variances" = if (is_cov) deviation(x$deviation),
+    "Variances, relative" = if (!is.null(x$variances)) {
+      size <- abs(x$variances$relative)
+      at <- first_largest(size)
+      c(
+        format_percent(c(mean(size), sqrt(mean(size^2)), size[at]), digits),
+        sprintf("[%s]", rownames(x$variances)[at])
+      )
+    }
+  )
+  # a 1x1 correlation matrix has nothing that can change
+  if (is.null(table)) {
     return(invisible())
   }
 
-  values <- c(
-    "mean absolute deviation (aad)" = format(stats$aad, digits = digits),
-    "root mean squared deviation (rmsd)" = format(stats$rmsd, digits = digits),
-    "largest absolute change" = sprintf(
-      "%s at [%s, %s]",
-      format(stats$max_change, digits = digits),
-      stats$row,
-      stats$col
-    )
-  )
-
-  cat("\n", title, "\n", sep = "")
-  cat(
-    sprintf("  %-*s  %s\n", max(nchar(names(values))), names(values), values),
-    sep = ""
-  )
-  invisible()
+  colnames(table) <- c("mean", "rms", "largest", "at")
+  cat_cli(cli_title("{.strong Absolute changes}"))
+  print_table(table)
 }
 
 # the first of the largest values, treating values equal up to rounding as
 # ties, so the reported location doesn't depend on the platform
 first_largest <- function(size) {
   which(size >= max(size) * (1 - sqrt(.Machine$double.eps)))[1]
+}
+
+# the matrix that bending started from: the input, or the filled matrix when
+# elements were missing
+bend_start <- function(x) {
+  if (is.null(x$filled)) x$input else x$filled
+}
+
+# the changes in the variances of a `bend` result. NULL for a correlation
+# matrix, and when a variance of the input isn't positive, as it then has no
+# relative change
+bend_variances <- function(x) {
+  input <- bend_start(x)
+  if (!identical(x$type, "V") || !all(diag(input) > 0)) {
+    return(NULL)
+  }
+
+  variance_changes(input, x$result)
 }
 
 # the variances of `from` and `to` and their relative change, one row per
@@ -398,30 +410,4 @@ variance_changes <- function(from, to) {
     relative = (after - before) / before,
     row.names = if (!anyDuplicated(names)) names
   )
-}
-
-print_variances <- function(variances, digits) {
-  if (is.null(variances)) {
-    return(invisible())
-  }
-
-  size <- abs(variances$relative)
-  largest <- first_largest(size)
-  percent <- function(x) sprintf("%s%%", format(100 * x, digits = digits))
-
-  values <- c(
-    "mean absolute change" = percent(mean(size)),
-    "largest change" = sprintf(
-      "%s at [%s]",
-      percent(size[largest]),
-      rownames(variances)[largest]
-    )
-  )
-
-  cat("\nChanges in variances (relative to the input):\n")
-  cat(
-    sprintf("  %-*s  %s\n", max(nchar(names(values))), names(values), values),
-    sep = ""
-  )
-  invisible()
 }

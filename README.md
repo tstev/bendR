@@ -42,16 +42,22 @@ library(bendR)
 
 fit <- bend(V)
 fit
-#> <bend> 5x5 (co)variance matrix, method_jorjani(), weights_none()
-#> positive-definite after 1 iteration; smallest eigenvalue -18.52 -> 1e-04; condition number 3.995e+06
-#> Iteration trace in `$trace`
+#> <bend> 5x5 (co)variance matrix
+#> ✔ Positive-definite after 1 iteration
+#>   Method                      method_jorjani()
+#>   Weights                     weights_none()
+#>   Smallest eigenvalue         -18.5 → 0.0001
+#>   Condition number            3,990,000
+#>   Largest correlation change  0.800 → 0.696  [2, 4]
+#>   Largest variance change     100 → 106  [2], +6.5%
 #> 
-#>        [,1]   [,2]   [,3]   [,4]   [,5]
-#> [1,] 103.17  90.83  79.47  44.54  37.07
-#> [2,]  90.83 106.50  94.19  74.07  44.54
-#> [3,]  79.47  94.19 102.31  94.19  79.47
-#> [4,]  44.54  74.07  94.19 106.50  90.83
-#> [5,]  37.07  44.54  79.47  90.83 103.17
+#>       [,1]  [,2]  [,3]  [,4]  [,5]
+#> [1,] 103.2  90.8  79.5  44.5  37.1
+#> [2,]  90.8 106.5  94.2  74.1  44.5
+#> [3,]  79.5  94.2 102.3  94.2  79.5
+#> [4,]  44.5  74.1  94.2 106.5  90.8
+#> [5,]  37.1  44.5  79.5  90.8 103.2
+#> # `summary()` shows all changes, `plot()` draws them
 ```
 
 `plot()` shows the input and the bent matrix side by side, on the

@@ -83,74 +83,80 @@
     Code
       bend_sensitivity(V, weights = two_weights())
     Output
-      <bend_sensitivity> 5x5 (co)variance matrix, 2 bends
-      Varied: weights (2)
+      <bend_sensitivity> 5x5 (co)variance matrix
+      v 2 of 2 bends converged
+        Varied        weights (2)
+        Median range  0.0488
       
-      Range of the 10 bent correlations over the bends (median 0.0488), largest first:
+      Range of the correlations, largest first
                   all weights
         [2, 4] 0.0983  0.0983
         [1, 2] 0.0749  0.0749
         [4, 5] 0.0735  0.0735
         [3, 4] 0.0576  0.0576
         [1, 3] 0.0523  0.0523
-        ... and 5 more in `$range`
+      # 5 more in `$range`
       
-      Range of the bent variances over the bends, relative to the reference, largest first:
-              all weights
-        [4] 5.81%   5.81%
-        [2] 5.51%   5.51%
-        [1] 2.92%   2.92%
-        [5] 2.90%   2.90%
-        [3] 1.58%   1.58%
+      Range of the variances, relative to the reference, largest first
+             all weights
+        [4] 5.8%    5.8%
+        [2] 5.5%    5.5%
+        [1] 2.9%    2.9%
+        [5] 2.9%    2.9%
+        [3] 1.6%    1.6%
     Code
       print(bend_sensitivity(gaps, method = list(method_jorjani(), method_jorjani(
         eps = 0.01)), fill = trio_places(), fill_mix = TRUE), n = 3)
     Output
-      <bend_sensitivity> 14x14 correlation matrix, 18 bends
-      Varied: method (2), fill (9)
-      Mixed fills: 9 of 9 combinations
+      <bend_sensitivity> 14x14 correlation matrix
+      v 18 of 18 bends converged
+        Varied        method (2), fill (9)
+        Mixed fills   9 of 9 combinations
+        Median range  0.0203
       
-      Range of the filled correlations over the bends:
+      Range of the filled correlations
                          all   method  fill
         [MAS, MY305]   0.396 0.000683 0.396
         [MET, APROPER] 1.483 0.000330 1.483
       
-      Range of the 89 known correlations over the bends (median 0.0203), largest first:
+      Range of the known correlations, largest first
                           all   method   fill
         [MET, MY305]   0.1339 0.000860 0.1266
         [MAS, APROPER] 0.0954 0.000112 0.0913
         [MET, CI]      0.0861 0.000136 0.0845
-        ... and 86 more in `$range`
+      # 86 more in `$range`
     Code
       bend_sensitivity(V, weights = list(weights_none(), stalled))
     Output
-      <bend_sensitivity> 5x5 (co)variance matrix, 2 bends
-      Varied: weights (2)
-      1 of 2 bends didn't converge
+      <bend_sensitivity> 5x5 (co)variance matrix
+      x 1 of 2 bends didn't converge
+        Varied        weights (2)
+        Median range  0.0442
       
-      Range of the 10 bent correlations over the bends (median 0.0442), largest first:
+      Range of the correlations, largest first
                   all weights
         [2, 4] 0.1045  0.1045
         [1, 2] 0.0834  0.0834
         [4, 5] 0.0834  0.0834
         [2, 3] 0.0477  0.0477
         [3, 4] 0.0477  0.0477
-        ... and 5 more in `$range`
+      # 5 more in `$range`
       
-      Range of the bent variances over the bends, relative to the reference, largest first:
-              all weights
-        [2] 6.10%   6.10%
-        [4] 6.10%   6.10%
-        [1] 3.07%   3.07%
-        [5] 3.07%   3.07%
-        [3] 2.26%   2.26%
+      Range of the variances, relative to the reference, largest first
+             all weights
+        [2] 6.1%    6.1%
+        [4] 6.1%    6.1%
+        [1] 3.1%    3.1%
+        [5] 3.1%    3.1%
+        [3] 2.3%    2.3%
     Code
       bend_sensitivity(matrix(2), method = list(method_jorjani(), method_schaeffer()))
     Output
-      <bend_sensitivity> 1x1 (co)variance matrix, 2 bends
-      Varied: method (2)
+      <bend_sensitivity> 1x1 (co)variance matrix
+      v 2 of 2 bends converged
+        Varied  method (2)
       
-      Range of the bent variances over the bends, relative to the reference, largest first:
-            all method
-        [1]  0%     0%
+      Range of the variances, relative to the reference, largest first
+             all method
+        [1] 0.0%   0.0%
 

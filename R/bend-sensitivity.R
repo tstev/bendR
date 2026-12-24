@@ -667,63 +667,90 @@ variance_ranges <- function(results, bends, varied, names) {
 
 #' @export
 print.bend_sensitivity <- function(x, digits = 3, n = 5, ...) {
-  p <- nrow(x$input)
   n_bends <- nrow(x$bends)
-  cat(sprintf(
-    "<bend_sensitivity> %dx%d %s matrix, %d bends\n",
-    p,
-    p,
-    if (identical(x$type, "R")) "correlation" else "(co)variance",
-    n_bends
-  ))
-
-  counts <- vapply(x$varied, \(v) length(unique(x$bends[[v]])), integer(1))
-  cat(
-    "Varied: ",
-    paste0(x$varied, " (", counts, ")", collapse = ", "),
-    "\n",
-    sep = ""
-  )
-  if (!is.null(x$mix$methods)) {
-    cat(sprintf(
-      "Mixed fills: %d of %s combinations%s\n",
-      nrow(x$mix$methods),
-      format(x$mix$combinations, big.mark = ","),
-      if (x$mix$sampled) ", sampled" else ""
-    ))
-  }
-  failed <- sum(!x$bends$converged)
-  if (failed > 0L) {
-    cat(sprintf("%d of %d bends didn't converge\n", failed, n_bends))
-  }
+  n_failed <- sum(!x$bends$converged)
+  is_missing <- !is.null(x$missing)
 
   known <- upper.tri(x$input)
-  if (!is.null(x$missing)) {
+  if (is_missing) {
     known <- known & !x$missing
-    print_ranges(
-      x,
-      which(x$missing & upper.tri(x$input)),
-      "Range of the filled correlations over the bends:",
-      digits,
-      n
-    )
   }
   ranges <- x$range$all[known]
-  # a 1x1 matrix has no correlations, but still a variance
+
+  counts <- vapply(x$varied, \(v) length(unique(x$bends[[v]])), integer(1))
+  fields <- list(
+    "Varied" = paste0(x$varied, " (", counts, ")", collapse = ", "),
+    "Mixed fills" = if (!is.null(x$mix$methods)) {
+      sprintf(
+        "%s of %s combinations%s",
+        format_whole(nrow(x$mix$methods)),
+        format_whole(x$mix$combinations),
+        if (x$mix$sampled) ", sampled" else ""
+      )
+    },
+    # a 1x1 matrix has no correlations, but still a variance
+    "Median range" = if (length(ranges) > 0L) {
+      format_number(stats::median(ranges), digits)
+    }
+  )
+
+  cat_cli({
+    cli::cli_text("{.cls {class(x)}} {matrix_label(dim(x$input), x$type)}")
+    if (n_failed == 0L) {
+      cli::cli_alert_success("{n_bends} of {n_bends} bends converged")
+    } else {
+      cli::cli_alert_danger(
+        "{.strong {n_failed} of {n_bends} bends didn't converge}"
+      )
+    }
+    cli_fields(fields)
+  })
+
+  if (is_missing) {
+    cat_cli(cli_title("{.strong Range of the filled correlations}"))
+    filled <- which(x$missing & upper.tri(x$input))
+    print_ranges(x, filled, digits, n)
+  }
   if (length(ranges) > 0L) {
+    cat_cli(cli_title(
+      if (is_missing) {
+        "{.strong Range of the known correlations}, largest first"
+      } else {
+        "{.strong Range of the correlations}, largest first"
+      }
+    ))
     # ranges equal up to rounding keep the order of the matrix, so that the
     # table doesn't depend on the platform
     largest <- which(known)[order(-signif(ranges, 8))]
-    title <- sprintf(
-      "Range of the %d %s correlations over the bends (median %s), largest first:",
-      length(ranges),
-      if (is.null(x$missing)) "bent" else "known",
-      format(stats::median(ranges), digits = digits)
-    )
-    print_ranges(x, largest, title, digits, n)
+    print_ranges(x, largest, digits, n)
   }
   print_variance_ranges(x$variances, digits, n)
   invisible(x)
+}
+
+# a table of the ranges of the elements `index` (positions in the matrix)
+print_ranges <- function(x, index, digits, n) {
+  shown <- utils::head(index, n)
+  where <- arrayInd(shown, dim(x$input))
+  values <- vapply(
+    x$range,
+    \(r) format(r[shown], digits = digits),
+    character(length(shown))
+  )
+  labels <- sprintf(
+    "[%s, %s]",
+    element_label(rownames(x$input), where[, 1]),
+    element_label(colnames(x$input), where[, 2])
+  )
+
+  print_table(matrix(
+    values,
+    nrow = length(shown),
+    dimnames = list(labels, names(x$range))
+  ))
+  if (length(index) > n) {
+    cat_cli(cli_note("{length(index) - n} more in {.code $range}"))
+  }
 }
 
 print_variance_ranges <- function(variances, digits, n) {
@@ -736,54 +763,20 @@ print_variance_ranges <- function(variances, digits, n) {
   ranges <- variances[shown, -1L, drop = FALSE]
   values <- vapply(
     ranges,
-    \(r) sprintf("%s%%", format(100 * r, digits = digits)),
+    \(r) format_percent(r, digits),
     character(length(shown))
   )
-  values <- matrix(
+  labels <- sprintf("[%s]", rownames(variances)[shown])
+
+  cat_cli(cli_title(
+    "{.strong Range of the variances}, relative to the reference, largest first"
+  ))
+  print_table(matrix(
     values,
     nrow = length(shown),
-    dimnames = list(
-      sprintf("  [%s]", rownames(variances)[shown]),
-      names(ranges)
-    )
-  )
-
-  cat(
-    "\nRange of the bent variances over the bends, relative to the reference, largest first:\n"
-  )
-  print(noquote(values), right = TRUE)
+    dimnames = list(labels, names(ranges))
+  ))
   if (nrow(variances) > n) {
-    cat(sprintf("  ... and %d more in `$variances`\n", nrow(variances) - n))
+    cat_cli(cli_note("{nrow(variances) - n} more in {.code $variances}"))
   }
-  invisible()
-}
-
-# a table of the ranges of the elements `index` (positions in the matrix)
-print_ranges <- function(x, index, title, digits, n) {
-  shown <- utils::head(index, n)
-  where <- arrayInd(shown, dim(x$input))
-  values <- vapply(
-    x$range,
-    \(r) format(r[shown], digits = digits),
-    character(length(shown))
-  )
-  values <- matrix(
-    values,
-    nrow = length(shown),
-    dimnames = list(
-      sprintf(
-        "  [%s, %s]",
-        element_label(rownames(x$input), where[, 1]),
-        element_label(colnames(x$input), where[, 2])
-      ),
-      names(x$range)
-    )
-  )
-
-  cat("\n", title, "\n", sep = "")
-  print(noquote(values), right = TRUE)
-  if (length(index) > n) {
-    cat(sprintf("  ... and %d more in `$range`\n", length(index) - n))
-  }
-  invisible()
 }

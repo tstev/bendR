@@ -51,9 +51,10 @@ fit_v
 
 The printed header shows that the result is PD after one iteration, and that
 the smallest eigenvalue went from `r round(min(fit_v$eigenvalues$before), 2)`
-to `r format(min(fit_v$eigenvalues$after), digits = 3)`. Use
-`as.matrix(fit_v)` to get the bent matrix, and `summary(fit_v)` to see how
-much it changed.
+to `r format(min(fit_v$eigenvalues$after), digits = 3, scientific = FALSE)`.
+It also shows the correlation and the variance that changed the most, with the
+traits they belong to. Use `as.matrix(fit_v)` to get the bent matrix, and
+`summary(fit_v)` to see all changes.
 
 An element estimated from many animals should change less than one
 estimated from few. `W` holds the number of animals behind each element of

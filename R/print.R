@@ -1,33 +1,165 @@
 #' @export
-print.bend <- function(x, digits = 4, ...) {
-  cat(
-    bend_header("bend", dim(x$result), x$type, x$method, x$weights),
-    "\n",
-    sep = ""
+print.bend <- function(x, digits = 3, ...) {
+  before <- min(x$eigenvalues$before)
+  after <- min(x$eigenvalues$after)
+  condition <- condition_number(x$eigenvalues$after)
+  control <- x$control
+  fields <- c(
+    choice_fields(x, count_missing(x$missing), count_missing(x$fixed)),
+    list(
+      "Smallest eigenvalue" = format_change(before, after, digits),
+      "Condition number" = format_condition(condition),
+      "Largest correlation change" = largest_correlation_change(x, digits),
+      "Largest variance change" = largest_variance_change(x, digits),
+      "Correlations capped at" = control$max_correlation,
+      "Rounded to" = if (!is.null(control$digits)) {
+        rounding_label(control$digits, control$rounding)
+      }
+    )
   )
-  cat(sprintf(
-    "%s; smallest eigenvalue %s -> %s; condition number %s\n",
-    bend_status(x$converged, x$positive_definite, x$iterations),
-    format(min(x$eigenvalues$before), digits = digits),
-    format(min(x$eigenvalues$after), digits = digits),
-    format_condition(condition_number(x$eigenvalues$after), digits)
-  ))
-  print_max_correlation(x$control$max_correlation)
-  print_filled_count(count_missing(x$missing), x$fill)
-  print_fixed_count(count_missing(x$fixed))
-  print_rounding(x$control$digits, x$control$rounding)
-  if (!is.null(x$trace)) {
-    cat("Iteration trace in `$trace`\n")
-  }
-  cat("\n")
-  print(x$result, digits = digits, ...)
+
+  cat_cli({
+    cli::cli_text("{.cls {class(x)}} {matrix_label(dim(x$result), x$type)}")
+    cli_status(x)
+    cli_fields(fields)
+    cli::cli_verbatim("")
+  })
+  print_matrix(x$result, digits, ...)
+
+  summary <- fn_link("summary", "summary.bend")
+  plot <- fn_link("plot", "autoplot.bend")
+  cat_cli(cli_note("{summary} shows all changes, {plot} draws them"))
   invisible(x)
 }
 
-print_max_correlation <- function(max_correlation) {
-  if (!is.null(max_correlation)) {
-    cat("Absolute correlations capped at ", max_correlation, "\n", sep = "")
+#' @export
+print.bendR_method <- function(x, ...) {
+  types <- toString(vapply(x$supports, type_label, character(1)))
+  weights <- if (identical(x$weights, "any")) "any" else "weights_none() only"
+
+  cat_cli({
+    cli::cli_text("{.cls {class(x)}} {call_link(x$call)}")
+    cli_fields(list("Matrix types" = types, "Weights" = weights))
+    cli_note("use it in {code_link('bend(method = )', 'bend')}")
+  })
+  invisible(x)
+}
+
+#' @export
+print.bendR_weights <- function(x, ...) {
+  cat_cli({
+    cli::cli_text("{.cls {class(x)}} {call_link(x$call)}")
+    cli_fields(list("Update" = if (!is.null(x$update)) "its own update()"))
+    cli_note("use it in {code_link('bend(weights = )', 'bend')}")
+  })
+  invisible(x)
+}
+
+#' @export
+print.bendR_fill <- function(x, ...) {
+  bend <- code_link("bend(fill = )", "bend")
+  cat_cli({
+    cli::cli_text("{.cls {class(x)}} {call_link(x$call)}")
+    cli_note("use it in {bend} or {fn_link('fill_missing')}")
+  })
+  invisible(x)
+}
+
+#' @export
+print.bendR_control <- function(x, ...) {
+  digits <- if (is.null(x$digits)) {
+    "no rounding"
+  } else if (is.null(x$rounding)) {
+    # `bend()` chooses, once it knows the matrix type
+    paste(x$digits, "(decimals or significant digits, by matrix type)")
+  } else {
+    rounding_label(x$digits, x$rounding)
   }
+  max_condition <- if (is.null(x$max_condition)) {
+    "no limit"
+  } else {
+    format_whole(x$max_condition)
+  }
+
+  cat_cli({
+    cli::cli_text("{.cls {class(x)}}")
+    cli_fields(list(
+      max_iter = format_whole(x$max_iter),
+      tol = format_number(x$tol, 3),
+      max_condition = max_condition,
+      max_correlation = x$max_correlation %||% "no limit",
+      digits = digits,
+      trace = x$trace
+    ))
+  })
+  invisible(x)
+}
+
+# the choices behind a result, for `print()` of a bend result and its summary.
+# `n_filled` and `n_fixed` count the filled elements and those that the weights
+# kept fixed, e.g. by standard errors of 0
+choice_fields <- function(x, n_filled, n_fixed) {
+  fixed <- cli::pluralize(", {n_fixed} element{?s} fixed")
+  filled <- cli::pluralize(", {n_filled} element{?s} filled")
+
+  list(
+    "Method" = call_link(x$method),
+    "Weights" = paste0(call_link(x$weights), if (n_fixed > 0L) fixed),
+    "Fill" = if (n_filled > 0L) paste0(call_link(x$fill), filled)
+  )
+}
+
+# "0.66 -> 0.124  [CTFS, CI]", for a covariance matrix on the correlation
+# scale. NULL without known correlations, or when none of them changed
+largest_correlation_change <- function(x, digits) {
+  from <- bend_start(x)
+  to <- x$result
+  if (any(diag(from) <= 0) || any(diag(to) <= 0)) {
+    return(NULL)
+  }
+  if (identical(x$type, "V")) {
+    from <- stats::cov2cor(from)
+    to <- stats::cov2cor(to)
+  }
+
+  known <- upper.tri(from)
+  if (!is.null(x$missing)) {
+    known <- known & !x$missing
+  }
+  if (!any(known) || !changed((to - from)[known])) {
+    return(NULL)
+  }
+
+  at <- largest_element(to - from, known)
+  sprintf(
+    "%s  [%s, %s]",
+    format_change(from[at], to[at], digits, format_correlation),
+    element_label(rownames(from), at[1]),
+    element_label(colnames(from), at[2])
+  )
+}
+
+# "0.01 -> 0.0109  [CI], +9.5%". NULL when no variance changed, for a
+# correlation matrix, or when a variance of the input isn't positive
+largest_variance_change <- function(x, digits) {
+  variances <- bend_variances(x)
+  if (is.null(variances) || !changed(variances$relative)) {
+    return(NULL)
+  }
+
+  at <- first_largest(abs(variances$relative))
+  sprintf(
+    "%s  [%s], %s",
+    format_change(variances$before[at], variances$after[at], digits),
+    rownames(variances)[at],
+    format_percent(variances$relative[at], digits, flag = "+")
+  )
+}
+
+# whether a relative change, or that of a correlation, is more than rounding
+# error; the same limit as bend_stalled()
+changed <- function(change) {
+  any(abs(change) > 64 * .Machine$double.eps)
 }
 
 # the number of missing (or fixed) elements, counting each pair of traits once
@@ -39,37 +171,8 @@ count_missing <- function(missing) {
   sum(missing & upper.tri(missing))
 }
 
-# say how many missing elements were filled, and how
-print_filled_count <- function(n, fill) {
-  if (n > 0L) {
-    cat(sprintf(
-      "%d missing element%s filled with %s\n",
-      n,
-      if (n == 1L) "" else "s",
-      call_label(fill)
-    ))
-  }
-}
-
-# say how many elements the weights kept fixed, e.g. by standard errors of 0
-print_fixed_count <- function(n) {
-  if (n > 0L) {
-    cat(sprintf(
-      "%d element%s fixed by the weights (a multiplier of 0)\n",
-      n,
-      if (n == 1L) "" else "s"
-    ))
-  }
-}
-
-# `digits` of `bend_control()`, not the significant digits that are printed
-print_rounding <- function(digits, rounding) {
-  if (!is.null(digits)) {
-    cat("Rounded to ", rounding_label(digits, rounding), "\n", sep = "")
-  }
-}
-
-# "4 decimals" or "4 significant digits"
+# "4 decimals" or "4 significant digits"; `digits` of `bend_control()`, not the
+# significant digits that are printed
 rounding_label <- function(digits, rounding) {
   unit <- if (identical(rounding, "significant")) {
     "significant digit"
@@ -79,58 +182,18 @@ rounding_label <- function(digits, rounding) {
   paste0(digits, " ", unit, if (digits == 1L) "" else "s")
 }
 
-bend_header <- function(class, dim, type, method, weights) {
-  sprintf(
-    "<%s> %dx%d %s matrix, %s, %s",
-    class,
-    dim[1],
-    dim[2],
-    if (identical(type, "R")) "correlation" else "(co)variance",
-    call_label(method),
-    call_label(weights)
-  )
-}
-
-# the names of rows or columns `i`, or their numbers without names
-element_label <- function(names, i) {
-  if (is.null(names)) i else names[i]
-}
-
-# a method's call as one line of code, `fn(...)` when it is long
-call_label <- function(call, width = 50) {
-  text <- paste(trimws(deparse(call, width.cutoff = 500L)), collapse = " ")
-  if (nchar(text) <= width) {
-    return(text)
-  }
-  fn <- if (is.call(call)) rlang::call_name(call)
-  paste0(if (is.null(fn)) "<function>" else fn, "(...)")
-}
-
 # the status line of `print()` and `summary()`; `positive_definite` uses the
 # rule of `bend()`, so the status always agrees with its warnings
 bend_status <- function(converged, positive_definite, iterations) {
   status <- if (converged) {
-    "positive-definite"
+    "Positive-definite"
   } else if (positive_definite) {
     # the condition number is still above `max_condition`
-    "positive-definite but not converged"
+    "Positive-definite but not converged"
   } else {
-    "not positive-definite"
+    "Not positive-definite"
   }
 
-  sprintf(
-    "%s after %d iteration%s",
-    status,
-    iterations,
-    if (iterations == 1L) "" else "s"
-  )
-}
-
-format_condition <- function(x, digits) {
-  if (is.na(x)) {
-    return("NA")
-  }
-  # round in R first: C's %g can switch between fixed and scientific
-  # notation differently across platforms for values just below a power of 10
-  trimws(formatC(signif(x, digits), digits = digits, format = "g"))
+  n <- format_whole(iterations)
+  cli::pluralize("{status} after {n} {cli::qty(iterations)}iteration{?s}")
 }

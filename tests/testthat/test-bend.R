@@ -239,7 +239,7 @@ test_that("positive_definite and the status use the tolerance of bend()", {
   expect_false(fit$positive_definite)
   expect_match(
     bend_status(fit$converged, fit$positive_definite, fit$iterations),
-    "^not positive-definite"
+    "^Not positive-definite"
   )
 
   low_tol <- bend(

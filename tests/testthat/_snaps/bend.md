@@ -39,7 +39,7 @@
     Condition
       Warning in `bend()`:
       Bending with `method_schaeffer()` and `weights_none()` stalled at iteration 2 before converging.
-      x The condition number of the result, 5161, is above `max_condition = 100`.
+      x The condition number of the result, 5,161, is above `max_condition = 100`.
       i The bend method doesn't lower the condition number any further. Use a bend method with a higher floor for the eigenvalues, or a larger `max_condition`.
 
 # digits are significant digits for a (co)variance matrix

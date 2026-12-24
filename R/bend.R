@@ -627,7 +627,7 @@ warn_not_converged <- function(
     "The result is positive-definite, but the bend method hasn't reached its own convergence criterion."
   } else if (positive_definite) {
     cli::format_inline(
-      "The condition number of the result, {format_condition(condition_number(ev), 4)}, is above {.code max_condition = {control$max_condition}}."
+      "The condition number of the result, {format_condition(condition_number(ev))}, is above {.code max_condition = {control$max_condition}}."
     )
   } else if (undone_by_rounding) {
     cli::format_inline(
