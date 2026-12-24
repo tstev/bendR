@@ -29,6 +29,7 @@ Imports:
     Rdpack,
     rlang (>= 1.2.0)
 RdMacros: Rdpack
+Config/Needs/website: brand.yml
 Config/testthat/edition: 3
 Config/testthat/parallel: true
 URL: https://tstev.github.io/bendR,
