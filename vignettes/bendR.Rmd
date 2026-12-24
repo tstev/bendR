@@ -215,9 +215,11 @@ while the relative change from `RG` only goes from
 
 `bend()` uses `method_jorjani()` by default, the published method with a
 floor in the units of the matrix. `method_scaled_clip()` has a floor relative
-to the largest eigenvalue, so its result doesn't depend on the units of the
-traits. Its `eps` of `2e-3` gives a target with a condition number of 500,
-half of `max_condition`:
+to the largest eigenvalue, so the floor follows the scale of the matrix. All
+traits share that floor, so if you have a covariance matrix with very different
+variances, bend its correlation matrix instead, as in
+`vignette("covariance-or-correlation")`. Here, an `eps` of `2e-3` gives a target
+with a condition number of 500, half of `max_condition`:
 
 ```{r scaled-clip}
 fit_sc <- bend(

@@ -11,7 +11,7 @@ test_that("method_scaled_clip() floors at eps times the largest eigenvalue", {
   expect_equal(max(ev(fit$result)) / min(ev(fit$result)), 1e3)
 })
 
-test_that("method_scaled_clip() doesn't depend on the units", {
+test_that("method_scaled_clip() follows the scale of the matrix", {
   method <- method_scaled_clip()
 
   expect_equal(

@@ -66,19 +66,8 @@
 #' # The change, the result minus the input
 #' autoplot(fit, type = "difference")
 #'
-#' # The result or the input alone
-#' autoplot(fit, type = "result")
-#' autoplot(fit, type = "input")
-#'
 #' # The eigenvalues before and after bending
 #' autoplot(fit, type = "eigen")
-#'
-#' # A larger matrix is shown without values in the tiles
-#' fit_rg <- bend(RG, type = "R")
-#' autoplot(fit_rg, type = "difference")
-#'
-#' # Draw the plot directly
-#' plot(fit)
 #' @exportS3Method ggplot2::autoplot
 autoplot.bend <- function(
   object,

@@ -2,13 +2,14 @@
 #'
 #' Floors the eigenvalues at `eps` times the largest eigenvalue of the input
 #' matrix and reconstructs the matrix. The floor follows the scale of the
-#' matrix, so the result doesn't depend on the units of the traits, and the
-#' target of each step has a condition number of at most `1 / eps`.
+#' matrix as a whole, and the target of each step has a condition number of at
+#' most `1 / eps`.
 #'
-#' Use it when the traits have different units, when you want a
-#' well-conditioned result, or when the result is rounded to significant
-#' digits (see "Rounding the result" in [bend_control()]). [method_jorjani()]
-#' is the published method, with a floor in the units of the matrix.
+#' Use it when you want a well-conditioned result, or when the result is
+#' rounded to significant digits (see "Rounding the result" in
+#' [bend_control()]). [method_jorjani()] is the published method, with a floor
+#' in the units of the matrix. If the variances of the traits differ a lot, see
+#' "Traits on different scales" first.
 #'
 #' @param eps The floor as a fraction of the largest eigenvalue of the input,
 #'   a number between 0 and 1. The default `1e-3` gives a target with a
@@ -16,14 +17,27 @@
 #'
 #' @inherit new_bend_method return
 #'
+#' @section Traits on different scales:
+#'
+#' Because the floor is relative, bending `100 * mat` gives 100 times the
+#' result of bending `mat`. This holds for the matrix as a whole, but not for
+#' the units of a single trait. All traits share one floor, and in a
+#' (co)variance matrix the largest eigenvalue is at least as large as the
+#' largest variance. One trait with a large variance therefore raises the floor
+#' for every trait. If the floor isn't small compared with the variances of the
+#' other traits, bending inflates those variances and changes their
+#' correlations a lot.
+#'
+#' For such a matrix, bend the correlation matrix and put the variances back
+#' with [cor2cov()]. That keeps the variances, and the units of the traits don't
+#' matter. `vignette("covariance-or-correlation")` compares the two routes.
+#'
 #' @section Condition number:
 #'
-#' Because the floor is relative, `bend(100 * mat)` gives 100 times
-#' `bend(mat)`, and measuring a trait in other units doesn't change how the
-#' matrix is bent. Every eigenvalue of the target is at least `eps` times the
-#' largest eigenvalue of the input, so an unweighted bend has a condition
-#' number of at most about `1 / eps`. For a correlation matrix, rescaling to a
-#' unit diagonal can put it slightly above `1 / eps`.
+#' Every eigenvalue of the target is at least `eps` times the largest
+#' eigenvalue of the input, so an unweighted bend has a condition number of at
+#' most about `1 / eps`. For a correlation matrix, rescaling to a unit diagonal
+#' can put it slightly above `1 / eps`.
 #'
 #' Weighted bending stops at the first positive-definite matrix, before it
 #' reaches the target, so its result can have a much larger condition number.
