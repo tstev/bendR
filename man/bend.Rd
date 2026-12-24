@@ -176,6 +176,8 @@ This section is for code that handles the messages and warnings of
 matrix;
 \item a message of class \code{bendR_message_filled} when it fills missing
 elements;
+\item a message of class \code{bendR_message_fixed} when elements won't move because
+their multiplier is 0;
 \item a warning of class \code{bendR_warning_out_of_range} when a correlation
 matrix has estimates outside [-1, 1];
 \item a warning of class \code{bendR_warning_not_converged} when it hasn't

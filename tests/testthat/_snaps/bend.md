@@ -303,3 +303,18 @@
       Detected a correlation matrix (`type = "R"`).
       i Pass `type` to skip the detection and this message.
 
+# bend() says when elements won't move
+
+    Code
+      fit <- bend(RP, weights = weights_hadamard(se = RP_SE), type = "R")
+    Message <bendR_message_fixed>
+      30 elements won't move, because their multiplier is 0.
+      i A small value instead of 0 is usually better, because the other elements now take all the change.
+      i For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+    Code
+      fit <- bend(V, weights = weights)
+    Message <bendR_message_fixed>
+      1 element won't move, because its multiplier is 0.
+      i A small value instead of 0 is usually better, because the other elements now take all the change.
+      i For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+

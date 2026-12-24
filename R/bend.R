@@ -144,6 +144,8 @@
 #'   matrix;
 #' * a message of class `bendR_message_filled` when it fills missing
 #'   elements;
+#' * a message of class `bendR_message_fixed` when elements won't move because
+#'   their multiplier is 0;
 #' * a warning of class `bendR_warning_out_of_range` when a correlation
 #'   matrix has estimates outside \[-1, 1\];
 #' * a warning of class `bendR_warning_not_converged` when it hasn't
@@ -335,6 +337,10 @@ bend <- function(
   # whether the bend method says it is done; a method that doesn't say so is
   # done as soon as the result is, and so is the input before any step
   method_done <- TRUE
+
+  if (!bend_done(ev, control, method_done)) {
+    inform_fixed(count_missing(fixed))
+  }
 
   # the stopping rule: see bend_done() and bend_stalled()
   while (
@@ -538,6 +544,37 @@ fixed_elements <- function(mat, multipliers) {
     return(NULL)
   }
   fixed
+}
+
+# say that elements won't move: a multiplier of 0 can be a choice, but often
+# comes from a rounded standard error. `n` has the number of fixed elements,
+# with names when `bend_sensitivity()` reports several weights at once.
+inform_fixed <- function(n) {
+  n <- n[n > 0L]
+  if (length(n) == 0L) {
+    return(invisible(NULL))
+  }
+
+  lines <- vapply(
+    seq_along(n),
+    function(i) {
+      with <- if (!is.null(names(n))) {
+        cli::format_inline(" with weights {.val {names(n)[i]}}")
+      }
+      cli::pluralize(
+        "{n[i]} element{?s} won't move{with}, because {cli::qty(n[i])}{?its/their} multiplier is 0."
+      )
+    },
+    character(1)
+  )
+  cli::cli_inform(
+    c(
+      rlang::set_names(gsub("([{}])", "\\1\\1", lines), rep("", length(lines))),
+      "i" = "A small value instead of 0 is usually better, because the other elements now take all the change.",
+      "i" = "For standard errors rounded to two decimals, use {.code pmax(se, 0.005)}."
+    ),
+    class = "bendR_message_fixed"
+  )
 }
 
 # fixed elements can't be capped, so their implied correlation must stay

@@ -218,6 +218,12 @@ bend_sensitivity <- function(
     )
   })
   fits <- run_bends(jobs, mat, type, call)
+  n_fixed <- vapply(fits, `[[`, integer(1), "n_fixed")
+  inform_fixed(vapply(
+    split(n_fixed, factor(bends$weights, labels = names(choices$weights))),
+    max,
+    integer(1)
+  ))
 
   varied <- names(choices)[lengths(choices) > 1L]
   labels <- lapply(choices, names)
@@ -568,11 +574,14 @@ bend_job <- function(job, mat, type) {
         list(
           result = fit$result,
           converged = fit$converged,
-          iterations = fit$iterations
+          iterations = fit$iterations,
+          # a matrix that needed no bending wasn't affected by fixed elements
+          n_fixed = if (fit$iterations > 0L) count_missing(fit$fixed) else 0L
         )
       },
       # reported once for all bends, by the caller
       bendR_message_filled = \(cnd) invokeRestart("muffleMessage"),
+      bendR_message_fixed = \(cnd) invokeRestart("muffleMessage"),
       bendR_warning_not_converged = \(cnd) invokeRestart("muffleWarning"),
       bendR_warning_out_of_range = \(cnd) invokeRestart("muffleWarning")
     ),

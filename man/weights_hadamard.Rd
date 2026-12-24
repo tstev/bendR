@@ -103,8 +103,8 @@ A standard error printed as 0.00 lies between 0 and 0.005. When standard
 errors of 0 come from rounding, floor them at half the rounding unit, for
 example \code{pmax(se, 0.005)} for two decimals, and report that choice.
 
-\code{print()} and \link[=summary.bend]{summary()} of the result say how many
-elements stayed fixed.
+\code{\link[=bend]{bend()}} gives a message when elements won't move, and \code{print()} and
+\link[=summary.bend]{summary()} of the result say how many stayed fixed.
 }
 
 \section{Filled elements}{

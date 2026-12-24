@@ -751,3 +751,19 @@ test_that("bend() says when it detected a correlation matrix", {
   expect_no_message(bend(V, control = no_trace))
   expect_no_message(bend(V, type = "V", control = no_trace))
 })
+
+test_that("bend() says when elements won't move", {
+  withr::local_options(rlib_message_verbosity = "default")
+  one_fixed <- 1 / W
+  one_fixed[1, 2] <- one_fixed[2, 1] <- 0
+  weights <- weights_hadamard(multipliers = one_fixed)
+
+  expect_snapshot(cnd_class = TRUE, {
+    fit <- bend(RP, weights = weights_hadamard(se = RP_SE), type = "R")
+    fit <- bend(V, weights = weights)
+  })
+
+  # nothing to say when the matrix needs no bending or every element moves
+  expect_no_message(bend(pd_cov_matrix(), weights = weights))
+  expect_no_message(bend(V, weights = weights_hadamard(n = W)))
+})

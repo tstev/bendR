@@ -14,6 +14,16 @@
       `fill_mix = TRUE` has nothing to mix.
       i Give `fill` a list of fill methods.
 
+# bend_sensitivity() says once for which weights elements won't move
+
+    Code
+      sens <- bend_sensitivity(V, method = list(method_jorjani(), method_jorjani(eps = 1)),
+      weights = list(none = weights_none(), fixed = weights_hadamard(multipliers = one_fixed)))
+    Message <bendR_message_fixed>
+      1 element won't move with weights "fixed", because its multiplier is 0.
+      i A small value instead of 0 is usually better, because the other elements now take all the change.
+      i For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+
 # bend_sensitivity() checks what it is asked to compare
 
     Code

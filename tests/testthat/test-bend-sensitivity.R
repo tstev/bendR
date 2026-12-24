@@ -182,6 +182,24 @@ test_that("bend_sensitivity() reports the elements it filled", {
   )
 })
 
+test_that("bend_sensitivity() says once for which weights elements won't move", {
+  withr::local_options(rlib_message_verbosity = "default")
+  one_fixed <- 1 / W
+  one_fixed[1, 2] <- one_fixed[2, 1] <- 0
+
+  expect_snapshot(
+    sens <- bend_sensitivity(
+      V,
+      method = list(method_jorjani(), method_jorjani(eps = 1)),
+      weights = list(
+        none = weights_none(),
+        fixed = weights_hadamard(multipliers = one_fixed)
+      )
+    ),
+    cnd_class = TRUE
+  )
+})
+
 test_that("a list of controls is labelled by its calls", {
   sens <- bend_sensitivity(
     V,

@@ -58,8 +58,8 @@
 #' ```{r child = "man/rmd/se-zero.Rmd"}
 #' ```
 #'
-#' `print()` and [summary()][summary.bend()] of the result say how many
-#' elements stayed fixed.
+#' [bend()] gives a message when elements won't move, and `print()` and
+#' [summary()][summary.bend()] of the result say how many stayed fixed.
 #'
 #' @section Filled elements:
 #'
