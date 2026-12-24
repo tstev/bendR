@@ -190,6 +190,10 @@ explains how to handle that. Compare the changes to the correlations of
 ``` r
 
 fit_w <- bend(RG, weights = weights_hadamard(se = RG_SE), type = "R")
+#> 2 elements won't move, because their multiplier is 0.
+#> ℹ A small value instead of 0 is usually better, because the other elements now
+#>   take all the change.
+#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
 changes <- rbind(
   unweighted = as.matrix(fit)["CI", ] - RG["CI", ],
   weighted = as.matrix(fit_w)["CI", ] - RG["CI", ]
@@ -208,6 +212,28 @@ imprecise correlations of `CI` take up the change. In total the matrix
 changes more, from 11% to 33% relative to `RG`. Weighting puts the
 change where the estimates are least reliable, but it doesn’t make it
 smaller.
+
+Give the standard errors to
+[`summary()`](https://rdrr.io/r/base/summary.html) to see whether the
+changes are within the estimation error:
+
+``` r
+
+in_se <- rbind(
+  unweighted = unlist(summary(fit, se = RG_SE)$se[c("over_2", "max_change")]),
+  weighted = unlist(summary(fit_w, se = RG_SE)$se[c("over_2", "max_change")])
+)
+round(in_se, 1)
+#>            over_2 max_change
+#> unweighted      7       19.7
+#> weighted       15        4.1
+```
+
+`over_2` is the number of correlations that changed by more than 2
+standard errors, and `max_change` the largest change in standard errors.
+With weights more correlations pass 2 standard errors, but none is as
+far off as the correlation of `CI` with `FSTC` is without weights.
+`summary(fit, se = RG_SE)` prints these numbers with the other changes.
 
 ## Plot the result
 
@@ -302,6 +328,10 @@ fit_c <- bend(
   type = "R",
   control = bend_control(max_condition = 1000)
 )
+#> 2 elements won't move, because their multiplier is 0.
+#> ℹ A small value instead of 0 is usually better, because the other elements now
+#>   take all the change.
+#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
 summary(fit_c)$condition
 #>   before    after 
 #>       NA 998.2004
@@ -336,6 +366,10 @@ fit_sc <- bend(
   type = "R",
   control = bend_control(max_condition = 1000)
 )
+#> 2 elements won't move, because their multiplier is 0.
+#> ℹ A small value instead of 0 is usually better, because the other elements now
+#>   take all the change.
+#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
 summary(fit_sc)$condition
 #>   before    after 
 #>       NA 998.0888
@@ -416,6 +450,10 @@ fit_d <- bend(
   type = "R",
   control = bend_control(max_condition = 1000, digits = 3)
 )
+#> 2 elements won't move, because their multiplier is 0.
+#> ℹ A small value instead of 0 is usually better, because the other elements now
+#>   take all the change.
+#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
 is_pd(as.matrix(fit_d))
 #> [1] TRUE
 ```
@@ -552,6 +590,10 @@ bend_sensitivity(
   type = "R",
   control = bend_control(max_condition = 1000)
 )
+#> 2 elements won't move with weights "se", because their multiplier is 0.
+#> ℹ A small value instead of 0 is usually better, because the other elements now
+#>   take all the change.
+#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
 #> <bend_sensitivity> 14x14 correlation matrix
 #> ✔ 4 of 4 bends converged
 #>   Varied        method (2), weights (2)

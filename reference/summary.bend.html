@@ -56,7 +56,7 @@ smallest eigenvalue and condition number before and after bending.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># S3 method for class 'bend'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">object</span>, se <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'summary.bend'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">x</span>, digits <span class="op">=</span> <span class="fl">3</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
@@ -68,6 +68,14 @@ smallest eigenvalue and condition number before and after bending.</p>
 
 <dl><dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
 <dd><p>A <code>bend</code> object, as returned by <code><a href="bend.html">bend()</a></code>.</p></dd>
+
+
+<dt id="arg-se">se<a class="anchor" aria-label="anchor" href="#arg-se"></a></dt>
+<dd><p>The standard error of each element, to compare the changes with: a
+symmetric non-negative matrix the size of the bent matrix. When both have
+row and column names they are matched by name, otherwise by position. It
+may be <code>NA</code> at the filled elements. The diagonal isn't used for a
+correlation matrix. <code>NULL</code>, the default, leaves the comparison out.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -98,6 +106,14 @@ correlation matrix, or when a variance of the input isn't positive.</p></li>
 a list with <code>aad</code>, <code>rmsd</code>, <code>max_change</code>, <code>row</code> and <code>col</code>. <code>deviation</code> is
 <code>NULL</code> for a 1x1 correlation matrix; <code>correlation</code> is <code>NULL</code> unless
 the matrix is a (co)variance matrix with a positive diagonal.</p></li>
+<li><p><code>se</code>: the statistics of "Changes relative to the standard errors", a
+list with <code>n</code>, the number of elements with a standard error above 0;
+<code>over_1</code> and <code>over_2</code>, how many of them changed by more than 1 and 2
+standard errors; <code>max_change</code>, the largest change in standard errors,
+with its <code>row</code> and <code>col</code>; <code>n_zero</code>, the number of elements with a
+standard error of 0; <code>n_zero_moved</code>, how many of them changed; and
+<code>max_zero_change</code>, their largest absolute change. <code>NULL</code> without <code>se</code>,
+and for a 1x1 correlation matrix.</p></li>
 <li><p><code>distance</code>: <code>total</code>, <code>relative</code> and <code>spectral</code>, as in "Distance from
 the input".</p></li>
 <li><p><code>filled</code>: a data frame with one row per filled element and the columns
@@ -152,6 +168,28 @@ Nor is there a relative change when a variance of the input isn't positive.
 covariance matrix with bending its correlation matrix.</p>
     </div>
     <div class="section level2">
+    <h2 id="changes-relative-to-the-standard-errors">Changes relative to the standard errors<a class="anchor" aria-label="anchor" href="#changes-relative-to-the-standard-errors"></a></h2>
+
+
+
+<p>A change of 0.1 matters when the standard error of an estimate is 0.02, and
+hardly when it is 0.3. With <code>se</code>, the summary divides the absolute change of
+each element by its standard error, over the same elements as the deviation
+statistics. It reports how many elements changed by more than 1 and by more
+than 2 standard errors, and the largest change in standard errors. Look at
+both, because weighting by the standard errors can lower the largest change
+and still raise the number of elements that change by more than 2 standard
+errors, as it does for <code>RG</code>.</p>
+<p>The standard errors must be on the scale of the matrix that was bent. For a
+(co)variance matrix they are those of the variances and covariances, not of
+the correlations.</p>
+<p>Elements with a standard error of 0 are counted on their own, because their
+change can't be divided by it. A 0 often comes from rounding, so a small
+change of such an element needn't be a problem.</p>
+<p><code>se</code> doesn't have to be the weights of the bend. It works in the same way
+for a bend without weights, or one weighted by numbers of records.</p>
+    </div>
+    <div class="section level2">
     <h2 id="distance-from-the-input">Distance from the input<a class="anchor" aria-label="anchor" href="#distance-from-the-input"></a></h2>
 
 
@@ -190,8 +228,9 @@ size of the most negative eigenvalue of the input.</p></li>
 
 <p>When <code><a href="bend.html">bend()</a></code> filled missing elements of the matrix, "the input" in all of
 the above is the filled matrix, <code>filled</code> in the result of <code><a href="bend.html">bend()</a></code>, and the
-filled elements are left out of the deviation statistics and of the
-distances, where their change counts as 0. A filled value is an
+filled elements are left out of the deviation statistics, of the changes
+relative to the standard errors, and of the distances, where their change
+counts as 0. A filled value is an
 assumption, so its change isn't a change of an estimate. The eigenvalues
 <code>before</code> are those of the filled matrix.</p>
 <p>The filled elements are reported on their own, as correlations, also for a
@@ -252,6 +291,32 @@ from. The print method shows the first ten filled elements.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $col</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Are the changes within the estimation error?</span></span></span>
+<span class="r-in"><span><span class="va">fit_rg</span> <span class="op">&lt;-</span> <span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">RG</span>, type <span class="op">=</span> <span class="st">"R"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_rg</span>, se <span class="op">=</span> <span class="va">RG_SE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;summary.bend&gt;</span> 14x14 correlation matrix</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Positive-definite after 1 iteration</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Method   method_jorjani()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Weights  weights_none()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                       before    after</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Smallest eigenvalue -0.506 0.000173</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Condition number        NA   25,339</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Absolute changes</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  mean    rms largest         at</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Correlations 0.0322 0.0531   0.197 [FSTC, CI]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Changes relative to the standard errors</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   More than 1 SE  13 of 89 elements</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   More than 2 SE  7 of 89 elements</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Largest         19.7 SE  [FSTC, CI]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SE of 0         2 of 2 elements moved, by at most 0.0719</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Distance from the input</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Frobenius norm  0.717, 11.4% of the input</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Spectral norm   0.53, the largest for a trait combination</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

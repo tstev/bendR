@@ -115,9 +115,11 @@ A standard error printed as 0.00 lies between 0 and 0.005. When standard
 errors of 0 come from rounding, floor them at half the rounding unit,
 for example `pmax(se, 0.005)` for two decimals, and report that choice.
 
+[`bend()`](https://tstev.github.io/bendR/reference/bend.md) gives a
+message when elements won't move, and
 [`print()`](https://rdrr.io/r/base/print.html) and
 [summary()](https://tstev.github.io/bendR/reference/summary.bend.md) of
-the result say how many elements stayed fixed.
+the result say how many stayed fixed.
 
 ## Filled elements
 
@@ -198,6 +200,10 @@ se["MAS", "MY305"] <- se["MY305", "MAS"] <- 24.1
 bend(RG, weights = weights_hadamard(se = pmin(se, 0.3)))
 #> Detected a correlation matrix (`type = "R"`).
 #> ℹ Pass `type` to skip the detection and this message.
+#> 2 elements won't move, because their multiplier is 0.
+#> ℹ A small value instead of 0 is usually better, because the other elements now
+#>   take all the change.
+#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
 #> <bend> 14x14 correlation matrix
 #> ✔ Positive-definite after 3,292 iterations
 #>   Method                      method_jorjani()
@@ -255,6 +261,10 @@ bend(RG_gaps, weights = weights, fill = fill_mean())
 #> Detected a correlation matrix (`type = "R"`).
 #> ℹ Pass `type` to skip the detection and this message.
 #> Filled 1 missing element with `fill_mean()`.
+#> 2 elements won't move, because their multiplier is 0.
+#> ℹ A small value instead of 0 is usually better, because the other elements now
+#>   take all the change.
+#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
 #> <bend> 14x14 correlation matrix
 #> ✔ Positive-definite after 2,472 iterations
 #>   Method                      method_jorjani()

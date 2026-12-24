@@ -140,6 +140,10 @@ little, so its correlations are tied to those of <code>CTFS</code> and <code>FST
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Weighted bending moves the less precise correlations of `CI` the most</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">RG</span>, weights <span class="op">=</span> <span class="fu"><a href="weights_hadamard.html">weights_hadamard</a></span><span class="op">(</span>se <span class="op">=</span> <span class="va">RG_SE</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"R"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 2 elements won't move, because their multiplier is 0.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> A small value instead of 0 is usually better, because the other elements now</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   take all the change.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> For standard errors rounded to two decimals, use `pmax(se, 0.005)`.</span>
 <span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">iterations</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2453</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span><span class="st">"CI"</span>, <span class="op">]</span> <span class="op">-</span> <span class="va">RG</span><span class="op">[</span><span class="st">"CI"</span>, <span class="op">]</span>, <span class="fl">2</span><span class="op">)</span></span></span>

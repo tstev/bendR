@@ -233,6 +233,9 @@ This section is for code that handles the messages and warnings of
 - a message of class `bendR_message_filled` when it fills missing
   elements;
 
+- a message of class `bendR_message_fixed` when elements won't move
+  because their multiplier is 0;
+
 - a warning of class `bendR_warning_out_of_range` when a correlation
   matrix has estimates outside \[-1, 1\];
 

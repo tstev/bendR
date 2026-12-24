@@ -43,6 +43,10 @@ off changes all the others. And small multipliers make bending slow:
 
 fit_none <- bend(RG, type = "R")
 fit_se <- bend(RG, weights = weights_hadamard(se = RG_SE), type = "R")
+#> 2 elements won't move, because their multiplier is 0.
+#> ℹ A small value instead of 0 is usually better, because the other elements now
+#>   take all the change.
+#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
 c(unweighted = fit_none$iterations, weighted = fit_se$iterations)
 #> unweighted   weighted 
 #>          1       2453
@@ -100,6 +104,10 @@ fit_out <- bend(
   type = "R",
   control = bend_control(max_iter = 1000)
 )
+#> 2 elements won't move, because their multiplier is 0.
+#> ℹ A small value instead of 0 is usually better, because the other elements now
+#>   take all the change.
+#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
 #> Warning in bend(RG, weights = weights_hadamard(se = se), type = "R", control = bend_control(max_iter = 1000)): Bending with `method_jorjani()` and `weights_hadamard(se = se)` didn't converge
 #> in 1000 iterations.
 #> ✖ The result isn't positive-definite: its smallest eigenvalue is -0.4919.
@@ -124,6 +132,10 @@ error just above the largest of the others:
 ``` r
 
 fit_cap <- bend(RG, weights = weights_hadamard(se = pmin(se, 0.3)), type = "R")
+#> 2 elements won't move, because their multiplier is 0.
+#> ℹ A small value instead of 0 is usually better, because the other elements now
+#>   take all the change.
+#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
 fit_cap$iterations
 #> [1] 3292
 ```
@@ -165,6 +177,10 @@ fits <- list(
     type = "R"
   )
 )
+#> 30 elements won't move, because their multiplier is 0.
+#> ℹ A small value instead of 0 is usually better, because the other elements now
+#>   take all the change.
+#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
 zero <- off(RP_SE) == 0
 change <- \(fit) abs(off(as.matrix(fit)) - off(RP))
 data.frame(
@@ -209,6 +225,10 @@ bend_sensitivity(
   ),
   type = "R"
 )
+#> 30 elements won't move with weights "published", because their multiplier is 0.
+#> ℹ A small value instead of 0 is usually better, because the other elements now
+#>   take all the change.
+#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
 #> <bend_sensitivity> 14x14 correlation matrix
 #> ✔ 3 of 3 bends converged
 #>   Varied        weights (3)

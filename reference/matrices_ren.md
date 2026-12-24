@@ -93,6 +93,10 @@ ren_traits[, c("trait", "name", "heritability")]
 
 # Weighted bending moves the less precise correlations of `CI` the most
 fit <- bend(RG, weights = weights_hadamard(se = RG_SE), type = "R")
+#> 2 elements won't move, because their multiplier is 0.
+#> ℹ A small value instead of 0 is usually better, because the other elements now
+#>   take all the change.
+#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
 fit$iterations
 #> [1] 2453
 round(as.matrix(fit)["CI", ] - RG["CI", ], 2)

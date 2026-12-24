@@ -165,8 +165,8 @@ iterations instead of 104 when they are floored at 0.005.</p>
 <p>A standard error printed as 0.00 lies between 0 and 0.005. When standard
 errors of 0 come from rounding, floor them at half the rounding unit, for
 example <code>pmax(se, 0.005)</code> for two decimals, and report that choice.</p>
-<p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <a href="summary.bend.html">summary()</a> of the result say how many
-elements stayed fixed.</p>
+<p><code><a href="bend.html">bend()</a></code> gives a message when elements won't move, and <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and
+<a href="summary.bend.html">summary()</a> of the result say how many stayed fixed.</p>
     </div>
     <div class="section level2">
     <h2 id="filled-elements">Filled elements<a class="anchor" aria-label="anchor" href="#filled-elements"></a></h2>
@@ -244,6 +244,10 @@ and <code><a href="../articles/weighting.html">vignette("weighting")</a></code> 
 <span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">RG</span>, weights <span class="op">=</span> <span class="fu">weights_hadamard</span><span class="op">(</span>se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">se</span>, <span class="fl">0.3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Detected a correlation matrix (`type = "R"`).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `type` to skip the detection and this message.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 2 elements won't move, because their multiplier is 0.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> A small value instead of 0 is usually better, because the other elements now</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   take all the change.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> For standard errors rounded to two decimals, use `pmax(se, 0.005)`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;bend&gt;</span> 14x14 correlation matrix</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Positive-definite after 3,292 iterations</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Method                      method_jorjani()</span>
@@ -301,6 +305,10 @@ and <code><a href="../articles/weighting.html">vignette("weighting")</a></code> 
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Detected a correlation matrix (`type = "R"`).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `type` to skip the detection and this message.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Filled 1 missing element with `fill_mean()`.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 2 elements won't move, because their multiplier is 0.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> A small value instead of 0 is usually better, because the other elements now</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   take all the change.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> For standard errors rounded to two decimals, use `pmax(se, 0.005)`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;bend&gt;</span> 14x14 correlation matrix</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Positive-definite after 2,472 iterations</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Method                      method_jorjani()</span>
