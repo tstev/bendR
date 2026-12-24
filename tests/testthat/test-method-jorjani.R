@@ -2,7 +2,7 @@ test_that("method_jorjani() reproduces the published results", {
   fit <- bend(V, control = no_trace)
 
   expect_equal(fit$iterations, 1L)
-  expect_equal(as.matrix(fit), jorjani_result(), tolerance = 0.1)
+  expect_equal(as.matrix(fit), jorjani_result(), tolerance = 1e-3)
 
   weighted <- bend(V, weights = weights_hadamard(n = W), control = no_trace)
   expect_equal(

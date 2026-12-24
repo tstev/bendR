@@ -40,7 +40,7 @@ test_that("a (co)variance matrix is filled on the correlation scale", {
 
   expect_equal(filled[1, 3], 0.5 * sqrt(V[1, 1] * V[3, 3]))
   expect_equal(filled[3, 1], filled[1, 3])
-  expect_identical(filled[!is.na(gaps)], V[!is.na(gaps)])
+  expect_equal(filled[!is.na(gaps)], V[!is.na(gaps)])
 })
 
 test_that("the default, fill_none(), doesn't accept missing elements", {

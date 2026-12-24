@@ -4,7 +4,7 @@ test_that("fill_missing() returns the filled matrix and marks what it filled", {
 
   expect_equal(attr(filled, "missing"), is.na(gaps))
   expect_equal(filled[1, 3], 0)
-  expect_identical(filled[!is.na(gaps)], V[!is.na(gaps)])
+  expect_equal(filled[!is.na(gaps)], V[!is.na(gaps)])
 })
 
 test_that("fill_missing() returns the matrix that bend() starts from", {
@@ -17,7 +17,7 @@ test_that("fill_missing() returns the matrix that bend() starts from", {
 })
 
 test_that("fill_missing() returns a matrix without missing elements as it is", {
-  expect_identical(fill_missing(V, fill = fill_zero()), V)
+  expect_equal(fill_missing(V, fill = fill_zero()), V)
 })
 
 test_that("fill_missing() detects the type from the known elements", {

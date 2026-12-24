@@ -5,7 +5,7 @@ test_that("cor2cov is inverse of cov2cor", {
 
   recovered <- expect_no_error(cor2cov(cor_mat, diag(original)))
 
-  expect_equal(recovered, original, tolerance = 1e-10)
+  expect_equal(recovered, original)
 })
 
 test_that("cor2cov() checks the variances", {

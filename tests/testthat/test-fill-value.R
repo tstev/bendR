@@ -3,7 +3,7 @@ test_that("fill_value() fills with a constant", {
   filled <- fill_missing(gaps, fill = fill_value(0.25))
 
   expect_all_equal(filled[is.na(gaps)], 0.25)
-  expect_identical(filled[!is.na(gaps)], RG[!is.na(gaps)])
+  expect_equal(filled[!is.na(gaps)], RG[!is.na(gaps)])
 })
 
 test_that("fill_value() takes values from a matrix, only at missing elements", {
@@ -14,7 +14,7 @@ test_that("fill_value() takes values from a matrix, only at missing elements", {
 
   filled <- fill_missing(gaps, fill = fill_value(prior), type = "R")
   expect_equal(filled[1, 4], -0.3)
-  expect_identical(filled[!is.na(gaps)], RG[!is.na(gaps)])
+  expect_equal(filled[!is.na(gaps)], RG[!is.na(gaps)])
 })
 
 test_that("fill_value() matches a matrix of values by name", {

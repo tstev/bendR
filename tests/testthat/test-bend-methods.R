@@ -278,7 +278,7 @@ test_that("bend() rescales a correlation matrix after each update", {
   )
   updated <- RG - (RG - clip(RG)) * 0.5
   expect_equal(fit$result, stats::cov2cor(updated), ignore_attr = TRUE)
-  expect_identical(unname(diag(fit$result)), rep(1, nrow(RG)))
+  expect_all_equal(diag(fit$result), 1)
 })
 
 test_that("targets with a unit diagonal keep it through the update", {

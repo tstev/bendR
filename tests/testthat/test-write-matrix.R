@@ -61,7 +61,10 @@ test_that("write_matrix() writes the digits it checked", {
   x <- matrix(c(1, 0.12345678901234567, 0.12345678901234567, 1), 2)
 
   write_matrix(x, file, digits = 18, rounding = "significant")
-  expect_equal(readLines(file)[2], "0.123456789012345663 1")
+  line <- readLines(file)[2]
+  # the last digits differ between platforms, so only count them
+  expect_match(line, "^0[.][0-9]{18} 1$")
+  expect_equal(as.numeric(sub(" .*", "", line)), x[2, 1])
 })
 
 test_that("write_matrix() checks its input", {
