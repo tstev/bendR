@@ -171,10 +171,10 @@ A weight method's state can't change, because
 [`update()`](https://rdrr.io/r/stats/update.html) gets the result of
 `init()` in every iteration.
 
-The state of a bend method can change in every iteration.
-[`vignette("extending-bendR")`](https://tstev.github.io/bendR/articles/extending-bendR.md)
-has an example, Dykstra's correction of Higham's alternating
-projections.
+The state of the built-in
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+changes in every iteration. It is Dykstra's correction of Higham's
+alternating projections.
 
 ## Stopping
 
@@ -205,9 +205,11 @@ A correlation matrix keeps its unit diagonal. After each update,
 to \\D^{-1/2} M D^{-1/2}\\, where \\D\\ is the diagonal of the updated
 matrix \\M\\, as step 4 of Jorjani et al. (2003) does. Rescaling keeps a
 positive-definite matrix positive-definite. A matrix whose diagonal is
-already 1, for example after a target with a unit diagonal, is left as
-it is. So a bend method for correlation matrices only needs targets with
-a positive diagonal, and the same method works for both types.
+already 1, for example after a target with a unit diagonal as
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+proposes, is left as it is. So a bend method for correlation matrices
+only needs targets with a positive diagonal, and the same method works
+for both types.
 [`bend()`](https://tstev.github.io/bendR/reference/bend.md) stops with
 an error if the diagonal isn't positive after the update.
 
@@ -259,8 +261,9 @@ with an error unless the weights move every element fully to the target,
 which takes the default update with every off-diagonal multiplier 1, as
 with
 [`weights_none()`](https://tstev.github.io/bendR/reference/weights_none.md).
-Do the same for a method whose algorithm needs full steps, such as
-alternating projections.
+Do the same for a method whose algorithm needs full steps, as
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+does.
 
 ## Condition number
 

@@ -96,8 +96,8 @@ error_for <- function(kappa) {
 signif(t(sapply(c(1e2, 1e6, 1e10), error_for)), 2)
 #>      kappa   bound observed
 #> [1,] 1e+02 2.2e-14  2.5e-15
-#> [2,] 1e+06 2.2e-10  8.8e-12
-#> [3,] 1e+10 2.2e-06  5.8e-08
+#> [2,] 1e+06 2.2e-10  9.1e-12
+#> [3,] 1e+10 2.2e-06  5.9e-08
 ```
 
 The observed error stays below the bound and grows in proportion to
@@ -251,7 +251,7 @@ rbind(
   max_condition = summary(fit_limit)$condition
 )
 #>               before        after
-#> default           NA 3.202591e+08
+#> default           NA 3.202590e+08
 #> max_condition     NA 9.891822e+02
 ```
 

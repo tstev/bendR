@@ -35,6 +35,8 @@ How a target is proposed in each iteration.
   : Schaeffer's bending method
 - [`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md)
   : Scaled clip: a floor relative to the largest eigenvalue
+- [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+  : Higham's nearest correlation matrix
 
 ## Weight methods
 

@@ -103,8 +103,10 @@ An object of class `bend`: a list with
 
 - `converged`: whether `result` is positive-definite and, with
   `max_condition`, has a condition number of at most that limit. A bend
-  method that runs to convergence must also have converged. Without
-  `max_condition` or such a method it equals `positive_definite`; see
+  method that runs to convergence, such as
+  [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md),
+  must also have converged. Without `max_condition` or such a method it
+  equals `positive_definite`; see
   [`bend_control()`](https://tstev.github.io/bendR/reference/bend_control.md).
 
 - `type`: the matrix type used, `"V"` or `"R"`.
@@ -132,9 +134,11 @@ An object of class `bend`: a list with
 `bend()` repeats a bend method until the matrix is positive-definite, or
 until it reaches the maximum number of iterations.
 [`bend_control()`](https://tstev.github.io/bendR/reference/bend_control.md)
-sets the limits, and can also ask for a well-conditioned result. A bend
-method can ask to go on until it has converged. Rounding can undo a
-bend, so if you use the result with a limited number of digits, set
+sets the limits, and can also ask for a well-conditioned result. A
+method such as
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+can ask to go on until it has converged. Rounding can undo a bend, so if
+you use the result with a limited number of digits, set
 `bend_control(digits = )`.
 
 With `type = NULL`, a matrix with a unit diagonal and all values in

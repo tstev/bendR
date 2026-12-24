@@ -359,7 +359,7 @@ fit_sw <- bend(
 )
 #> Warning in bend(V, method = method_schaeffer(), weights = weights_hadamard(n = W)): Bending with `method_schaeffer()` and `weights_hadamard(n = W)` stalled at
 #> iteration 967 before converging.
-#> ✖ The result isn't positive-definite: its smallest eigenvalue is -5.101e-11.
+#> ✖ The result isn't positive-definite: its smallest eigenvalue is -5.105e-11.
 ```
 
 [`bend()`](https://tstev.github.io/bendR/reference/bend.md) warns that
@@ -369,6 +369,24 @@ for why. To weight the bending, use
 [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md)
 or
 [`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md).
+
+The fourth method,
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md),
+finds the nearest correlation matrix whose eigenvalues are at least
+`eps`, nearest in the Frobenius norm. It iterates until the matrix no
+longer changes, not just until it is PD, and can’t be weighted.
+
+``` r
+
+fit_h <- bend(RG, method = method_higham(), type = "R")
+fit_h$iterations
+#> [1] 28
+```
+
+Unweighted, it changes `RG` by 10.5%, against 11.4% for unweighted
+[`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md).
+A (co)variance matrix keeps its variances; see
+[`?method_higham`](https://tstev.github.io/bendR/reference/method_higham.md).
 
 ## Round the result
 
@@ -584,7 +602,9 @@ bends can run in parallel; see
   [`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md)
   for weighted bending.
   [`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md)
-  is for unweighted bending only.
+  and
+  [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+  are for unweighted bending only.
 - Fill missing elements with `fill =`, such as
   [`fill_trio()`](https://tstev.github.io/bendR/reference/fill_trio.md),
   and report how they were filled.

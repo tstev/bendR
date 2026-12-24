@@ -366,11 +366,22 @@ weights but rarely converges with them, as on <code>V</code>:</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning in bend(V, method = method_schaeffer(), weights = weights_hadamard(n = W)): Bending with `method_schaeffer()` and `weights_hadamard(n = W)` stalled at</span></span>
 <span><span class="co">#&gt; iteration 967 before converging.</span></span>
-<span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> The result isn't positive-definite: its smallest eigenvalue is -5.101e-11.</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> The result isn't positive-definite: its smallest eigenvalue is -5.105e-11.</span></span></code></pre></div>
 <p><code><a href="../reference/bend.html">bend()</a></code> warns that the iteration stalled before the
 matrix became PD; see <code><a href="../reference/method_schaeffer.html">?method_schaeffer</a></code> for why. To weight
 the bending, use <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code> or
 <code><a href="../reference/method_scaled_clip.html">method_scaled_clip()</a></code>.</p>
+<p>The fourth method, <code><a href="../reference/method_higham.html">method_higham()</a></code>, finds the nearest
+correlation matrix whose eigenvalues are at least <code>eps</code>,
+nearest in the Frobenius norm. It iterates until the matrix no longer
+changes, not just until it is PD, and can’t be weighted.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_h</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">RG</span>, method <span class="op">=</span> <span class="fu"><a href="../reference/method_higham.html">method_higham</a></span><span class="op">(</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"R"</span><span class="op">)</span></span>
+<span><span class="va">fit_h</span><span class="op">$</span><span class="va">iterations</span></span>
+<span><span class="co">#&gt; [1] 28</span></span></code></pre></div>
+<p>Unweighted, it changes <code>RG</code> by 10.5%, against 11.4% for
+unweighted <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code>. A (co)variance matrix keeps
+its variances; see <code><a href="../reference/method_higham.html">?method_higham</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="round-the-result">Round the result<a class="anchor" aria-label="anchor" href="#round-the-result"></a>
@@ -380,14 +391,14 @@ example in the parameter file of the software that estimates breeding
 values. Rounding can undo the bend. The smallest eigenvalue of
 <code>fit</code> is only 0.000173, and rounded to three decimals the
 matrix is no longer PD:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/is_pd.html">is_pd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
 <p>With <code>digits</code>, <code><a href="../reference/bend.html">bend()</a></code> checks the matrix as it
 is rounded, and returns it rounded. A correlation matrix is rounded to
 decimals and a (co)variance matrix to significant digits, unless you
 choose with <code>rounding</code>:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span></span>
 <span>  <span class="va">RG</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="../reference/method_scaled_clip.html">method_scaled_clip</a></span><span class="op">(</span>eps <span class="op">=</span> <span class="fl">2e-3</span><span class="op">)</span>,</span>
@@ -400,7 +411,7 @@ choose with <code>rounding</code>:</p>
 <p>Rounding never makes bending easier, so with fewer digits, raise
 <code>eps</code>; “Rounding the result” in <code><a href="../reference/bend_control.html">?bend_control</a></code>
 has rules of thumb. Write the matrix with the same digits:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/write_matrix.html">write_matrix</a></span><span class="op">(</span><span class="va">fit_d</span>, <span class="va">file</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">file</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span>
@@ -419,7 +430,7 @@ supply them, so <code><a href="../reference/bend.html">bend()</a></code> stops w
 <code>NA</code> unless you give a fill method. <code><a href="../reference/fill_trio.html">fill_trio()</a></code>
 uses what the known correlations say about the missing one. Remove one
 correlation of <code>RG</code> to see how it works:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">RG_gaps</span> <span class="op">&lt;-</span> <span class="va">RG</span></span>
 <span><span class="va">RG_gaps</span><span class="op">[</span><span class="st">"MAS"</span>, <span class="st">"MY305"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">RG_gaps</span><span class="op">[</span><span class="st">"MY305"</span>, <span class="st">"MAS"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span></span>
@@ -448,7 +459,7 @@ of <code><a href="../reference/bend.html">bend()</a></code>, bends once for ever
 it, and shows how much the bent correlations differ. Start with the
 fill, at the two ends and in the middle of the interval that the known
 correlations allow:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sens</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend_sensitivity.html">bend_sensitivity</a></span><span class="op">(</span></span>
 <span>  <span class="va">RG_gaps</span>,</span>
 <span>  fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -489,7 +500,7 @@ report the choice, or to find better information.</p>
 settings of <code><a href="../reference/bend_control.html">bend_control()</a></code>, and for several of them at
 once. The first entry of each list is the reference, here weighting with
 the standard errors and <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code>:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bend_sensitivity.html">bend_sensitivity</a></span><span class="op">(</span></span>
 <span>  <span class="va">RG</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -550,7 +561,8 @@ triangle or as lines of row, column and value, with the digits of the
 bend.</li>
 <li>Use <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code> or
 <code><a href="../reference/method_scaled_clip.html">method_scaled_clip()</a></code> for weighted bending.
-<code><a href="../reference/method_schaeffer.html">method_schaeffer()</a></code> is for unweighted bending only.</li>
+<code><a href="../reference/method_schaeffer.html">method_schaeffer()</a></code> and <code><a href="../reference/method_higham.html">method_higham()</a></code> are for
+unweighted bending only.</li>
 <li>Fill missing elements with <code>fill =</code>, such as
 <code><a href="../reference/fill_trio.html">fill_trio()</a></code>, and report how they were filled.</li>
 <li>Check how much the result depends on your choices with

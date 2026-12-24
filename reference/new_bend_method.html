@@ -5,13 +5,15 @@ target from the current matrix, usually a positive-definite one, and
 moves the matrix towards it with the weight method. A correlation matrix is
 then rescaled to a unit diagonal by bend() itself, so one method works for
 both matrix types. The built-in methods, method_jorjani(),
-method_scaled_clip() and method_schaeffer(), are built the same way."><meta property="og:description" content="Use new_bend_method() to add your own way of making a matrix
+method_scaled_clip(), method_schaeffer() and method_higham(), are
+built the same way."><meta property="og:description" content="Use new_bend_method() to add your own way of making a matrix
 positive-definite. In each iteration, bend() calls step() to propose a
 target from the current matrix, usually a positive-definite one, and
 moves the matrix towards it with the weight method. A correlation matrix is
 then rescaled to a unit diagonal by bend() itself, so one method works for
 both matrix types. The built-in methods, method_jorjani(),
-method_scaled_clip() and method_schaeffer(), are built the same way."><meta property="og:image" content="https://tstev.github.io/bendR/logo.png"></head><body>
+method_scaled_clip(), method_schaeffer() and method_higham(), are
+built the same way."><meta property="og:image" content="https://tstev.github.io/bendR/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -59,7 +61,8 @@ positive-definite. In each iteration, <code><a href="bend.html">bend()</a></code
 moves the matrix towards it with the weight method. A correlation matrix is
 then rescaled to a unit diagonal by <code><a href="bend.html">bend()</a></code> itself, so one method works for
 both matrix types. The built-in methods, <code><a href="method_jorjani.html">method_jorjani()</a></code>,
-<code><a href="method_scaled_clip.html">method_scaled_clip()</a></code> and <code><a href="method_schaeffer.html">method_schaeffer()</a></code>, are built the same way.</p>
+<code><a href="method_scaled_clip.html">method_scaled_clip()</a></code>, <code><a href="method_schaeffer.html">method_schaeffer()</a></code> and <code><a href="method_higham.html">method_higham()</a></code>, are
+built the same way.</p>
     </div>
 
     <div class="section level2">
@@ -105,8 +108,7 @@ declares what the method can bend, unlike the <code>type</code> argument of
 default) or <code>"none"</code>. With <code>"none"</code>, <code><a href="bend.html">bend()</a></code> stops with an error unless
 the weights move every element fully to the target, as
 <code><a href="weights_none.html">weights_none()</a></code> does. Use it for a method that weights the change
-itself, or whose algorithm needs full steps, such as alternating
-projections.</p></dd>
+itself, or whose algorithm needs full steps, as <code><a href="method_higham.html">method_higham()</a></code> does.</p></dd>
 
 
 <dt id="arg-call">call<a class="anchor" aria-label="anchor" href="#arg-call"></a></dt>
@@ -205,8 +207,8 @@ result of <code><a href="bend.html">bend()</a></code>. The default, the call tha
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># `init()` and a `state` argument let a method remember the input; see</span></span></span>
 <span class="r-in"><span><span class="co"># vignette("extending-bendR") for examples</span></span></span>
-<span class="r-in"><span><span class="co"># and one whose state changes in every iteration, with a `step()` that</span></span></span>
-<span class="r-in"><span><span class="co"># returns `done = FALSE` until the matrix no longer changes</span></span></span>
+<span class="r-in"><span><span class="co"># method_higham() has a state that changes in every iteration, and its</span></span></span>
+<span class="r-in"><span><span class="co"># `step()` returns `done = FALSE` until the matrix no longer changes</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

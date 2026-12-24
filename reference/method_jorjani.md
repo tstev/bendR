@@ -104,6 +104,7 @@ Bending of Genetic (Co)variance Matrices.” *Journal of Dairy Science*,
 ## See also
 
 Other bend methods:
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md),
 [`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md),
 [`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md)
 

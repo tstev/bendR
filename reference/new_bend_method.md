@@ -10,9 +10,10 @@ rescaled to a unit diagonal by
 [`bend()`](https://tstev.github.io/bendR/reference/bend.md) itself, so
 one method works for both matrix types. The built-in methods,
 [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md),
-[`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md)
+[`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md),
+[`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md)
 and
-[`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md),
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md),
 are built the same way.
 
 ## Usage
@@ -64,7 +65,9 @@ new_bend_method(
   an error unless the weights move every element fully to the target, as
   [`weights_none()`](https://tstev.github.io/bendR/reference/weights_none.md)
   does. Use it for a method that weights the change itself, or whose
-  algorithm needs full steps, such as alternating projections.
+  algorithm needs full steps, as
+  [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+  does.
 
 - call:
 
@@ -166,6 +169,6 @@ bend(RG, method = method_clip())
 
 # `init()` and a `state` argument let a method remember the input; see
 # vignette("extending-bendR") for examples
-# and one whose state changes in every iteration, with a `step()` that
-# returns `done = FALSE` until the matrix no longer changes
+# method_higham() has a state that changes in every iteration, and its
+# `step()` returns `done = FALSE` until the matrix no longer changes
 ```

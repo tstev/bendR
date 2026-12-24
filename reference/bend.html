@@ -129,8 +129,8 @@ missing elements.</p></li>
 <code>bend_control(tol = )</code>, the rule of <code><a href="is_pd.html">is_pd()</a></code>.</p></li>
 <li><p><code>converged</code>: whether <code>result</code> is positive-definite and, with
 <code>max_condition</code>, has a condition number of at most that limit. A bend
-method that runs to convergence must also have converged. Without
-<code>max_condition</code> or such a method it equals
+method that runs to convergence, such as <code><a href="method_higham.html">method_higham()</a></code>, must also
+have converged. Without <code>max_condition</code> or such a method it equals
 <code>positive_definite</code>; see <code><a href="bend_control.html">bend_control()</a></code>.</p></li>
 <li><p><code>type</code>: the matrix type used, <code>"V"</code> or <code>"R"</code>.</p></li>
 <li><p><code>method</code>, <code>weights</code>, <code>fill</code>: the calls that created the bend, weight
@@ -149,8 +149,8 @@ per iteration; see "Iteration trace". <code>NULL</code> otherwise.</p></li>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><code>bend()</code> repeats a bend method until the matrix is positive-definite, or
 until it reaches the maximum number of iterations. <code><a href="bend_control.html">bend_control()</a></code> sets
-the limits, and can also ask for a well-conditioned result. A bend method
-can ask to go on until it has converged. Rounding can
+the limits, and can also ask for a well-conditioned result. A method such
+as <code><a href="method_higham.html">method_higham()</a></code> can ask to go on until it has converged. Rounding can
 undo a bend, so if you use the result with a limited number of digits, set
 <code>bend_control(digits = )</code>.</p>
 <p>With <code>type = NULL</code>, a matrix with a unit diagonal and all values in

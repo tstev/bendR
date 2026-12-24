@@ -192,43 +192,32 @@ a much larger condition number than its target. Ask for the bound with
 
 ### A state that changes
 
-The state can also change in every iteration. Higham’s method for the
-nearest correlation matrix alternates between flooring the eigenvalues
-and setting the diagonal to 1. Dykstra’s correction, the change the
-floor made in the last iteration, is undone before the next floor. It
-can’t be recomputed from the matrix, so it is the state, and every
-[`step()`](https://rdrr.io/r/stats/step.html) returns a new one.
+The state can also change in every iteration.
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md),
+Higham’s method for the nearest correlation matrix, alternates between
+flooring the eigenvalues and setting the diagonal to 1. Dykstra’s
+correction, the change the floor made in the last iteration, is undone
+before the next floor. It can’t be recomputed from the matrix, so it is
+the state, and every [`step()`](https://rdrr.io/r/stats/step.html)
+returns a new one.
 
 Such an algorithm has converged only when the matrix no longer changes,
 which is often many iterations after it is first positive-definite. A
 [`step()`](https://rdrr.io/r/stats/step.html) says so with `done` in its
-result, besides `target` and `state`.
-[`bend()`](https://tstev.github.io/bendR/reference/bend.md) goes on
-while `done` is `FALSE`, even when the matrix is positive-definite. A
-[`step()`](https://rdrr.io/r/stats/step.html) without `done` is done in
-every iteration. The algorithm also needs full steps, so the method
-declares `weights = "none"`.
+result, besides `target` and `state`:
 
 ``` r
 
-method_higham <- function(eps = 1e-4, tol = 1e-8) {
-  force(eps)
-  force(tol)
-  new_bend_method(
-    supports = "R",
-    weights = "none",
-    init = \(mat) 0 * mat,
-    step = function(mat, state) {
-      r <- mat - state
-      eig <- eigen(r, symmetric = TRUE)
-      x <- reconstruct(eig, pmax(eig$values, eps))
-      correction <- x - r
-      diag(x) <- 1
-      done <- max(abs(x - mat)) <= tol
-      list(target = x, state = correction, done = done)
-    }
-  )
-}
+list(target = target, state = state, done = max(abs(target - mat)) <= 1e-8)
+```
+
+[`bend()`](https://tstev.github.io/bendR/reference/bend.md) goes on
+while `done` is `FALSE`, even when the matrix is positive-definite. A
+[`step()`](https://rdrr.io/r/stats/step.html) without `done` is done in
+every iteration. On `RG`, Higham’s method goes on long after the matrix
+is positive-definite.
+
+``` r
 
 fit_higham <- bend(RG, method = method_higham(), type = "R")
 fit_higham$iterations
@@ -238,12 +227,8 @@ first_pd
 #> [1] 13
 ```
 
-Here [`step()`](https://rdrr.io/r/stats/step.html) sets the diagonal to
-1 itself, because the method needs a projection, and the rescaling that
-[`bend()`](https://tstev.github.io/bendR/reference/bend.md) does isn’t
-one. A target with a unit diagonal is left as it is by that rescaling.
-The matrix is positive-definite after 13 iterations, and the method has
-converged after 28.
+The matrix is positive-definite after 13 iterations, and Higham’s method
+has converged after 28.
 
 ## Your first weight method
 
@@ -321,7 +306,10 @@ as its target, and is used with the default `weights = weights_none()`.
 Combined with another weight method, the change would be weighted twice,
 so declare it with `new_bend_method(weights = "none")`.
 [`bend()`](https://tstev.github.io/bendR/reference/bend.md) then stops
-with an error for weights that move some elements only part of the way.
+with an error for weights that move some elements only part of the way,
+as it does for
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md),
+whose algorithm needs full steps.
 
 ## Your first fill method
 
