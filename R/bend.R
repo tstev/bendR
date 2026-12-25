@@ -225,7 +225,7 @@ bend <- function(
   if (!type %in% method$supports) {
     cli::cli_abort(
       c(
-        "{.arg method}, {.code {call_label(method$call)}}, doesn't support matrix type {.val {type}}.",
+        "{.code {call_label(method$call)}}, doesn't support matrix type {.val {type}}.",
         "i" = "Supported types: {.val {method$supports}}."
       )
     )
@@ -559,7 +559,7 @@ check_method_weights <- function(method, weights, mat, multipliers, call) {
 
   cli::cli_abort(
     c(
-      "{.arg method}, {.code {call_label(method$call)}}, only works with {.code weights = weights_none()}.",
+      "{.code {call_label(method$call)}}, only works with {.code weights = weights_none()}.",
       "x" = problem,
       "i" = "The bend method needs every element to move fully to its target in each iteration."
     ),

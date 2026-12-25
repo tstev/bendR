@@ -45,7 +45,7 @@
       bend(V, method = method_full(), weights = weights_own())
     Condition <rlang_error>
       Error in `bend()`:
-      ! `method`, `method_full()`, only works with `weights = weights_none()`.
+      ! `method_full()`, only works with `weights = weights_none()`.
       x `weights_own()` has its own `update()`.
       i The bend method needs every element to move fully to its target in each iteration.
 
