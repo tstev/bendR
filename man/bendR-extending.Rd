@@ -254,6 +254,7 @@ and the \code{weighted_distance} of the iteration trace is \code{NA}.
 }
 \seealso{
 Other extending bendR:
+\code{\link{bendR-conditions}},
 \code{\link[=new_bend_method]{new_bend_method()}},
 \code{\link[=new_fill_method]{new_fill_method()}},
 \code{\link[=new_weight_method]{new_weight_method()}},

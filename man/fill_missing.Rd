@@ -14,9 +14,9 @@ fill_missing(mat, fill, type = NULL)
 \code{\link[=new_fill_method]{new_fill_method()}}.}
 
 \item{type}{\code{"V"} for a (co)variance matrix or \code{"R"} for a correlation
-matrix, which keeps its unit diagonal. With \code{"R"}, estimates outside
-[-1, 1] are allowed and bent back into range with a warning; with
-\code{NULL} (the default), the type is detected.}
+matrix, which keeps its unit diagonal. \code{NULL}, the default, takes a matrix
+with a unit diagonal and no value outside [-1, 1] for a correlation
+matrix, and says so. Give \code{"R"} if some estimates are outside that range.}
 }
 \value{
 The filled matrix, on the scale of \code{mat}. When elements were filled,

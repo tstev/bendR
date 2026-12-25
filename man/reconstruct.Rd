@@ -29,6 +29,7 @@ reconstruct(eig, pmax(eig$values, 1e-4))
 }
 \seealso{
 Other extending bendR:
+\code{\link{bendR-conditions}},
 \code{\link{bendR-extending}},
 \code{\link[=new_bend_method]{new_bend_method()}},
 \code{\link[=new_fill_method]{new_fill_method()}},

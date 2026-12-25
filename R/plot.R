@@ -44,10 +44,11 @@
 #' means the same. Elements with a standard error of 0 have a grey marker at the
 #' left edge, and filled elements are left out.
 #'
-#' A (co)variance matrix is shown with its variances. The change and the standard
-#' error of each element are both divided by the product of the standard
-#' deviations of its two traits in the input, so that traits with different units
-#' fit in one plot. That doesn't affect the change in standard errors.
+#' A (co)variance matrix is shown with its variances. The change and the
+#' standard error of each element are both divided by the product of the
+#' standard deviations of its two traits in the input, so that traits with
+#' different units fit in one plot. That doesn't affect the change in standard
+#' errors.
 #'
 #' @section Changes in the variances:
 #'
@@ -59,8 +60,8 @@
 #' most 30 traits.
 #'
 #' There is no percentage for a trait whose variance in the input isn't
-#' positive. It comes first, without a bar. A correlation matrix has no variances
-#' to plot.
+#' positive. It comes first, without a bar. A correlation matrix has no
+#' variances to plot.
 #'
 #' @section Eigenvalue plot:
 #'
@@ -86,8 +87,8 @@
 #'   (co)variances, not of the correlations. See [summary.bend()].
 #' @param ... Must be empty.
 #'
-#' @return A ggplot object, which you can change further. As with any ggplot, use
-#'   `print()` to draw it inside a loop or a function.
+#' @return A ggplot object, which you can change further. As with any ggplot,
+#'   use `print()` to draw it inside a loop or a function.
 #'
 #' @family bending functions
 #' @seealso [summary.bend()] for how much bending changed the matrix in

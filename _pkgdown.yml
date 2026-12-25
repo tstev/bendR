@@ -27,6 +27,7 @@ reference:
     much the result depends on the choices you made.
   contents:
   - bend
+  - bend-result
   - bend_control
   - summary.bend
   - autoplot.bend
@@ -76,13 +77,16 @@ reference:
   - plot_matrix
 
 - title: Extending bendR
-  desc: Write your own bend, weight or fill method.
+  desc: >
+    Write your own bend, weight or fill method, or handle the messages and
+    warnings of bendR in code.
   contents:
   - bendR-extending
   - new_bend_method
   - new_weight_method
   - new_fill_method
   - reconstruct
+  - bendR-conditions
 
 - title: Example data
   contents:

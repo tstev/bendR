@@ -81,6 +81,7 @@ bend(RG_gaps, method_jorjani(), fill = fill_zero(), type = "R")
 \code{\link[=fill_missing]{fill_missing()}} to fill a matrix without bending it.
 
 Other extending bendR:
+\code{\link{bendR-conditions}},
 \code{\link{bendR-extending}},
 \code{\link[=new_bend_method]{new_bend_method()}},
 \code{\link[=new_weight_method]{new_weight_method()}},

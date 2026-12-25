@@ -5,27 +5,55 @@
 #' error changes less than one with a large standard error. The idea comes from
 #' \insertCite{henshall2002;textual}{bendR}; see "Origin".
 #'
-#' Like [method_higham()], it doesn't stop at the first positive-definite
-#' matrix but runs until the matrix no longer changes, because only then is it
-#' the closest one. If all correlations have the same standard error, the two
-#' give the same correlation matrix. The standard errors belong to the method, so
-#' use it with the default `weights = weights_none()`.
+#' Like [method_higham()], it doesn't stop at the first positive-definite matrix
+#' but runs until the matrix no longer changes, because only then is it the
+#' closest one. If all correlations have the same standard error, the two give
+#' the same correlation matrix. The standard errors belong to the method, so use
+#' it without `weights`.
 #'
-#' @param se The standard error of each element, on the scale of the matrix
-#'   being bent: of the correlations for a correlation matrix, and of the
-#'   covariances for a covariance matrix. A symmetric non-negative matrix of the
-#'   same size. If both have row and column names they are matched by name,
-#'   otherwise by position. For a covariance matrix the diagonal has the standard
-#'   errors of the variances, or 0 to keep them. For a correlation matrix it
-#'   isn't used. See "Fixed and missing elements" for 0 and `NA`.
-#' @param eps The floor for the eigenvalues of the result on the
-#'   correlation scale, a number between 0 and 1. It must be above
-#'   `bend_control(tol = )`, or the result isn't positive-definite by the rule
-#'   of [bend()].
-#' @param conv_tol The convergence tolerance, on the correlation scale. A
-#'   positive number of at most 1.
+#' @param se The standard errors, a symmetric matrix the size of the matrix
+#'   being bent and on its scale. An element with a standard error of 0 keeps
+#'   its value. See "Standard errors".
+#' @param eps The floor for the eigenvalues of the result on the correlation
+#'   scale, a number between 0 and 1. It must be above `bend_control(tol = )`.
+#' @param conv_tol The convergence tolerance on the correlation scale, a number
+#'   between 0 and 1.
 #'
 #' @inherit new_bend_method return
+#' @section Standard errors:
+#'
+#' * For a correlation matrix, give the standard errors of the correlations. The
+#'   diagonal isn't used.
+#' * For a covariance matrix, give those of the covariances, with those of the
+#'   variances on the diagonal. The variances can change as far as their
+#'   standard errors allow. A diagonal of 0 keeps them.
+#' * An element with a standard error of 0 keeps its value, and [bend()] says
+#'   how many covariances or correlations that are. If such elements contradict
+#'   each other, no positive-definite matrix has them all, and [bend()] doesn't
+#'   converge.
+#' * An element that was missing and has been filled has no estimate, so it can
+#'   take any value. Its standard error isn't used and can be `NA`.
+#'
+#' If `se` and the matrix both have row and column names, they are matched by
+#' name, otherwise by position.
+#'
+#' ```{r child = "man/rmd/se-zero.Rmd"}
+#' ```
+#'
+#' @section Covariance matrices:
+#'
+#' A correlation can also change because its variances do. This is strongest for
+#' a precise covariance between traits with imprecise variances.
+#'
+#' The method works on the matrix divided by the standard deviations of the
+#' estimates, so the units of the traits don't matter. The variances must be
+#' positive.
+#'
+#' If you have correlations and variances separately, combine them with
+#' [cor2cov()], and multiply the standard errors of the correlations by the
+#' standard deviations of the two traits, as in the examples. To keep the
+#' variances, you can also bend the correlation matrix and convert the result.
+#'
 #' @section Algorithm:
 #'
 #' With \eqn{a} the estimates and \eqn{s} their standard errors, the result is
@@ -34,22 +62,19 @@
 #' \deqn{\sum_{i \ge j} (x_{ij} - a_{ij})^2 / s_{ij}^2}{sum((x - a)^2 / s^2)}
 #'
 #' of all matrices with eigenvalues of at least `eps`, and with a unit diagonal
-#' for a correlation matrix. Each estimate counts once. If every element has a
-#' standard error, there is only one such matrix.
+#' for a correlation matrix. If every element has a standard error, there is
+#' only one such matrix.
 #'
 #' The method finds it with the alternating direction method of multipliers
-#' \insertCite{boyd2011}{bendR}. One iteration of [bend()] is one iteration of
-#' that algorithm. It floors the eigenvalues at `eps`, and then moves each
-#' element to a weighted mean of its estimate and its value in the floored
-#' matrix. It also keeps track of the difference between the two, so that they
-#' become equal. A matrix on the way can already be positive-definite, but it
-#' isn't the closest one yet.
+#' \insertCite{boyd2011}{bendR}. Each iteration floors the eigenvalues at `eps`,
+#' and then moves each element to a weighted mean of its estimate and its value
+#' in the floored matrix. It also keeps track of the difference between the two,
+#' so that they become equal.
 #'
 #' Rounding with `bend_control(digits = )` or capping with
 #' `bend_control(max_correlation = )` changes the matrix after the method has
-#' calculated it, so the result is then no longer exactly the closest matrix.
-#' The method doesn't know the cap, so a capped matrix may not become
-#' positive-definite.
+#' calculated it, so the result is then no longer exactly the closest matrix,
+#' and a capped matrix may not become positive-definite.
 #'
 #' @section Origin:
 #'
@@ -62,51 +87,13 @@
 #' `method_weighted_nearest()` is a separate implementation of that idea and
 #' doesn't use the code of FLBEND. The results differ, because:
 #'
-#' * FLBEND always measures the distance on the covariances and variances, also
-#'   when the input has correlations. `method_weighted_nearest()` measures it on
-#'   the scale of the matrix it is given.
+#' * FLBEND always measures the distance on the variances and covariances.
+#'   `method_weighted_nearest()` measures it on the scale of the matrix it is
+#'   given.
 #' * FLBEND searches at random, so its result depends on the seeds of the random
-#'   numbers and is near the smallest distance. `method_weighted_nearest()`
-#'   always gives the same result, at the smallest distance.
-#' * The floor `eps` is an addition of bendR, and so is the treatment of fixed
-#'   and missing elements.
-#'
-#' @section Covariance matrices:
-#'
-#' The variances are estimates as well, so they can change, as far as their
-#' standard errors allow. To keep them, set the diagonal of `se` to 0. The method
-#' then bends the correlations, with the standard error of a covariance divided
-#' by the standard deviations of the two traits.
-#'
-#' If the variances can change, a correlation can also change because its
-#' variances do. This is strongest for a precise covariance between traits with
-#' imprecise variances.
-#'
-#' The floor `eps` applies to the matrix after dividing it by the standard
-#' deviations of the estimates. Measuring a trait in other units therefore
-#' doesn't change how the matrix is bent. The variances must be positive.
-#'
-#' If you have correlations and variances separately, combine them with
-#' [cor2cov()], and multiply the standard errors of the correlations by the
-#' standard deviations of the two traits, as in the examples. To keep the
-#' variances, you can also bend the correlation matrix and convert the result
-#' with [cor2cov()].
-#'
-#' @section Fixed and missing elements:
-#'
-#' * An element with a standard error of 0 keeps its value. [bend()] gives a
-#'   message when that is a covariance or correlation, and `print()` and
-#'   [summary()][summary.bend()] of the result say how many stayed fixed. If the
-#'   elements with a standard error of 0 contradict each other, no
-#'   positive-definite matrix has them all, and [bend()] warns that it hasn't
-#'   converged.
-#' * A missing element that was filled with `bend(fill = )` has no estimate, so
-#'   it doesn't count in the distance and can take any value. Its standard error
-#'   isn't used and can be `NA`. The filled value is only where the search
-#'   starts.
-#'
-#' ```{r child = "man/rmd/se-zero.Rmd"}
-#' ```
+#'   numbers. `method_weighted_nearest()` always gives the same result.
+#' * The floor `eps` and the treatment of fixed and missing elements are
+#'   additions of bendR.
 #'
 #' @references
 #' \insertAllCited{}

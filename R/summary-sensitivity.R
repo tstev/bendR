@@ -14,20 +14,21 @@
 #'   element alike. [method_higham()] finds the nearest correlation matrix in
 #'   this sense, and weighted bends are further away, because they move the
 #'   imprecise elements more to spare the precise ones.
-#' * The changes in standard errors count a change of a precise element more than
-#'   the same change of an imprecise one. [method_weighted_nearest()] finds the
-#'   nearest matrix in this sense.
+#' * The changes in standard errors count a change of a precise element more
+#'   than the same change of an imprecise one. [method_weighted_nearest()] finds
+#'   the nearest matrix in this sense.
 #'   \insertCite{nilforooshan2020;textual}{bendR} compares bending methods on
 #'   distances of both kinds, and uses the weighted ones for weighted bending.
 #' * The condition number is lower when `eps` of the bend method is higher, but
 #'   then the matrix moves further. Give all bends the same limit with
-#'   `bend_control(max_condition = )` to compare their distances fairly. See `vignette("condition-number")`.
+#'   `bend_control(max_condition = )` to compare their distances fairly. See
+#'   `vignette("condition-number")`.
 #'
 #' All distances are from the input, which has errors of its own. They don't say
 #' which bend is closest to the true matrix.
 #'
-#' `bends` in the result is a data frame, so you can filter and sort the bends by
-#' your own criteria; see the examples. Then look at one of them with
+#' `bends` in the result is a data frame, so you can filter and sort the bends
+#' by your own criteria; see the examples. Then look at one of them with
 #' [`plot(sens, bend = )`][plot.bend_sensitivity()], or take its [bend()] result
 #' from `sens$results`.
 #'
@@ -37,9 +38,9 @@
 #' @inheritParams summary.bend
 #'
 #' @return `summary()` returns an object of class `summary.bend_sensitivity`: a
-#'   list with `dim`, the dimensions of the matrix, and `type` and `varied` as in
-#'   the result of [bend_sensitivity()], and `bends`, a data frame with one row
-#'   per bend and the columns
+#'   list with `dim`, the dimensions of the matrix, and `type` and `varied` as
+#'   in the result of [bend_sensitivity()], and `bends`, a data frame with one
+#'   row per bend and the columns
 #'   * `bend`: its number.
 #'   * `method`, `weights`, `fill`, `control`, `converged`, `iterations`: as in
 #'     the result of [bend_sensitivity()].
@@ -50,15 +51,15 @@
 #'     (co)variance matrix, printed as `largest`.
 #'   * `max_variance_change`: for a (co)variance matrix, the largest absolute
 #'     change of a variance, relative to the input, printed as `variance`.
-#'   * `se_rmsd`, `se_over_2`, `se_max_change`: with `se`, the root mean square of
-#'     the changes in standard errors, the number of elements that changed by
+#'   * `se_rmsd`, `se_over_2`, `se_max_change`: with `se`, the root mean square
+#'     of the changes in standard errors, the number of elements that changed by
 #'     more than 2 standard errors, and the largest change in standard errors,
 #'     printed as `rms SE`, `> 2 SE` and `max SE`.
 #'   * `condition`: the condition number, `NA` for a matrix that isn't
 #'     positive-definite.
 #'
-#'   Filled elements are left out of all changes. A value that doesn't exist, such
-#'   as a correlation of a trait without a positive variance, is `NA`.
+#'   Filled elements are left out of all changes. A value that doesn't exist,
+#'   such as a correlation of a trait without a positive variance, is `NA`.
 #'
 #'   `print()` returns `x` invisibly.
 #'

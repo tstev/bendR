@@ -7,15 +7,12 @@
 method_higham(eps = 1e-04, conv_tol = 1e-08)
 }
 \arguments{
-\item{eps}{The floor for the eigenvalues of the result on the
-correlation scale, a number between 0 and 1. It must be above
-\code{bend_control(tol = )}, or the result isn't positive-definite by the rule
-of \code{\link[=bend]{bend()}}.}
+\item{eps}{The floor for the eigenvalues of the result on the correlation
+scale, a number between 0 and 1. It must be above \code{bend_control(tol = )}.}
 
-\item{conv_tol}{The convergence tolerance. Bending stops when no element
-of the matrix, on the correlation scale, changes by more than \code{conv_tol}
-in an iteration. A positive number of at most 1. A looser tolerance
-suits estimates with few accurate digits; see "Stopping rule".}
+\item{conv_tol}{The convergence tolerance, a number between 0 and 1. The
+method is done when no correlation changes by more than \code{conv_tol} in an
+iteration. See "Stopping rule".}
 }
 \value{
 An object of class \code{bendR_method}.
@@ -23,114 +20,74 @@ An object of class \code{bendR_method}.
 \description{
 Finds the nearest correlation matrix with all eigenvalues at least \code{eps},
 nearest in the Frobenius norm, with the alternating projections of
-\insertCite{higham2002nearest;textual}{bendR}, extended with the floor
-\code{eps}. Unlike the other bend
-methods, it doesn't stop at the first positive-definite matrix but runs
-until the matrix no longer changes, because only then is it the nearest
-one.
+\insertCite{higham2002nearest;textual}{bendR}. Unlike most bend methods, it
+doesn't stop at the first positive-definite matrix but runs until the matrix
+no longer changes, because only then is it the nearest one.
 }
 \details{
 Use it when the bent matrix should stay as close as possible to the
-estimates. It changes the matrix less than \code{\link[=method_jorjani]{method_jorjani()}}, but needs
-more iterations. It can't be weighted, so use it with the default
-\code{weights = weights_none()}.
+estimates. It changes the matrix less than \code{\link[=method_jorjani]{method_jorjani()}}, but needs more
+iterations. It can't be combined with \code{weights}. \code{\link[=method_weighted_nearest]{method_weighted_nearest()}}
+finds the nearest matrix with standard errors.
 }
+\section{Covariance matrices}{
+
+
+A (co)variance matrix is bent on its correlation scale and keeps its
+variances exactly, so the units of the traits don't matter. The result is the
+matrix with the same variances and the nearest correlations. The variances
+must be positive.
+
+The distance in \code{\link[=summary.bend]{summary.bend()}} is that of the covariances, so a method that
+changes the variances can have a smaller distance there.
+}
+
+\section{Stopping rule}{
+
+
+The matrix is positive-definite after a few iterations, well before it is the
+nearest one. \code{\link[=bend]{bend()}} therefore goes on until no correlation changes by more
+than \code{conv_tol}. The smallest eigenvalue is then \code{eps}.
+
+Each factor of 10 in \code{conv_tol} costs about the same number of iterations.
+The default \code{1e-8} is the tolerance of the first example in
+\insertCite{higham2002nearest;textual}{bendR}. For estimates accurate to only
+2 or 3 significant digits the paper uses \code{1e-4}.
+
+Like every bend method, it returns an input that is already positive-definite
+unchanged, even when its smallest eigenvalue is below \code{eps}. To floor such an
+input, also set \code{bend_control(max_condition = )}, for example to
+\code{2 * nrow(mat) / eps}.
+
+Capping with \code{bend_control(max_correlation = )} or rounding with
+\code{bend_control(digits = )} changes the matrix between the projections, so the
+result is then no longer exactly the nearest matrix.
+}
+
 \section{Algorithm}{
 
 
-The result lies in two sets of matrices, those with all eigenvalues at
-least \code{eps} and those with a unit diagonal. Each iteration projects the
-current matrix onto the first set, by flooring its eigenvalues at \code{eps},
-and the result onto the second, by setting its diagonal to 1.
-Alternating projections alone end at some matrix in both sets, not the
-nearest one. Dykstra's correction makes them end at the nearest. Before
-each floor, it undoes the change made by the previous floor. With
-\eqn{Y_0} the input and \eqn{\Delta S_0 = 0}, iteration \eqn{k} computes
+The result lies in two sets of matrices, those with all eigenvalues at least
+\code{eps} and those with a unit diagonal. Each iteration projects the matrix onto
+the first set, by flooring its eigenvalues, and the result onto the second,
+by setting its diagonal to 1. These projections alone end at some matrix in
+both sets. Dykstra's correction makes them end at the nearest one, by undoing
+the change of the previous floor before each new one. With \eqn{Y_0} the
+input and \eqn{\Delta S_0 = 0}, iteration \eqn{k} computes
 
 \deqn{R_k = Y_{k-1} - \Delta S_{k-1}, \quad X_k = P_S(R_k), \quad
   \Delta S_k = X_k - R_k, \quad Y_k = P_U(X_k),}{R_k = Y_(k-1) - dS_(k-1),
   X_k = P_S(R_k), dS_k = X_k - R_k, Y_k = P_U(X_k),}
 
 where \eqn{P_S} floors the eigenvalues and \eqn{P_U} sets the diagonal to 1.
-One iteration of \code{\link[=bend]{bend()}} is one iteration of the algorithm. The correction
-\eqn{\Delta S}{dS} can't be recomputed from the matrix, because setting the
-diagonal to 1 mixes it away, so it is the state of the method; see
-\code{\link[=new_bend_method]{new_bend_method()}}.
+The correction needs every element to move fully, so weights can't be used.
 
-In \insertCite{higham2002nearest;textual}{bendR} the first set is the
-positive semidefinite matrices, with eigenvalues of at least 0, so the
-result is the nearest correlation matrix that is positive semidefinite.
-It can be singular. The floor \code{eps} is an extension that makes the result
-positive-definite. The matrices with all eigenvalues at least \code{eps} are
-still a closed convex set, so the iterations still converge to the
-nearest matrix in both sets. As \code{eps} goes to 0, the result approaches
-that of Higham.
-
-Setting the diagonal to 1 is a projection, unlike rescaling to a unit
-diagonal. With rescaling instead the iterations would converge to a matrix
-as far from the input as that of \code{\link[=method_jorjani]{method_jorjani()}}. \code{\link[=bend]{bend()}} rescales a
-correlation matrix after every update, but the targets of this method
-already have a unit diagonal, which the rescaling leaves as it is.
-}
-
-\section{Stopping rule}{
-
-
-Each iteration returns a matrix with a unit diagonal, which becomes
-positive-definite after a few iterations, well before it is the nearest
-matrix. The method therefore tells \code{\link[=bend]{bend()}} that it is done only when no
-element changes by more than \code{conv_tol} in an iteration. \code{\link[=bend]{bend()}} stops
-when the method is done and the result is positive-definite and meets
-\code{bend_control(max_condition = )}. At convergence the smallest eigenvalue
-is \code{eps}, so the result is well-conditioned for a large enough \code{eps}.
-
-\insertCite{higham2002nearest;textual}{bendR} tests convergence with the
-relative change of the iterates in the infinity norm, the largest row sum
-of the absolute values. \code{conv_tol} is the absolute change of the largest
-element instead, which for a correlation matrix differs from the relative
-change in the infinity norm by at most a factor of the number of traits.
-The default \code{1e-8} is the tolerance of the first example in the paper.
-For estimates accurate to only 2 or 3 significant digits the paper uses
-\code{1e-4}, since a tighter tolerance only adds iterations that the data
-can't support.
-Convergence is linear, so each factor of 10 in \code{conv_tol} costs about the
-same number of iterations.
-
-Like every bend method, it returns an input that is already
-positive-definite unchanged, even when its smallest eigenvalue is below
-\code{eps}. To floor such an input at \code{eps}, also set
-\code{bend_control(max_condition = )}, for example to \code{2 * nrow(mat) / eps}.
-\code{\link[=bend]{bend()}} then runs the method until the condition number meets it.
-
-Capping with \code{bend_control(max_correlation = )} or rounding with
-\code{bend_control(digits = )} changes the matrix between the projections, so
-the result is then no longer exactly the nearest matrix.
-}
-
-\section{Covariance matrices}{
-
-
-A (co)variance matrix is bent on its correlation scale, and its variances
-are kept exactly. The result is the nearest matrix with the same
-variances, measured as the Frobenius distance of the correlations, and its
-correlation matrix has all eigenvalues at least \code{eps}. Measuring a trait in
-other units doesn't change how the matrix is bent, so \code{bend(100 * mat)}
-gives 100 times \code{bend(mat)}. The variances must be positive.
-
-Other bend methods change the variances too, and the distance in
-\code{\link[=summary.bend]{summary.bend()}} is that of the covariances, so another method can give a
-(co)variance matrix with a smaller distance there.
-}
-
-\section{Weights}{
-
-
-The algorithm needs each iteration to move the matrix fully to the
-projection, because Dykstra's correction assumes it. \code{\link[=bend]{bend()}} therefore
-stops with an error when the method is combined with weights that move
-some elements only part of the way, such as \code{\link[=weights_hadamard]{weights_hadamard()}}. A
-weighted version of the algorithm \insertCite{higham2002nearest}{bendR}
-changes the projections themselves and is a different method.
+In \insertCite{higham2002nearest;textual}{bendR} the eigenvalues are floored
+at 0, so the result can be singular. The floor \code{eps} is an extension that
+makes it positive-definite. As \code{eps} goes to 0, the result approaches that of
+Higham. \insertCite{higham2002nearest;textual}{bendR} also tests convergence
+with the relative change of the matrix in the infinity norm, instead of the
+largest change of a correlation.
 }
 
 \examples{

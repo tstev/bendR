@@ -12,11 +12,9 @@
 \arguments{
 \item{object}{A \code{bend} object, as returned by \code{\link[=bend]{bend()}}.}
 
-\item{se}{The standard error of each element, to compare the changes with: a
-symmetric non-negative matrix the size of the bent matrix. When both have
-row and column names they are matched by name, otherwise by position. It
-may be \code{NA} at the filled elements. The diagonal isn't used for a
-correlation matrix. \code{NULL}, the default, leaves the comparison out.}
+\item{se}{The standard errors to compare the changes with, a symmetric matrix
+the size of the bent matrix and on its scale. \code{NULL}, the default, leaves
+the comparison out. See "Changes relative to the standard errors".}
 
 \item{...}{Must be empty for \code{summary()}, and isn't used by \code{print()}.}
 
@@ -25,174 +23,135 @@ correlation matrix. \code{NULL}, the default, leaves the comparison out.}
 \item{digits}{Number of significant digits to print.}
 }
 \value{
-\code{summary()} returns an object of class \code{summary.bend}: a list with
+\code{summary()} returns an object of class \code{summary.bend}, a list with
 \itemize{
-\item \code{method}, \code{weights}, \code{fill}, \code{type}, \code{iterations},
-\code{positive_definite}, \code{converged}: as in the \code{\link[=bend]{bend()}} result.
-\item \code{max_correlation}: from \code{\link[=bend_control]{bend_control()}}, \code{NULL} for no limit.
+\item \code{method}, \code{weights}, \code{fill}, \code{type}, \code{iterations}, \code{positive_definite},
+\code{converged}: as in the \link[=bend-result]{result of \code{bend()}}.
+\item \code{max_correlation}: from \code{\link[=bend_control]{bend_control()}}.
 \item \code{dim}: the dimensions of the matrix.
 \item \code{min_eigenvalue}, \code{condition}: the smallest eigenvalue and the condition
-number, each with the values \code{before} and \code{after} bending. \code{condition}
-is \code{NA} for a matrix that isn't positive-definite.
-\item \code{variances}: a data frame with the variances \code{before} and \code{after}
-bending and their \code{relative} change, one row per trait. \code{NULL} for a
-correlation matrix, or when a variance of the input isn't positive.
-\item \code{deviation}, \code{correlation}: the statistics of "Deviation statistics" as
-a list with \code{aad}, \code{rmsd}, \code{max_change}, \code{row} and \code{col}. \code{deviation} is
-\code{NULL} for a 1x1 correlation matrix; \code{correlation} is \code{NULL} unless
-the matrix is a (co)variance matrix with a positive diagonal.
-\item \code{se}: the statistics of "Changes relative to the standard errors", a
-list with \code{n}, the number of elements with a standard error above 0;
-\code{over_1} and \code{over_2}, how many of them changed by more than 1 and 2
-standard errors; \code{rmsd}, the root mean square of the changes in standard
-errors; \code{max_change}, the largest change in standard errors,
-with its \code{row} and \code{col}; \code{n_zero}, the number of elements with a
-standard error of 0; \code{n_zero_moved}, how many of them changed; and
-\code{max_zero_change}, their largest absolute change. \code{NULL} without \code{se},
-and for a 1x1 correlation matrix.
-\item \code{distance}: \code{total}, \code{relative} and \code{spectral}, as in "Distance from
-the input".
+number, \code{before} and \code{after} bending. The condition number is \code{NA} for a
+matrix that isn't positive-definite.
+\item \code{deviation}, \code{correlation}: the statistics of "Deviation statistics", of
+the matrix and of its implied correlations. \code{correlation} is \code{NULL} for a
+correlation matrix, or without positive variances.
+\item \code{variances}: a data frame with the variances \code{before} and \code{after} bending
+and their \code{relative} change. \code{NULL} for a correlation matrix, or when a
+variance of the input isn't positive.
+\item \code{se}: \code{NULL} without \code{se}, or a list with
+\itemize{
+\item \code{n}: the number of elements with a standard error above 0.
+\item \code{over_1}, \code{over_2}: how many of them changed by more than 1 and 2
+standard errors.
+\item \code{rmsd}, \code{max_change}: the root mean square and the largest of the
+changes in standard errors, with the \code{row} and \code{col} of the largest.
+\item \code{n_zero}, \code{n_zero_moved}, \code{max_zero_change}: the number of elements
+with a standard error of 0, how many of them changed, and their largest
+change.
+}
+\item \code{distance}: \code{total}, \code{relative} and \code{spectral}, as in "Distance from the
+input".
 \item \code{filled}: a data frame with one row per filled element and the columns
-\code{row}, \code{col}, \code{filled}, \code{result}, \code{lower} and \code{upper}, as in "Filled
-elements". \code{NULL} when the matrix had no missing elements.
-\item \code{fixed}: the number of off-diagonal elements that were kept fixed,
-counting each pair of traits once; see \code{fixed} in the result of
-\code{\link[=bend]{bend()}}.
+\code{row}, \code{col}, \code{filled}, \code{result}, \code{lower} and \code{upper}. \code{NULL} without
+filled elements.
+\item \code{fixed}: the number of off-diagonal elements that were kept fixed.
 }
 
 \code{print()} returns \code{x} invisibly.
 }
 \description{
-Summarises how much \code{\link[=bend]{bend()}} changed the matrix, with deviation statistics
-comparing the result to the input, the location of the largest change, the
-change in the variances, the distance of the result from the input, and the
-smallest eigenvalue and condition number before and after bending.
+Summarises how much \code{\link[=bend]{bend()}} changed the matrix. It gives the average and
+largest change of the elements, the change in the variances, the distance
+between the result and the input, and the smallest eigenvalue and condition
+number before and after bending. With \code{se}, it also compares the changes with
+the standard errors.
 }
 \section{Deviation statistics}{
 
 
-The statistics are computed over the upper triangle of the matrix, with the
-diagonal for a (co)variance matrix and without it for a correlation matrix,
-whose unit diagonal doesn't change.
+The changes are taken over the upper triangle, because the two triangles are
+the same. The diagonal is included for a (co)variance matrix only.
 \itemize{
-\item \code{aad}: the mean absolute deviation, printed as \code{mean}. It is the average of
-\eqn{|b_{ij} - a_{ij}|}, where \eqn{a} is the input and \eqn{b} the
-result.
-\item \code{rmsd}: the root mean squared deviation, printed as \code{rms}. It is the square
-root of the average of \eqn{(b_{ij} - a_{ij})^2}, and weighs large changes
-more than \code{aad}.
-\item \code{max_change}: the largest absolute change, printed as \code{largest}, with its
-\code{row} and \code{col}
-(names when the matrix has dimnames, indices otherwise). When several
-elements change by the same amount, up to rounding, the first one in
-column-major order is reported.
+\item \code{aad}, printed as \code{mean}: the average absolute change.
+\item \code{rmsd}, printed as \code{rms}: the root mean square of the changes, which weighs
+large changes more.
+\item \code{max_change}, printed as \code{largest}: the largest absolute change, with its
+\code{row} and \code{col}. If several elements change by the same amount, it is the
+first one.
 }
 
-For a (co)variance matrix the same statistics are also computed on the
-correlation scale, comparing \code{cov2cor()} of the input and of the result over
-the upper triangle without the diagonal. Changes on this scale are easier to
-interpret for genetic parameters, as changes in (genetic) correlations, and
-are comparable across traits measured in different units. They need positive
-variances, so they are \code{NULL} if a diagonal element of the input or the
-result isn't positive.
+For a (co)variance matrix the statistics are also computed for the implied
+correlations, which can be compared between traits with different units. That
+needs positive variances.
 }
 
 \section{Changes in variances}{
 
 
-For a (co)variance matrix, how much the variance of each trait changed,
-relative to the input. Traits can be measured in different units, so
-absolute changes can't be compared between them, but relative changes can.
-The print method shows the mean absolute relative change and the largest
-one, with the trait it belongs to. \code{variances} holds the variances before
-and after bending and the relative change of every trait.
-
-A correlation matrix has no variances to report, because they are all 1.
-Nor is there a relative change when a variance of the input isn't positive.
-\code{variances} is \code{NULL} in both cases.
-
-\code{vignette("covariance-or-correlation")} uses it to compare bending a
-covariance matrix with bending its correlation matrix.
+For a (co)variance matrix, \code{variances} has the change in the variance of each
+trait, relative to the input. The printed summary shows the average and the
+largest one, without their signs. \code{vignette("covariance-or-correlation")}
+uses them to compare bending a covariance matrix with bending its correlation
+matrix.
 }
 
 \section{Changes relative to the standard errors}{
 
 
 A change of 0.1 matters when the standard error of an estimate is 0.02, and
-hardly when it is 0.3. With \code{se}, the summary divides the absolute change of
-each element by its standard error, over the same elements as the deviation
-statistics. It reports how many elements changed by more than 1 and by more
-than 2 standard errors, the root mean square of the changes in standard
-errors, and the largest one. Look at all of them, because weighting by the standard errors can lower the largest change
-and still raise the number of elements that change by more than 2 standard
-errors, as it does for \code{RG}.
+hardly when it is 0.3. With \code{se}, the change of each element is divided by
+its standard error. The summary has the number of elements that changed by
+more than 1 and more than 2 standard errors, the root mean square of the
+changes in standard errors, and the largest one. Look at all of them, because
+weighting can lower the largest change and still raise the number of elements
+that change by more than 2 standard errors, as it does for \code{RG}.
 
-The standard errors must be on the scale of the matrix that was bent. For a
-(co)variance matrix they are those of the variances and covariances, not of
-the correlations.
+For a (co)variance matrix, give the standard errors of the variances and
+covariances. They can be \code{NA} at the filled elements, and on the diagonal for
+a correlation matrix. If \code{se} and the matrix both have row and column names,
+they are matched by name, otherwise by position.
 
 Elements with a standard error of 0 are counted on their own, because their
-change can't be divided by it. A 0 often comes from rounding, so a small
-change of such an element needn't be a problem.
+change can't be divided by it.
 
-\code{se} doesn't have to be the weights of the bend. It works in the same way
-for a bend without weights, or one weighted by numbers of records.
+\code{se} doesn't have to be what weighted the bend. It works in the same way for
+a bend without weights.
 }
 
 \section{Distance from the input}{
 
 
-The deviation statistics compare element with element. These measure the
-distance of the result from the input as one quantity, by what the change
-does to the variance of a combination \code{x} of the traits, such as a selection
-index. With \eqn{\Delta} the result minus the input, that variance changes
-by
-
-\deqn{x'\Delta x = \sum_i \Delta_{ii} x_i^2 +
-  2 \sum_{i<j} \Delta_{ij} x_i x_j.}{x' D x = sum_i D[i,i] x[i]^2 +
-  2 sum_(i<j) D[i,j] x[i] x[j].}
-
-A covariance enters twice, as in \eqn{Var(a + b) = Var(a) + Var(b) +
-2 Cov(a, b)}{Var(a + b) = Var(a) + Var(b) + 2 Cov(a, b)}, and the distances
-weigh it the same way.
+These measure the change of the matrix as a whole. \eqn{\Delta}{D} is the
+result minus the input.
 \itemize{
-\item \code{total}: the size of the change over all elements, the Frobenius norm
-\eqn{\|\Delta\|_F = \sqrt{\sum \Delta_{ij}^2}}{sqrt(sum(D^2))}. It is the
-same quantity as the \code{distance} column of the iteration trace of
-\code{\link[=bend]{bend()}}.
-\item \code{relative}: \code{total} as a fraction of the same measure of the input. It is
-unit-free, so it can be compared across matrices. A value of 0.02 means the
-matrix changed by 2\%. For a correlation matrix the unchanging unit
-diagonal adds to the size of the input, so \code{relative} is smaller than the
-relative change of the correlations alone; use \code{aad} and \code{rmsd} for those.
-\item \code{spectral}: the largest change in variance that a combination of traits of
-unit length can experience, the spectral norm \eqn{\|\Delta\|_2}{||D||_2},
-the largest absolute eigenvalue of \eqn{\Delta}{D}. It is never larger
-than \code{total}, and the closer it is to \code{total}, the more the change is
-concentrated in a single direction. For any combination \code{x}, the variance
-changes by at most \code{spectral} times \eqn{\|x\|^2}{sum(x^2)}. For
-unweighted \code{\link[=method_jorjani]{method_jorjani()}} on a (co)variance matrix it is about the
-size of the most negative eigenvalue of the input.
+\item \code{total}: the Frobenius norm of the change, \eqn{\sqrt{\sum
+  \Delta_{ij}^2}}{sqrt(sum(D^2))}, over both triangles. It is the last
+\code{distance} in the iteration trace; see \link{bend-result}.
+\item \code{relative}: \code{total} as a fraction of the Frobenius norm of the input. A
+value of 0.02 means that the matrix changed by 2\%. For a correlation matrix
+the unit diagonal is part of the input, so \code{relative} is smaller than the
+relative change of the correlations alone.
+\item \code{spectral}: the spectral norm of the change, its largest absolute
+eigenvalue. It limits how much bending changes the variance of a
+combination of traits, such as a selection index. For a combination with
+coefficients \eqn{x}, that variance changes by at most \code{spectral} times
+\eqn{\sum x_i^2}{sum(x^2)}. It is never larger than \code{total}, and the closer
+the two are, the more the change is concentrated in one direction.
 }
 }
 
 \section{Filled elements}{
 
 
-When \code{\link[=bend]{bend()}} filled missing elements of the matrix, "the input" in all of
-the above is the filled matrix, \code{filled} in the result of \code{\link[=bend]{bend()}}, and the
-filled elements are left out of the deviation statistics, of the changes
-relative to the standard errors, and of the distances, where their change
-counts as 0. A filled value is an
-assumption, so its change isn't a change of an estimate. The eigenvalues
-\code{before} are those of the filled matrix.
+If \code{\link[=bend]{bend()}} filled missing elements, the result is compared with the filled
+matrix. A filled value isn't an estimate, so the filled elements are left out
+of all changes and distances.
 
-The filled elements are reported on their own, as correlations, also for a
-(co)variance matrix. The report gives the value each was filled with, its
-value after bending, and the bounds that the known correlations of the input
-put on it (see \code{\link[=correlation_bounds]{correlation_bounds()}}). A result outside the bounds isn't an
-error, because bending also moved the known correlations that the bounds come
-from. The print method shows the first ten filled elements.
+They are reported on their own, as correlations, with the value they were
+filled with, their value after bending, and the bounds that the known
+correlations put on them (see \code{\link[=correlation_bounds]{correlation_bounds()}}). A result outside the
+bounds isn't an error, because bending also changed the known correlations.
+The first ten are printed.
 }
 
 \examples{

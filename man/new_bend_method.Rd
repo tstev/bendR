@@ -97,6 +97,7 @@ bend(RG, method = method_clip())
 }
 \seealso{
 Other extending bendR:
+\code{\link{bendR-conditions}},
 \code{\link{bendR-extending}},
 \code{\link[=new_fill_method]{new_fill_method()}},
 \code{\link[=new_weight_method]{new_weight_method()}},

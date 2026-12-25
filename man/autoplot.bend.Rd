@@ -41,8 +41,8 @@ when both have names. For a (co)variance matrix they are those of the
 \item{...}{Must be empty.}
 }
 \value{
-A ggplot object, which you can change further. As with any ggplot, use
-\code{print()} to draw it inside a loop or a function.
+A ggplot object, which you can change further. As with any ggplot,
+use \code{print()} to draw it inside a loop or a function.
 }
 \description{
 Shows how \code{\link[=bend]{bend()}} changed a matrix, as heat maps of the input, the result
@@ -92,10 +92,11 @@ The numbers are those of \code{\link[=summary.bend]{summary(object, se = )}}, an
 means the same. Elements with a standard error of 0 have a grey marker at the
 left edge, and filled elements are left out.
 
-A (co)variance matrix is shown with its variances. The change and the standard
-error of each element are both divided by the product of the standard
-deviations of its two traits in the input, so that traits with different units
-fit in one plot. That doesn't affect the change in standard errors.
+A (co)variance matrix is shown with its variances. The change and the
+standard error of each element are both divided by the product of the
+standard deviations of its two traits in the input, so that traits with
+different units fit in one plot. That doesn't affect the change in standard
+errors.
 }
 
 \section{Changes in the variances}{
@@ -109,8 +110,8 @@ the variances before and after bending are printed next to the bars, for at
 most 30 traits.
 
 There is no percentage for a trait whose variance in the input isn't
-positive. It comes first, without a bar. A correlation matrix has no variances
-to plot.
+positive. It comes first, without a bar. A correlation matrix has no
+variances to plot.
 }
 
 \section{Eigenvalue plot}{

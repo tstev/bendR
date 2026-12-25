@@ -13,18 +13,16 @@ weights_hadamard(
 )
 }
 \arguments{
-\item{multipliers}{How far each element moves towards the target: a
-symmetric non-negative matrix the size of the matrix being bent. 0 keeps
-an element and 1 moves it fully. With \code{scale = FALSE} the values must be
-at most 1.}
+\item{multipliers}{A symmetric matrix the size of the matrix being bent, with
+how far each element moves towards the target. 0 keeps an element and 1
+moves it fully.}
 
-\item{n}{The number of records (or another measure of reliability) behind
-each element, as in \insertCite{jorjani2003;textual}{bendR}: a symmetric
-matrix the size of the matrix being bent, positive except on the diagonal
-for a correlation matrix.}
+\item{n}{A symmetric matrix the size of the matrix being bent, with the
+number of records behind each element, or another measure of reliability.}
 
-\item{se}{The standard error of each element: a symmetric non-negative
-matrix the size of the matrix being bent.}
+\item{se}{A symmetric matrix the size of the matrix being bent, with the
+standard error of each element. An element with a standard error of 0 keeps
+its value.}
 
 \item{scale}{If \code{TRUE}, divide the multipliers by their largest value.}
 
@@ -40,45 +38,39 @@ when bending, as described by \insertCite{jorjani2003;textual}{bendR}.
 Supply exactly one of \code{multipliers}, \code{n} or \code{se}.
 }
 \details{
-For all three, when the matrix and \code{mat} both have row and column names,
-\code{\link[=bend]{bend()}} matches them by name, otherwise by position. For a correlation
-matrix the diagonal is never changed, so the diagonal of \code{n} or \code{se} isn't
-used.
+The matrix you give and the matrix being bent are matched by their row and
+column names if both have them, otherwise by position. For a correlation
+matrix the diagonal isn't used, because it never changes.
 }
 \section{How the multipliers work}{
 
 
-Each iteration computes \eqn{M - (M - T) \odot W}, where \eqn{M} is the
-current matrix, \eqn{T} the target proposed by the bend method, \eqn{W} the
-matrix of multipliers and \eqn{\odot} the element-wise (Hadamard) product. A
-multiplier is the fraction of the way an element moves towards the target. A
-multiplier of 0 keeps it unchanged, and 1 moves it fully to the target.
+In each iteration an element moves a fraction of the way from its current
+value to the target of the bend method. That fraction is its \emph{multiplier}.
+The next matrix is \eqn{M - (M - T) \odot W}, where \eqn{M} is the current
+matrix, \eqn{T} the target, \eqn{W} the matrix of multipliers and \eqn{\odot}
+the element-wise (Hadamard) product.
 
-The multipliers are proportional to the sampling variance of each element,
-so a less reliable element has a larger multiplier and moves more. They
-are not reliabilities, which would be larger for more reliable elements.
-From \code{n} the multipliers are \eqn{1 / n}; from \code{se} they are the sampling
-variances, \eqn{se^2}.
+A less reliable element has a larger multiplier, proportional to its sampling
+variance. The multipliers are \eqn{1 / n} from \code{n} and \eqn{se^2} from \code{se}.
 
-With \code{scale = TRUE} (the default) the multipliers are divided by their
-largest value, so the least reliable element moves fully to the target.
-Only the ratios between multipliers carry information about reliability,
-and scaling speeds up convergence. With \code{scale = FALSE} the multipliers are
-used as they are, for example 0.5 everywhere to move halfway. They must
-then be at most 1.
+With \code{scale = TRUE}, the multipliers are divided by the largest one, so the
+least reliable element moves fully to the target. Only the ratios between
+multipliers say something about reliability, and scaling speeds up
+convergence. With \code{scale = FALSE} they are used as they are and must be at
+most 1.
 }
 
 \section{Outlying weights}{
 
 
-Because the multipliers are scaled by their largest value, one outlying
-value can freeze all other elements. In the package data \code{RG_SE}, the
-median standard error of the genetic correlations is 0.07. If one of them
-were 24.1, a meaningless value for a correlation, a typical element would
-get a multiplier of \eqn{0.07^2 / 24.1^2 \approx 8 \times 10^{-6}} and
-barely move. Bending doesn't converge even in 300,000 iterations, so with
-the default \code{max_iter} \code{\link[=bend]{bend()}} stops and warns that an outlying weight may
-dominate the scaling.
+Because the multipliers are divided by the largest one, one outlying standard
+error can freeze all other elements. The median standard error in \code{RG_SE} is
+0.07. If one of them were 24.1, a meaningless value for a correlation, a
+typical element would get a multiplier of
+\eqn{0.07^2 / 24.1^2 \approx 8 \times 10^{-6}}{0.07^2 / 24.1^2 = 8e-6} and
+barely move. \code{\link[=bend]{bend()}} then doesn't converge, and its warning says that one
+very large weight may dominate the scaling.
 
 Decide what an outlying standard error means, and handle it explicitly. If
 the estimate comes from very little data, cap its standard error at a
@@ -90,36 +82,31 @@ matrix, not only the number of iterations.
 \section{Standard errors of 0}{
 
 
-A standard error of 0 gives a multiplier of 0, so the element doesn't move
-at all. That is right for an element that is known exactly, but standard
-errors of 0 usually come from rounding. Bending must still make the matrix
-positive-definite, so the elements that can't move push all the change
-onto the others. In the package data \code{RP_SE}, rounded to two decimals, 30
-of the 91 standard errors are 0.00. Weighted with them, one correlation of
-\code{RP} changes by 0.13, against 0.03 without weights, and bending needs 1,249
-iterations instead of 104 when they are floored at 0.005.
+An element with a standard error of 0 doesn't move, so the other elements
+take all the change. That is right for an element that is known exactly, but
+a 0 often comes from rounding. In \code{RP_SE}, rounded to two decimals, 30 of the
+91 standard errors are 0.00. Weighted with them, one correlation of \code{RP}
+changes by
+0.13, against 0.03 without weights.
 
 A standard error printed as 0.00 lies between 0 and 0.005. When standard
 errors of 0 come from rounding, floor them at half the rounding unit, for
 example \code{pmax(se, 0.005)} for two decimals, and report that choice.
 
-\code{\link[=bend]{bend()}} gives a message when elements won't move, and \code{print()} and
-\link[=summary.bend]{summary()} of the result say how many stayed fixed.
+\code{\link[=bend]{bend()}} says how many elements won't move.
 }
 
 \section{Filled elements}{
 
 
-Filled elements (see \code{\link[=fill_missing]{fill_missing()}}) usually have no number of records
-or standard error. They get the multiplier \code{fill_multiplier}, whatever
-\code{multipliers}, \code{n} or \code{se} has there, which may be \code{NA} at those elements
-and only there. They are left out of the scaling by the largest
-multiplier.
+An element that was missing and has been filled (see \code{\link[=fill_missing]{fill_missing()}})
+usually has no number of records or standard error, so its value in the
+matrix you give isn't used and can be \code{NA}. It gets the multiplier
+\code{fill_multiplier} instead.
 
-With the default, \code{fill_multiplier = 1}, a filled element moves fully to
-the target, like the least reliable estimate. Use a lower value for a fill
-you trust more, such as a published estimate given with \code{\link[=fill_value]{fill_value()}}; 0
-keeps it as it was filled.
+With the default of 1 it moves fully to the target, like the least reliable
+estimate. Use a lower value for a fill you trust more, such as a published
+estimate given with \code{\link[=fill_value]{fill_value()}}. With 0 it stays as it was filled.
 }
 
 \examples{

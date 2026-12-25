@@ -7,21 +7,15 @@
 method_weighted_nearest(se, eps = 1e-04, conv_tol = 1e-08)
 }
 \arguments{
-\item{se}{The standard error of each element, on the scale of the matrix
-being bent: of the correlations for a correlation matrix, and of the
-covariances for a covariance matrix. A symmetric non-negative matrix of the
-same size. If both have row and column names they are matched by name,
-otherwise by position. For a covariance matrix the diagonal has the standard
-errors of the variances, or 0 to keep them. For a correlation matrix it
-isn't used. See "Fixed and missing elements" for 0 and \code{NA}.}
+\item{se}{The standard errors, a symmetric matrix the size of the matrix
+being bent and on its scale. An element with a standard error of 0 keeps
+its value. See "Standard errors".}
 
-\item{eps}{The floor for the eigenvalues of the result on the
-correlation scale, a number between 0 and 1. It must be above
-\code{bend_control(tol = )}, or the result isn't positive-definite by the rule
-of \code{\link[=bend]{bend()}}.}
+\item{eps}{The floor for the eigenvalues of the result on the correlation
+scale, a number between 0 and 1. It must be above \code{bend_control(tol = )}.}
 
-\item{conv_tol}{The convergence tolerance, on the correlation scale. A
-positive number of at most 1.}
+\item{conv_tol}{The convergence tolerance on the correlation scale, a number
+between 0 and 1.}
 }
 \value{
 An object of class \code{bendR_method}.
@@ -33,12 +27,52 @@ error changes less than one with a large standard error. The idea comes from
 \insertCite{henshall2002;textual}{bendR}; see "Origin".
 }
 \details{
-Like \code{\link[=method_higham]{method_higham()}}, it doesn't stop at the first positive-definite
-matrix but runs until the matrix no longer changes, because only then is it
-the closest one. If all correlations have the same standard error, the two
-give the same correlation matrix. The standard errors belong to the method, so
-use it with the default \code{weights = weights_none()}.
+Like \code{\link[=method_higham]{method_higham()}}, it doesn't stop at the first positive-definite matrix
+but runs until the matrix no longer changes, because only then is it the
+closest one. If all correlations have the same standard error, the two give
+the same correlation matrix. The standard errors belong to the method, so use
+it without \code{weights}.
 }
+\section{Standard errors}{
+
+\itemize{
+\item For a correlation matrix, give the standard errors of the correlations. The
+diagonal isn't used.
+\item For a covariance matrix, give those of the covariances, with those of the
+variances on the diagonal. The variances can change as far as their
+standard errors allow. A diagonal of 0 keeps them.
+\item An element with a standard error of 0 keeps its value, and \code{\link[=bend]{bend()}} says
+how many covariances or correlations that are. If such elements contradict
+each other, no positive-definite matrix has them all, and \code{\link[=bend]{bend()}} doesn't
+converge.
+\item An element that was missing and has been filled has no estimate, so it can
+take any value. Its standard error isn't used and can be \code{NA}.
+}
+
+If \code{se} and the matrix both have row and column names, they are matched by
+name, otherwise by position.
+
+A standard error printed as 0.00 lies between 0 and 0.005. When standard
+errors of 0 come from rounding, floor them at half the rounding unit, for
+example \code{pmax(se, 0.005)} for two decimals, and report that choice.
+}
+
+\section{Covariance matrices}{
+
+
+A correlation can also change because its variances do. This is strongest for
+a precise covariance between traits with imprecise variances.
+
+The method works on the matrix divided by the standard deviations of the
+estimates, so the units of the traits don't matter. The variances must be
+positive.
+
+If you have correlations and variances separately, combine them with
+\code{\link[=cor2cov]{cor2cov()}}, and multiply the standard errors of the correlations by the
+standard deviations of the two traits, as in the examples. To keep the
+variances, you can also bend the correlation matrix and convert the result.
+}
+
 \section{Algorithm}{
 
 
@@ -48,22 +82,19 @@ the matrix \eqn{x} with the smallest
 \deqn{\sum_{i \ge j} (x_{ij} - a_{ij})^2 / s_{ij}^2}{sum((x - a)^2 / s^2)}
 
 of all matrices with eigenvalues of at least \code{eps}, and with a unit diagonal
-for a correlation matrix. Each estimate counts once. If every element has a
-standard error, there is only one such matrix.
+for a correlation matrix. If every element has a standard error, there is
+only one such matrix.
 
 The method finds it with the alternating direction method of multipliers
-\insertCite{boyd2011}{bendR}. One iteration of \code{\link[=bend]{bend()}} is one iteration of
-that algorithm. It floors the eigenvalues at \code{eps}, and then moves each
-element to a weighted mean of its estimate and its value in the floored
-matrix. It also keeps track of the difference between the two, so that they
-become equal. A matrix on the way can already be positive-definite, but it
-isn't the closest one yet.
+\insertCite{boyd2011}{bendR}. Each iteration floors the eigenvalues at \code{eps},
+and then moves each element to a weighted mean of its estimate and its value
+in the floored matrix. It also keeps track of the difference between the two,
+so that they become equal.
 
 Rounding with \code{bend_control(digits = )} or capping with
 \code{bend_control(max_correlation = )} changes the matrix after the method has
-calculated it, so the result is then no longer exactly the closest matrix.
-The method doesn't know the cap, so a capped matrix may not become
-positive-definite.
+calculated it, so the result is then no longer exactly the closest matrix,
+and a capped matrix may not become positive-definite.
 }
 
 \section{Origin}{
@@ -78,58 +109,14 @@ It is part of PDMATRIX, which is available from
 \code{method_weighted_nearest()} is a separate implementation of that idea and
 doesn't use the code of FLBEND. The results differ, because:
 \itemize{
-\item FLBEND always measures the distance on the covariances and variances, also
-when the input has correlations. \code{method_weighted_nearest()} measures it on
-the scale of the matrix it is given.
+\item FLBEND always measures the distance on the variances and covariances.
+\code{method_weighted_nearest()} measures it on the scale of the matrix it is
+given.
 \item FLBEND searches at random, so its result depends on the seeds of the random
-numbers and is near the smallest distance. \code{method_weighted_nearest()}
-always gives the same result, at the smallest distance.
-\item The floor \code{eps} is an addition of bendR, and so is the treatment of fixed
-and missing elements.
+numbers. \code{method_weighted_nearest()} always gives the same result.
+\item The floor \code{eps} and the treatment of fixed and missing elements are
+additions of bendR.
 }
-}
-
-\section{Covariance matrices}{
-
-
-The variances are estimates as well, so they can change, as far as their
-standard errors allow. To keep them, set the diagonal of \code{se} to 0. The method
-then bends the correlations, with the standard error of a covariance divided
-by the standard deviations of the two traits.
-
-If the variances can change, a correlation can also change because its
-variances do. This is strongest for a precise covariance between traits with
-imprecise variances.
-
-The floor \code{eps} applies to the matrix after dividing it by the standard
-deviations of the estimates. Measuring a trait in other units therefore
-doesn't change how the matrix is bent. The variances must be positive.
-
-If you have correlations and variances separately, combine them with
-\code{\link[=cor2cov]{cor2cov()}}, and multiply the standard errors of the correlations by the
-standard deviations of the two traits, as in the examples. To keep the
-variances, you can also bend the correlation matrix and convert the result
-with \code{\link[=cor2cov]{cor2cov()}}.
-}
-
-\section{Fixed and missing elements}{
-
-\itemize{
-\item An element with a standard error of 0 keeps its value. \code{\link[=bend]{bend()}} gives a
-message when that is a covariance or correlation, and \code{print()} and
-\link[=summary.bend]{summary()} of the result say how many stayed fixed. If the
-elements with a standard error of 0 contradict each other, no
-positive-definite matrix has them all, and \code{\link[=bend]{bend()}} warns that it hasn't
-converged.
-\item A missing element that was filled with \code{bend(fill = )} has no estimate, so
-it doesn't count in the distance and can take any value. Its standard error
-isn't used and can be \code{NA}. The filled value is only where the search
-starts.
-}
-
-A standard error printed as 0.00 lies between 0 and 0.005. When standard
-errors of 0 come from rounding, floor them at half the rounding unit, for
-example \code{pmax(se, 0.005)} for two decimals, and report that choice.
 }
 
 \examples{

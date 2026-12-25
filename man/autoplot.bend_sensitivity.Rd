@@ -12,25 +12,25 @@
 \arguments{
 \item{object, x}{The result of \code{\link[=bend_sensitivity]{bend_sensitivity()}}.}
 
-\item{n}{The number of pairs of traits to show, by default 15. Make the figure
-taller for many more than that. It can't be used with \code{bend}.}
+\item{n}{The number of pairs of traits to show, by default 15. Make the
+figure taller for many more than that. It can't be used with \code{bend}.}
 
 \item{bend}{The number of a bend, as in \code{bends} of the result and in
-\code{\link[=summary.bend_sensitivity]{summary()}}, to plot only that one. \code{NULL}, the
-default, shows the ranges over all bends.}
+\code{\link[=summary.bend_sensitivity]{summary()}}, to plot only that one. \code{NULL},
+the default, shows the ranges over all bends.}
 
 \item{...}{With \code{bend}, the arguments of \code{\link[=autoplot.bend]{autoplot()}} of a
 \code{\link[=bend]{bend()}} result, such as \code{type} and \code{se}. Otherwise it must be empty.}
 }
 \value{
-A ggplot object, which you can change further. As with any ggplot, use
-\code{print()} to draw it inside a loop or a function.
+A ggplot object, which you can change further. As with any ggplot,
+use \code{print()} to draw it inside a loop or a function.
 }
 \description{
 Shows the range of each correlation over the bends of \code{\link[=bend_sensitivity]{bend_sensitivity()}},
 for the correlations that depend most on the choices, or, with \code{bend}, how
-one of the bends changed the matrix. \code{autoplot()} and \code{plot()} do the same, and
-need the ggplot2 package.
+one of the bends changed the matrix. \code{autoplot()} and \code{plot()} do the same,
+and need the ggplot2 package.
 }
 \details{
 Each row is a pair of traits, the widest range first. The bar runs from the
@@ -40,8 +40,8 @@ and the triangle is the one in the input. An element that was missing has no
 value in the input, so it has no triangle, and its label says "(filled)".
 
 A (co)variance matrix is shown as correlations. The ranges are those of
-\code{range$all} in the result. To see which choice a correlation depends on, print
-the result, or look at the other matrices in \code{range}.
+\code{range$all} in the result. To see which choice a correlation depends on,
+print the result, or look at the other matrices in \code{range}.
 
 The ranges don't say which bend to use. Compare the bends with
 \code{\link[=summary.bend_sensitivity]{summary()}}, and look at one of them with

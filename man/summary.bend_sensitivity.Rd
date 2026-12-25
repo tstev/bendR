@@ -12,11 +12,9 @@
 \arguments{
 \item{object}{The result of \code{\link[=bend_sensitivity]{bend_sensitivity()}}.}
 
-\item{se}{The standard error of each element, to compare the changes with: a
-symmetric non-negative matrix the size of the bent matrix. When both have
-row and column names they are matched by name, otherwise by position. It
-may be \code{NA} at the filled elements. The diagonal isn't used for a
-correlation matrix. \code{NULL}, the default, leaves the comparison out.}
+\item{se}{The standard errors to compare the changes with, a symmetric matrix
+the size of the bent matrix and on its scale. \code{NULL}, the default, leaves
+the comparison out. See "Changes relative to the standard errors".}
 
 \item{...}{Must be empty for \code{summary()}, and isn't used by \code{print()}.}
 
@@ -28,9 +26,9 @@ correlation matrix. \code{NULL}, the default, leaves the comparison out.}
 }
 \value{
 \code{summary()} returns an object of class \code{summary.bend_sensitivity}: a
-list with \code{dim}, the dimensions of the matrix, and \code{type} and \code{varied} as in
-the result of \code{\link[=bend_sensitivity]{bend_sensitivity()}}, and \code{bends}, a data frame with one row
-per bend and the columns
+list with \code{dim}, the dimensions of the matrix, and \code{type} and \code{varied} as
+in the result of \code{\link[=bend_sensitivity]{bend_sensitivity()}}, and \code{bends}, a data frame with one
+row per bend and the columns
 \itemize{
 \item \code{bend}: its number.
 \item \code{method}, \code{weights}, \code{fill}, \code{control}, \code{converged}, \code{iterations}: as in
@@ -42,16 +40,16 @@ input, printed as \code{change}; see "Distance from the input" in
 (co)variance matrix, printed as \code{largest}.
 \item \code{max_variance_change}: for a (co)variance matrix, the largest absolute
 change of a variance, relative to the input, printed as \code{variance}.
-\item \code{se_rmsd}, \code{se_over_2}, \code{se_max_change}: with \code{se}, the root mean square of
-the changes in standard errors, the number of elements that changed by
+\item \code{se_rmsd}, \code{se_over_2}, \code{se_max_change}: with \code{se}, the root mean square
+of the changes in standard errors, the number of elements that changed by
 more than 2 standard errors, and the largest change in standard errors,
 printed as \verb{rms SE}, \verb{> 2 SE} and \verb{max SE}.
 \item \code{condition}: the condition number, \code{NA} for a matrix that isn't
 positive-definite.
 }
 
-Filled elements are left out of all changes. A value that doesn't exist, such
-as a correlation of a trait without a positive variance, is \code{NA}.
+Filled elements are left out of all changes. A value that doesn't exist,
+such as a correlation of a trait without a positive variance, is \code{NA}.
 
 \code{print()} returns \code{x} invisibly.
 }
@@ -71,21 +69,22 @@ marked.
 element alike. \code{\link[=method_higham]{method_higham()}} finds the nearest correlation matrix in
 this sense, and weighted bends are further away, because they move the
 imprecise elements more to spare the precise ones.
-\item The changes in standard errors count a change of a precise element more than
-the same change of an imprecise one. \code{\link[=method_weighted_nearest]{method_weighted_nearest()}} finds the
-nearest matrix in this sense.
+\item The changes in standard errors count a change of a precise element more
+than the same change of an imprecise one. \code{\link[=method_weighted_nearest]{method_weighted_nearest()}} finds
+the nearest matrix in this sense.
 \insertCite{nilforooshan2020;textual}{bendR} compares bending methods on
 distances of both kinds, and uses the weighted ones for weighted bending.
 \item The condition number is lower when \code{eps} of the bend method is higher, but
 then the matrix moves further. Give all bends the same limit with
-\code{bend_control(max_condition = )} to compare their distances fairly. See \code{vignette("condition-number")}.
+\code{bend_control(max_condition = )} to compare their distances fairly. See
+\code{vignette("condition-number")}.
 }
 
 All distances are from the input, which has errors of its own. They don't say
 which bend is closest to the true matrix.
 
-\code{bends} in the result is a data frame, so you can filter and sort the bends by
-your own criteria; see the examples. Then look at one of them with
+\code{bends} in the result is a data frame, so you can filter and sort the bends
+by your own criteria; see the examples. Then look at one of them with
 \code{\link[=plot.bend_sensitivity]{plot(sens, bend = )}}, or take its \code{\link[=bend]{bend()}} result
 from \code{sens$results}.
 }

@@ -44,15 +44,15 @@ Combined with a weight method such as \code{\link[=weights_hadamard]{weights_had
 rarely converges. Use \code{\link[=method_jorjani]{method_jorjani()}} or \code{\link[=method_scaled_clip]{method_scaled_clip()}} instead;
 \code{vignette("bendR")} shows an example.
 
-With weights, each step moves the matrix only part of the way to the
-target, and this method replaces a negative eigenvalue by a value that
-shrinks with the square of that eigenvalue. The smaller the negative eigenvalue gets, the
-less a step moves it. It approaches 0 from below but never crosses it, so
-the iteration stalls and \code{\link[=bend]{bend()}} warns. In a simulation of 2000 realistic
+With weights, each step moves the matrix only part of the way to the target,
+and this method replaces a negative eigenvalue by a value that shrinks with
+the square of that eigenvalue. The smaller the negative eigenvalue gets, the
+less a step moves it. It approaches 0 from below but never crosses it, so the
+iteration stalls and \code{\link[=bend]{bend()}} warns. In a simulation of 2000 realistic
 matrices, 0.75\% of weighted runs converged, against 100\% for weighted
-\code{\link[=method_jorjani]{method_jorjani()}}. The mbend package reports convergence because it sets
-the remaining negative eigenvalues to a small positive value, but its
-results then have a median condition number of about \eqn{10^8}.
+\code{\link[=method_jorjani]{method_jorjani()}}. The mbend package reports convergence because it sets the
+remaining negative eigenvalues to a small positive value, but its results
+then have a median condition number of about \eqn{10^8}.
 }
 
 \section{Algorithm}{

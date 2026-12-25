@@ -2,8 +2,8 @@
 #'
 #' Shows the range of each correlation over the bends of [bend_sensitivity()],
 #' for the correlations that depend most on the choices, or, with `bend`, how
-#' one of the bends changed the matrix. `autoplot()` and `plot()` do the same, and
-#' need the ggplot2 package.
+#' one of the bends changed the matrix. `autoplot()` and `plot()` do the same,
+#' and need the ggplot2 package.
 #'
 #' Each row is a pair of traits, the widest range first. The bar runs from the
 #' lowest to the highest correlation over all bends. The circle is the
@@ -12,24 +12,24 @@
 #' value in the input, so it has no triangle, and its label says "(filled)".
 #'
 #' A (co)variance matrix is shown as correlations. The ranges are those of
-#' `range$all` in the result. To see which choice a correlation depends on, print
-#' the result, or look at the other matrices in `range`.
+#' `range$all` in the result. To see which choice a correlation depends on,
+#' print the result, or look at the other matrices in `range`.
 #'
 #' The ranges don't say which bend to use. Compare the bends with
 #' [`summary()`][summary.bend_sensitivity()], and look at one of them with
 #' `bend`.
 #'
 #' @param object,x The result of [bend_sensitivity()].
-#' @param n The number of pairs of traits to show, by default 15. Make the figure
-#'   taller for many more than that. It can't be used with `bend`.
+#' @param n The number of pairs of traits to show, by default 15. Make the
+#'   figure taller for many more than that. It can't be used with `bend`.
 #' @param bend The number of a bend, as in `bends` of the result and in
-#'   [`summary()`][summary.bend_sensitivity()], to plot only that one. `NULL`, the
-#'   default, shows the ranges over all bends.
+#'   [`summary()`][summary.bend_sensitivity()], to plot only that one. `NULL`,
+#'   the default, shows the ranges over all bends.
 #' @param ... With `bend`, the arguments of [`autoplot()`][autoplot.bend()] of a
 #'   [bend()] result, such as `type` and `se`. Otherwise it must be empty.
 #'
-#' @return A ggplot object, which you can change further. As with any ggplot, use
-#'   `print()` to draw it inside a loop or a function.
+#' @return A ggplot object, which you can change further. As with any ggplot,
+#'   use `print()` to draw it inside a loop or a function.
 #'
 #' @family bending functions
 #' @seealso [`tidy()`][tidy.bend_sensitivity()] for the correlations in every

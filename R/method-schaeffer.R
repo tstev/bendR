@@ -28,15 +28,15 @@
 #' rarely converges. Use [method_jorjani()] or [method_scaled_clip()] instead;
 #' `vignette("bendR")` shows an example.
 #'
-#' With weights, each step moves the matrix only part of the way to the
-#' target, and this method replaces a negative eigenvalue by a value that
-#' shrinks with the square of that eigenvalue. The smaller the negative eigenvalue gets, the
-#' less a step moves it. It approaches 0 from below but never crosses it, so
-#' the iteration stalls and [bend()] warns. In a simulation of 2000 realistic
+#' With weights, each step moves the matrix only part of the way to the target,
+#' and this method replaces a negative eigenvalue by a value that shrinks with
+#' the square of that eigenvalue. The smaller the negative eigenvalue gets, the
+#' less a step moves it. It approaches 0 from below but never crosses it, so the
+#' iteration stalls and [bend()] warns. In a simulation of 2000 realistic
 #' matrices, 0.75% of weighted runs converged, against 100% for weighted
-#' [method_jorjani()]. The mbend package reports convergence because it sets
-#' the remaining negative eigenvalues to a small positive value, but its
-#' results then have a median condition number of about \eqn{10^8}.
+#' [method_jorjani()]. The mbend package reports convergence because it sets the
+#' remaining negative eigenvalues to a small positive value, but its results
+#' then have a median condition number of about \eqn{10^8}.
 #'
 #' @section Algorithm:
 #'

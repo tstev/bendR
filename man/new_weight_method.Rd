@@ -54,6 +54,7 @@ bend(V, method_jorjani(), weights = weights_half())
 }
 \seealso{
 Other extending bendR:
+\code{\link{bendR-conditions}},
 \code{\link{bendR-extending}},
 \code{\link[=new_bend_method]{new_bend_method()}},
 \code{\link[=new_fill_method]{new_fill_method()}},
