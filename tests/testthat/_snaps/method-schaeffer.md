@@ -7,6 +7,7 @@
       Warning in `bend()`:
       Bending with `method_schaeffer()` and `weights_hadamard(n = W)` stalled at iteration <n> before converging.
       x The result isn't positive-definite: its smallest eigenvalue is <x>.
+      i The matrix no longer changes, so more iterations won't help. Try another bend method or other weights.
 
 # small negative eigenvalues can end up below tol
 
@@ -25,8 +26,6 @@
       bend(-diag(3), method = method_schaeffer(), type = "V")
     Condition
       Error in `method_schaeffer()`:
-      ! Can't compute the target of the bend method.
-      Caused by error in `schaeffer_target()`:
-      ! Schaeffer's method needs a matrix with a positive eigenvalue.
-      x The largest eigenvalue of `mat` is -1.
+      ! `mat` must have a positive eigenvalue.
+      x Its largest eigenvalue is -1.
 

@@ -85,7 +85,7 @@
 #'
 #' @export
 method_jorjani <- function(eps = 1e-4) {
-  check_positive_scalar(eps)
+  check_positive_number(eps)
 
   # step 4 of the published algorithm for correlation matrices, rescaling to
   # a unit diagonal, is done by bend() for every bend method

@@ -24,7 +24,11 @@ iterate_bend <- function(
   multipliers <- if (is.null(weights$update)) weights_state
   check_method_weights(method, weights, start, multipliers, call)
   if (!is.null(control$max_correlation)) {
-    check_positive_variances(start, type, call)
+    check_positive_variances(
+      start,
+      "Can't cap correlations with {.arg max_correlation} when a variance isn't positive.",
+      call = call
+    )
   }
   state <- call_init(method, start, type, was_missing)
 

@@ -10,6 +10,7 @@
     Condition
       Error in `fill_missing()`:
       ! `fill` must be a fill method, not the string "mean".
+      i Use a call such as `fill_mean()`.
     Code
       fill_missing(1:3, fill = fill_zero())
     Condition

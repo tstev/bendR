@@ -160,14 +160,8 @@ method_weighted_nearest <- function(se, eps = 1e-4, conv_tol = 1e-8) {
   if (any(se < 0, na.rm = TRUE)) {
     cli::cli_abort("{.arg se} can't contain negative values.")
   }
-  check_positive_scalar(eps)
-  if (eps >= 1) {
-    cli::cli_abort("{.arg eps} must be less than 1, not {eps}.")
-  }
-  check_positive_scalar(conv_tol)
-  if (conv_tol > 1) {
-    cli::cli_abort("{.arg conv_tol} must be at most 1, not {conv_tol}.")
-  }
+  check_fraction(eps)
+  check_fraction(conv_tol, allow_one = TRUE)
 
   method <- new_bend_method(
     init = function(mat, type, missing) {
@@ -188,27 +182,9 @@ method_weighted_nearest <- function(se, eps = 1e-4, conv_tol = 1e-8) {
 # the matrix with the floor, `u` the sum of the differences with it so far, and
 # `rho` how strongly the two are pulled together.
 weighted_nearest_init <- function(mat, type, missing, se, eps) {
-  if (!identical(dim(mat), dim(se))) {
-    cli::cli_abort(
-      c(
-        "{.arg mat} must have the same dimensions as {.arg se}.",
-        "i" = "{.arg se} is a {nrow(se)}x{ncol(se)} matrix.",
-        "x" = "{.arg mat} is a {nrow(mat)}x{ncol(mat)} matrix."
-      )
-    )
-  }
-  se <- match_names(se, mat, rlang::current_env(), what = "{.arg se}")
-  se <- unname(se)
-
+  se <- unname(match_names(se, mat, "{.arg se}"))
+  check_positive_variances(mat)
   variances <- diag(mat)
-  if (!all(variances > 0)) {
-    cli::cli_abort(
-      c(
-        "This method needs positive variances.",
-        "x" = "The diagonal of {.arg mat} isn't positive."
-      )
-    )
-  }
   # the unit diagonal of a correlation matrix is fixed
   if (identical(type, "R")) {
     diag(se) <- 0
@@ -216,7 +192,7 @@ weighted_nearest_init <- function(mat, type, missing, se, eps) {
   se[missing] <- Inf
   n_na <- sum(is.na(se) & upper.tri(se, diag = TRUE))
   if (n_na > 0L) {
-    cli::cli_abort(
+    abort_input(
       c(
         "{.arg se} can't contain NA values, except at the missing elements of {.arg mat}.",
         "x" = "It is NA at {n_na} element{?s} that {?isn't/aren't} missing in {.arg mat}."

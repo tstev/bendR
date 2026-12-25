@@ -34,7 +34,7 @@ check_numeric <- function(
 
   rlang::stop_input_type(
     x,
-    "a numeric vector",
+    if (!missing(x) && is.matrix(x)) "a numeric matrix" else "a numeric vector",
     ...,
     allow_null = allow_null,
     arg = arg,
@@ -42,22 +42,78 @@ check_numeric <- function(
   )
 }
 
-check_positive_scalar <- function(
+check_positive_number <- function(
   x,
-  ...,
   arg = rlang::caller_arg(x),
   call = rlang::caller_env()
 ) {
-  check_numeric(x, ..., arg = arg, call = call)
-
-  if (length(x) != 1L || x <= 0) {
+  rlang::check_number_decimal(x, allow_infinite = FALSE, arg = arg, call = call)
+  if (x <= 0) {
     cli::cli_abort(
-      "{.arg {arg}} must be a positive numeric scalar.",
-      arg = arg,
+      "{.arg {arg}} must be a positive number, not {x}.",
       call = call
     )
   }
 
+  invisible(NULL)
+}
+
+# a number above 0 and below 1, or also 1 itself with `allow_one`
+check_fraction <- function(
+  x,
+  allow_one = FALSE,
+  hint = NULL,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  rlang::check_number_decimal(x, allow_infinite = FALSE, arg = arg, call = call)
+  if (x > 0 && (x < 1 || (allow_one && x == 1))) {
+    return(invisible(NULL))
+  }
+
+  upper <- if (allow_one) "at most" else "less than"
+  cli::cli_abort(
+    c(
+      "{.arg {arg}} must be greater than 0 and {upper} 1, not {x}.",
+      "i" = hint
+    ),
+    call = call
+  )
+}
+
+# the variances on the diagonal, for what is done on the correlation scale.
+# `problem` says what can't be done without them
+check_positive_variances <- function(
+  mat,
+  problem = "{.arg mat} must have positive variances.",
+  hint = NULL,
+  call = NULL,
+  .envir = parent.frame()
+) {
+  bad <- which(!(diag(mat) > 0))
+  if (length(bad) == 0L) {
+    return(invisible(NULL))
+  }
+
+  traits <- matrix_labels(mat)[bad]
+  abort_input(
+    c(
+      cli::format_inline(problem, .envir = .envir),
+      "x" = "The variance{?s} of trait{?s} {traits} {?isn't/aren't} positive.",
+      "i" = hint
+    ),
+    call = call
+  )
+}
+
+check_positive_eigenvalue <- function(values) {
+  largest <- max(values)
+  if (largest <= 0) {
+    abort_input(c(
+      "{.arg mat} must have a positive eigenvalue.",
+      "x" = "Its largest eigenvalue is {format(largest, digits = 4)}."
+    ))
+  }
   invisible(NULL)
 }
 
@@ -241,6 +297,7 @@ check_correlation_matrix <- function(
   allow_out_of_range = FALSE,
   allow_na = FALSE,
   allow_null = FALSE,
+  hint = NULL,
   arg = rlang::caller_arg(x),
   call = rlang::caller_env()
 ) {
@@ -260,17 +317,23 @@ check_correlation_matrix <- function(
   }
 
   in_range <- allow_out_of_range || all(abs(x) <= 1, na.rm = TRUE)
-  if (has_unit_diagonal(x) && in_range) {
+  unit_diagonal <- has_unit_diagonal(x)
+  if (unit_diagonal && in_range) {
     return(invisible(NULL))
   }
 
+  problem <- if (unit_diagonal) {
+    at <- which(abs(x) > 1 & upper.tri(x), arr.ind = TRUE)[1, , drop = FALSE]
+    "Element {element_labels(x, at)} is {format(x[at], digits = 4)}, outside [-1, 1]."
+  } else {
+    at <- which.max(abs(diag(x) - 1))
+    "Its diagonal must be 1, but is {format(diag(x)[[at]], digits = 4)} for trait {matrix_labels(x)[at]}."
+  }
   cli::cli_abort(
     c(
       "{.arg {arg}} must be a correlation matrix.",
-      "i" = "All diagonals must be 1.",
-      "i" = if (!allow_out_of_range) {
-        "All off-diagonals must lie within the range [-1, 1]."
-      }
+      "x" = problem,
+      "i" = hint
     ),
     ...,
     call = call,
@@ -285,6 +348,7 @@ check_partial_matrix <- function(
   arg = rlang::caller_arg(x),
   call = rlang::caller_env()
 ) {
+  rlang::check_required(x, arg = arg, call = call)
   check_square_matrix(x, allow_na = TRUE, arg = arg, call = call)
   check_numeric(x, allow_na = TRUE, arg = arg, call = call)
 
@@ -292,11 +356,11 @@ check_partial_matrix <- function(
     missing <- is.na(x)
 
     if (any(diag(missing))) {
-      traits <- element_label(rownames(x), which(diag(missing)))
+      traits <- matrix_labels(x)[diag(missing)]
       cli::cli_abort(
         c(
           "The diagonal of {.arg {arg}} can't contain NA values.",
-          "x" = "Missing on the diagonal: {traits}.",
+          "x" = "The diagonal is NA for trait{?s} {traits}.",
           "i" = "Only off-diagonal elements can be filled."
         ),
         arg = arg,
@@ -321,34 +385,6 @@ check_partial_matrix <- function(
   check_symmetric_matrix(x, allow_na = TRUE, arg = arg, call = call)
 }
 
-# check you can multiply X * Y (i.e. elemement wise)
-check_shape_matrices <- function(
-  x,
-  y,
-  ...,
-  x_arg = rlang::caller_arg(x),
-  y_arg = rlang::caller_arg(y),
-  call = rlang::caller_env()
-) {
-  check_matrix(x, ..., arg = x_arg, call = call)
-  check_matrix(y, ..., arg = y_arg, call = call)
-
-  if (identical(dim(x), dim(y))) {
-    return(invisible(NULL))
-  }
-
-  cli::cli_abort(
-    c(
-      "{.arg {x_arg}} must have the same dimensions as {.arg {y_arg}}.",
-      "i" = "{.arg {y_arg}} is a {nrow(y)}x{ncol(y)} matrix.",
-      "x" = "{.arg {x_arg}} is a {nrow(x)}x{ncol(x)} matrix."
-    ),
-    ...,
-    arg = x_arg,
-    call = call
-  )
-}
-
 # check that `x` is an object of `class`, e.g. a bend method
 check_inherits <- function(
   x,
@@ -361,7 +397,27 @@ check_inherits <- function(
     return(invisible(NULL))
   }
 
-  rlang::stop_input_type(x, what, arg = arg, call = call)
+  cli::cli_abort(
+    c(
+      "{.arg {arg}} must be {what}, not {obj_type_friendly(x)}.",
+      "i" = example_hint(class)
+    ),
+    call = call
+  )
+}
+
+# how to create an object of `class`, for a user who gave the name of a method
+# as a string, or its function without parentheses
+example_hint <- function(class) {
+  example <- switch(
+    class,
+    bendR_method = "method_jorjani()",
+    bendR_weights = "weights_hadamard(n = n)",
+    bendR_fill = "fill_mean()"
+  )
+  if (!is.null(example)) {
+    cli::format_inline("Use a call such as {.code {example}}.")
+  }
 }
 
 # `bend()` has no default method, so the error says which ones there are. They
@@ -421,9 +477,11 @@ check_function_args <- function(
   cli::cli_abort(
     c(
       "{.arg {arg}} must be a function that {.fn bend} can call.",
-      "x" = if (length(missing_args)) "It lacks {.arg {missing_args}}.",
+      "x" = if (length(missing_args)) {
+        "It lacks the argument{?s} {.arg {missing_args}}."
+      },
       "x" = if (length(extra_args)) {
-        "It requires {.arg {extra_args}}, which {.fn bend} doesn't supply."
+        "It requires the argument{?s} {.arg {extra_args}}, which {.fn bend} doesn't supply."
       },
       "i" = "{info}"
     ),
@@ -498,20 +556,10 @@ check_correlation_limit <- function(
     call = call
   )
 
-  if (!is.null(x) && x >= 1) {
-    cli::cli_abort(
-      c(
-        "{.arg {arg}} must be a number between 0 and 1, not {x}.",
-        "i" = "Use {.code {arg} = NULL} for no limit."
-      ),
-      arg = arg,
-      call = call
-    )
-  }
-
-  if (!is.null(x) && x <= 0) {
-    cli::cli_abort(
-      "{.arg {arg}} must be a number between 0 and 1, not {x}.",
+  if (!is.null(x)) {
+    check_fraction(
+      x,
+      hint = "Use {.code {arg} = NULL} for no limit.",
       arg = arg,
       call = call
     )

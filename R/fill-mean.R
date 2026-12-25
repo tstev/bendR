@@ -48,7 +48,7 @@ fill_mean <- function(groups = NULL) {
     fill = function(mat, missing) {
       known <- !missing & row(mat) != col(mat)
       if (!any(known)) {
-        cli::cli_abort(
+        abort_input(
           "Can't take the mean of the known correlations: all are missing."
         )
       }
@@ -111,15 +111,12 @@ check_groups <- function(
 
 # the group of each row of `mat` as an integer code; `groups` is matched by
 # name when it and `mat` both have names, otherwise by position
-match_groups <- function(groups, mat, call = rlang::caller_env()) {
+match_groups <- function(groups, mat) {
   if (length(groups) != nrow(mat)) {
-    cli::cli_abort(
-      c(
-        "{.arg groups} must have a group for each of the {nrow(mat)} traits of {.arg mat}.",
-        "x" = "It has {length(groups)} element{?s}."
-      ),
-      call = call
-    )
+    abort_input(c(
+      "{.arg groups} must have a group for each of the {nrow(mat)} traits of {.arg mat}.",
+      "x" = "It has {length(groups)} element{?s}."
+    ))
   }
 
   names_mat <- rownames(mat)
@@ -129,7 +126,7 @@ match_groups <- function(groups, mat, call = rlang::caller_env()) {
       setdiff(names_mat, names(groups))
     )
     if (length(only_one) || anyDuplicated(names(groups))) {
-      cli::cli_abort(
+      abort_input(
         c(
           "The names of {.arg groups} must be the row names of {.arg mat}, in any order.",
           "x" = if (length(only_one)) {
@@ -138,8 +135,7 @@ match_groups <- function(groups, mat, call = rlang::caller_env()) {
             "Names appear more than once."
           },
           "i" = "Remove the names of {.arg groups} to match by position."
-        ),
-        call = call
+        )
       )
     }
     groups <- groups[names_mat]

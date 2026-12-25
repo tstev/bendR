@@ -13,19 +13,6 @@ cap_caller <- function(max_correlation, fixed, start, call) {
   }
 }
 
-check_positive_variances <- function(mat, type, call) {
-  if (identical(type, "V") && any(diag(mat) <= 0)) {
-    cli::cli_abort(
-      c(
-        "Can't cap correlations with {.arg max_correlation} when a variance isn't positive.",
-        "i" = "The diagonal of {.arg mat} must be positive."
-      ),
-      call = call
-    )
-  }
-  invisible(NULL)
-}
-
 # cap the absolute (implied) correlations at `max_correlation`, keeping the
 # sign; the diagonal and fixed elements are never changed
 cap_correlation <- function(x, max_correlation, fixed) {
@@ -81,7 +68,7 @@ check_fixed_correlation <- function(
 
   cli::cli_abort(
     c(
-      "Can't cap fixed elements at {.code max_correlation = {max_correlation}}.",
+      "Can't cap elements that bending keeps fixed at {.code max_correlation = {max_correlation}}.",
       "x" = problem,
       "i" = "Increase {.arg max_correlation} in {.fn bend_control}, or give {cli::qty(n)}{?this element/these elements} a positive {fixed$by}."
     ),

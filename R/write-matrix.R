@@ -111,7 +111,7 @@ write_matrix <- function(
     cli::cli_warn(
       c(
         "The matrix isn't positive-definite as written with {rounding_label(digits, rounding)}.",
-        "i" = "Write more digits, or bend with {.code bend_control(digits = )} and a bend method whose floor fits the rounding; see {.fn bend_control}."
+        "i" = "Write more digits, or bend with {.code bend_control(digits = )}, which checks the rounded result."
       ),
       class = "bendR_warning_not_pd_as_written"
     )

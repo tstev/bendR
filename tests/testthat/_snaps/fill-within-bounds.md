@@ -5,6 +5,7 @@
     Condition
       Error in `fill_within_bounds()`:
       ! `fill` must be a fill method, not the string "mean".
+      i Use a call such as `fill_mean()`.
     Code
       fill_within_bounds(fill_none())
     Condition

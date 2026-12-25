@@ -78,15 +78,8 @@ schaeffer_target <- function(mat) {
     return(mat)
   }
 
+  check_positive_eigenvalue(eig$values)
   positive <- eig$values > 0
-  if (!any(positive)) {
-    cli::cli_abort(
-      c(
-        "Schaeffer's method needs a matrix with a positive eigenvalue.",
-        "x" = "The largest eigenvalue of {.arg mat} is {format(max(eig$values), digits = 4)}."
-      )
-    )
-  }
 
   # constants as described in Schaeffer (2014)
   s <- sum(eig$values[negative]) * 2

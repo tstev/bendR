@@ -83,10 +83,7 @@
 #'
 #' @export
 method_scaled_clip <- function(eps = 1e-3) {
-  check_positive_scalar(eps)
-  if (eps >= 1) {
-    cli::cli_abort("{.arg eps} must be less than 1, not {eps}.")
-  }
+  check_fraction(eps)
 
   new_bend_method(
     init = function(mat) scaled_clip_floor(mat, eps),
@@ -99,16 +96,7 @@ method_scaled_clip <- function(eps = 1e-3) {
 
 # `eps` times the largest eigenvalue of the input, computed once per run
 scaled_clip_floor <- function(mat, eps) {
-  lambda_max <- max(eigen(mat, symmetric = TRUE, only.values = TRUE)$values)
-
-  if (lambda_max <= 0) {
-    cli::cli_abort(
-      c(
-        "The scaled clip needs a matrix with a positive eigenvalue.",
-        "x" = "The largest eigenvalue of {.arg mat} is {format(lambda_max, digits = 4)}."
-      )
-    )
-  }
-
-  eps * lambda_max
+  ev <- eigenvalues(mat)
+  check_positive_eigenvalue(ev)
+  eps * max(ev)
 }

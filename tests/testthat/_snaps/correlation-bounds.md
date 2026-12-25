@@ -10,5 +10,5 @@
     Condition
       Error in `correlation_bounds()`:
       ! `mat` must be a correlation matrix.
-      i All diagonals must be 1.
+      x Its diagonal must be 1, but is 100 for trait 1.
 

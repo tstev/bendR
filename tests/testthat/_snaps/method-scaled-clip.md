@@ -4,10 +4,8 @@
       bend(-diag(3), method = method_scaled_clip(), type = "V")
     Condition
       Error in `method_scaled_clip()`:
-      ! Can't set up the bend method.
-      Caused by error in `scaled_clip_floor()`:
-      ! The scaled clip needs a matrix with a positive eigenvalue.
-      x The largest eigenvalue of `mat` is -1.
+      ! `mat` must have a positive eigenvalue.
+      x Its largest eigenvalue is -1.
 
 # method_scaled_clip() checks its input
 
@@ -15,10 +13,10 @@
       method_scaled_clip(eps = -1)
     Condition
       Error in `method_scaled_clip()`:
-      ! `eps` must be a positive numeric scalar.
+      ! `eps` must be greater than 0 and less than 1, not -1.
     Code
       method_scaled_clip(eps = 1)
     Condition
       Error in `method_scaled_clip()`:
-      ! `eps` must be less than 1, not 1.
+      ! `eps` must be greater than 0 and less than 1, not 1.
 

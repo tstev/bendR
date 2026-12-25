@@ -57,7 +57,7 @@ check_digits <- function(
       cli::cli_abort(
         c(
           "{.arg {arg}} must be at most 324 decimals, not {digits}.",
-          "i" = "A double has no decimals beyond the 324th."
+          "i" = "R stores no decimals beyond the 324th."
         ),
         call = call
       )
@@ -77,7 +77,7 @@ check_digits <- function(
     cli::cli_abort(
       c(
         "{.arg {arg}} must be at most 22 to round to significant digits, not {digits}.",
-        "i" = "A double holds about 16 significant digits, and {.fn write_matrix} writes at most 22."
+        "i" = "R stores about 16 significant digits, and {.fn write_matrix} writes at most 22."
       ),
       call = call
     )

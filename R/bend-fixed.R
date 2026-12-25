@@ -42,8 +42,8 @@ inform_fixed <- function(n, fixed_by, arg = NULL) {
   cli::cli_inform(
     c(
       rlang::set_names(gsub("([{}])", "\\1\\1", lines), rep("", length(lines))),
-      "i" = "A small value instead of 0 is usually better, because the other elements now take all the change.",
-      "i" = "For standard errors rounded to two decimals, use {.code pmax(se, 0.005)}."
+      "i" = "The other elements take all the change.",
+      "i" = "If the 0 comes from rounding, use a small value instead, e.g. {.code pmax(se, 0.005)} for standard errors rounded to two decimals."
     ),
     class = "bendR_message_fixed"
   )

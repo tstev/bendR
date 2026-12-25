@@ -23,5 +23,5 @@
       plot_matrix(V, limit = -1)
     Condition <rlang_error>
       Error in `plot_matrix()`:
-      ! `limit` must be a positive numeric scalar.
+      ! `limit` must be a positive number, not -1.
 

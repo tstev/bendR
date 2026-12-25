@@ -4,5 +4,5 @@
       method_jorjani(eps = -1)
     Condition
       Error in `method_jorjani()`:
-      ! `eps` must be a positive numeric scalar.
+      ! `eps` must be a positive number, not -1.
 

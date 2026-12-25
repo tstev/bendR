@@ -60,7 +60,11 @@ with_plugin_context <- function(expr, failed, call) {
     withCallingHandlers(
       expr,
       error = function(cnd) {
-        if (!inherits(cnd, "stackOverflowError")) {
+        if (inherits(cnd, "bendR_error_input")) {
+          # a problem with what the user gave, not with the function
+          cnd$call <- cnd$call %||% call
+          rlang::cnd_signal(cnd)
+        } else if (!inherits(cnd, "stackOverflowError")) {
           cli::cli_abort(failed, parent = cnd, call = call)
         }
       }
@@ -68,6 +72,18 @@ with_plugin_context <- function(expr, failed, call) {
     stackOverflowError = function(cnd) {
       cli::cli_abort(failed, parent = cnd, call = call)
     }
+  )
+}
+
+# an error about what the user gave to a method of bendR itself. In a function
+# that `bend()` calls, `call = NULL` reports it with the call that created the
+# method, without the name of an internal function
+abort_input <- function(message, call = NULL, .envir = parent.frame()) {
+  cli::cli_abort(
+    message,
+    class = "bendR_error_input",
+    call = call,
+    .envir = .envir
   )
 }
 

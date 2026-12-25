@@ -64,25 +64,10 @@ fill_value <- function(value = 0) {
         return(mat)
       }
 
-      if (!identical(dim(value), dim(mat))) {
-        cli::cli_abort(
-          c(
-            "{.arg value} must have the same dimensions as {.arg mat}.",
-            "i" = "{.arg mat} is a {nrow(mat)}x{ncol(mat)} matrix.",
-            "x" = "{.arg value} is a {nrow(value)}x{ncol(value)} matrix."
-          )
-        )
-      }
-
-      values <- match_names(
-        value,
-        mat,
-        rlang::current_env(),
-        what = "{.arg value}"
-      )
+      values <- match_names(value, mat, "{.arg value}")
       n_na <- sum(is.na(values) & missing & upper.tri(mat))
       if (n_na > 0L) {
-        cli::cli_abort(
+        abort_input(
           c(
             "{.arg value} must have a value for every missing element of {.arg mat}.",
             "x" = "It is NA at {n_na} missing element{?s}."

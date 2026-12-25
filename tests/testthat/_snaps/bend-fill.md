@@ -10,15 +10,15 @@
     Condition
       Error in `new_fill_method()`:
       ! `fill` must be a function that `bend()` can call.
-      x It lacks `mat`.
-      x It requires `x`, which `bend()` doesn't supply.
+      x It lacks the argument `mat`.
+      x It requires the argument `x`, which `bend()` doesn't supply.
       i It must have `mat` and can have `missing`.
     Code
       new_fill_method(fill = function(mat, type) mat)
     Condition
       Error in `new_fill_method()`:
       ! `fill` must be a function that `bend()` can call.
-      x It requires `type`, which `bend()` doesn't supply.
+      x It requires the argument `type`, which `bend()` doesn't supply.
       i It must have `mat` and can have `missing`.
 
 # the default, fill_none(), doesn't accept missing elements
@@ -49,14 +49,15 @@
     Condition
       Error in `bend()`:
       ! The diagonal of `mat` can't contain NA values.
-      x Missing on the diagonal: 2.
+      x The diagonal is NA for trait 2.
       i Only off-diagonal elements can be filled.
     Code
       bend(not_positive, method_jorjani(), fill = fill_zero())
     Condition
       Error in `bend()`:
       ! Can't fill missing elements when a variance isn't positive.
-      i Missing elements are filled as correlations, which need the diagonal of `mat` to be positive.
+      x The variance of trait 2 isn't positive.
+      i Missing elements are filled as correlations, which need positive variances.
 
 # the result of fill() is checked
 
@@ -99,6 +100,7 @@
       Error in `fill_returning()`:
       ! The values filled by `fill_returning(...)` must be correlations in [-1, 1].
       x 1 filled value is outside that range; the largest absolute value is 2.
+      i Missing elements are filled as correlations, also those of a (co)variance matrix.
     Code
       bend(gaps, method_jorjani(), fill = fill_returning(function(mat) replace(mat,
         is.na(mat), Inf)))

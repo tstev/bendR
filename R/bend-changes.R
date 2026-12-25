@@ -85,21 +85,11 @@ match_se <- function(se, object, call = rlang::caller_env()) {
   }
 
   mat <- object$input
-  if (!identical(dim(se), dim(mat))) {
-    cli::cli_abort(
-      c(
-        "{.arg se} must have the same dimensions as the bent matrix.",
-        "i" = "The bent matrix is a {nrow(mat)}x{ncol(mat)} matrix.",
-        "x" = "{.arg se} is a {nrow(se)}x{ncol(se)} matrix."
-      ),
-      call = call
-    )
-  }
   se <- match_names(
     se,
     mat,
-    call,
-    what = "{.arg se}",
+    "{.arg se}",
+    call = call,
     target = "the bent matrix"
   )
 

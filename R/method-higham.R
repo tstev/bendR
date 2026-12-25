@@ -132,14 +132,8 @@
 #'
 #' @export
 method_higham <- function(eps = 1e-4, conv_tol = 1e-8) {
-  check_positive_scalar(eps)
-  if (eps >= 1) {
-    cli::cli_abort("{.arg eps} must be less than 1, not {eps}.")
-  }
-  check_positive_scalar(conv_tol)
-  if (conv_tol > 1) {
-    cli::cli_abort("{.arg conv_tol} must be at most 1, not {conv_tol}.")
-  }
+  check_fraction(eps)
+  check_fraction(conv_tol, allow_one = TRUE)
 
   new_bend_method(
     init = function(mat, type) higham_init(mat, type),
@@ -157,16 +151,8 @@ higham_init <- function(mat, type) {
     return(state)
   }
 
+  check_positive_variances(mat)
   variances <- diag(mat)
-  if (!all(variances > 0)) {
-    cli::cli_abort(
-      c(
-        "Higham's method needs positive variances.",
-        "x" = "The diagonal of {.arg mat} isn't positive.",
-        "i" = "It bends a (co)variance matrix on its correlation scale."
-      )
-    )
-  }
   state$variances <- variances
   state$sd <- sqrt(variances)
   state

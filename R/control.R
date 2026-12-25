@@ -184,7 +184,7 @@ bend_control <- function(
   # one below the largest integer, so that counting one past it can't
   # overflow
   rlang::check_number_whole(max_iter, min = 1, max = .Machine$integer.max - 1)
-  check_positive_scalar(tol)
+  check_positive_number(tol)
   max_condition <- check_condition_limit(max_condition)
   check_correlation_limit(max_correlation)
   # a single string first: `arg_match()` takes the first of several values

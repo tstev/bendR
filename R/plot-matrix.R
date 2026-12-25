@@ -58,7 +58,7 @@ plot_matrix <- function(x, diag_fill = NULL, limit = NULL) {
   check_numeric(x, allow_na = TRUE)
   check_colour(diag_fill)
   if (!is.null(limit)) {
-    check_positive_scalar(limit)
+    check_positive_number(limit)
   }
 
   pairs <- tidy_matrix(x)

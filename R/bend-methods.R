@@ -287,16 +287,16 @@ check_method_weights <- function(method, weights, mat, multipliers, call) {
   }
 
   problem <- if (is.null(multipliers)) {
-    "{.code {call_label(weights$call)}} has its own {.fn update}."
+    "{.code {call_label(weights$call)}} updates the matrix in its own way."
   } else {
-    "{.code {call_label(weights$call)}} moves some elements only part of the way to the target."
+    "{.code {call_label(weights$call)}} gives some elements a multiplier below 1."
   }
 
   cli::cli_abort(
     c(
       "{.code {call_label(method$call)}} only works with {.code weights = weights_none()}.",
       "x" = problem,
-      "i" = "The bend method needs every element to move fully to its target in each iteration."
+      "i" = "Leave out {.arg weights}, or use a bend method that works with them, such as {.fn method_jorjani}."
     ),
     call = call
   )

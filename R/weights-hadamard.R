@@ -151,22 +151,14 @@ weights_hadamard <- function(
 
   new_weight_method(
     init = function(mat, type, missing = NULL) {
-      if (!identical(dim(mat), dim(values))) {
-        cli::cli_abort(
-          c(
-            "{.arg mat} must have the same dimensions as {.arg {arg}}.",
-            "i" = "{.arg {arg}} is a {nrow(values)}x{ncol(values)} matrix.",
-            "x" = "{.arg mat} is a {nrow(mat)}x{ncol(mat)} matrix."
-          )
-        )
-      }
+      check_same_dim(values, mat, "{.arg {arg}}")
 
       filled <- filled_elements(missing, mat, values)
       known <- !filled
 
       n_na <- sum(is.na(x) & known & upper.tri(x, diag = TRUE))
       if (n_na > 0L) {
-        cli::cli_abort(
+        abort_input(
           c(
             "{.arg {arg}} can't contain NA values, except at the missing elements of {.arg mat}.",
             "x" = "It is NA at {n_na} element{?s} that {?isn't/aren't} missing in {.arg mat}."
@@ -176,11 +168,11 @@ weights_hadamard <- function(
 
       off_diagonal <- row(x) != col(x)
       if (identical(arg, "n") && any(x[known & off_diagonal] <= 0)) {
-        cli::cli_abort("{.arg n} must be positive off the diagonal.")
+        abort_input("{.arg n} must be positive off the diagonal.")
       }
 
       if (identical(arg, "n") && identical(type, "V") && any(diag(x) <= 0)) {
-        cli::cli_abort(
+        abort_input(
           "The diagonal of {.arg n} must be positive for a (co)variance matrix."
         )
       }
@@ -199,7 +191,7 @@ weights_hadamard <- function(
 
       if (scale) {
         if (max(m) == 0) {
-          cli::cli_abort(
+          abort_input(
             c(
               "Can't scale multipliers that are all zero.",
               "i" = "Use {.code scale = FALSE} to keep the matrix unchanged."

@@ -227,18 +227,10 @@ bend_plot <- function(object, type, se = NULL, call = caller_env()) {
 # a covariance matrix needs positive variances to be shown as correlations;
 # those of tidy() would be NA, which looks like a missing element
 check_has_correlations <- function(mat, what, call) {
-  variances <- diag(mat)
-  bad <- which(!(variances > 0))
-  if (length(bad) > 0) {
-    names <- matrix_labels(mat)[bad]
-    cli::cli_abort(
-      c(
-        "Can't show the {what} on the correlation scale.",
-        "x" = "The variance{?s} of trait{?s} {names} {?is/are} not positive.",
-        "i" = "Use {.code type = \"result\"}, {.code type = \"variances\"} or {.code type = \"eigen\"}."
-      ),
-      call = call
-    )
-  }
-  invisible(NULL)
+  check_positive_variances(
+    mat,
+    "Can't show the {what} on the correlation scale.",
+    hint = "Use {.code type = \"result\"}, {.code type = \"variances\"} or {.code type = \"eigen\"}.",
+    call = call
+  )
 }

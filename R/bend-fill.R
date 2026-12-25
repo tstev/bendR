@@ -102,15 +102,12 @@ fill_matrix <- function(mat, missing, type, fill, call) {
 
   cor <- mat
   if (identical(type, "V")) {
-    if (any(diag(mat) <= 0)) {
-      cli::cli_abort(
-        c(
-          "Can't fill missing elements when a variance isn't positive.",
-          "i" = "Missing elements are filled as correlations, which need the diagonal of {.arg mat} to be positive."
-        ),
-        call = call
-      )
-    }
+    check_positive_variances(
+      mat,
+      "Can't fill missing elements when a variance isn't positive.",
+      hint = "Missing elements are filled as correlations, which need positive variances.",
+      call = call
+    )
     scale <- tcrossprod(sqrt(diag(mat)))
     cor <- mat / scale
     diag(cor) <- 1
@@ -190,7 +187,8 @@ check_filled_matrix <- function(out, cor, missing, call) {
     cli::cli_abort(
       c(
         "The values filled by {.code {call_label(call)}} must be correlations in [-1, 1].",
-        "x" = "{n} filled value{?s} {?is/are} outside that range; the largest absolute value is {format(largest, digits = 4)}."
+        "x" = "{n} filled value{?s} {?is/are} outside that range; the largest absolute value is {format(largest, digits = 4)}.",
+        "i" = "Missing elements are filled as correlations, also those of a (co)variance matrix."
       ),
       call = call
     )

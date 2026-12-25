@@ -37,7 +37,7 @@
 is_pd <- function(A, tol = sqrt(.Machine$double.eps)) {
   check_symmetric_matrix(A)
   check_numeric(A)
-  check_positive_scalar(tol)
+  check_positive_number(tol)
 
   eig <- eigen(A, symmetric = TRUE, only.values = TRUE)
 

@@ -13,7 +13,7 @@
     Condition
       Warning:
       The matrix isn't positive-definite as written with 4 significant digits.
-      i Write more digits, or bend with `bend_control(digits = )` and a bend method whose floor fits the rounding; see `bend_control()`.
+      i Write more digits, or bend with `bend_control(digits = )`, which checks the rounded result.
 
 # write_matrix() checks its input
 
@@ -43,11 +43,11 @@
     Condition
       Error in `write_matrix()`:
       ! `digits` must be at most 22 to round to significant digits, not 23.
-      i A double holds about 16 significant digits, and `write_matrix()` writes at most 22.
+      i R stores about 16 significant digits, and `write_matrix()` writes at most 22.
     Code
       write_matrix(diag(2), file, digits = 325)
     Condition
       Error in `write_matrix()`:
       ! `digits` must be at most 324 decimals, not 325.
-      i A double has no decimals beyond the 324th.
+      i R stores no decimals beyond the 324th.
 

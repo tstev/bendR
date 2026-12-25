@@ -7,11 +7,10 @@
       ! `se` must be a matrix, not the number 0.1.
     Code
       summary(fit, se = RG_SE[1:3, 1:3])
-    Condition <rlang_error>
+    Condition <bendR_error_input>
       Error in `summary()`:
       ! `se` must have the same dimensions as the bent matrix.
-      i The bent matrix is a 14x14 matrix.
-      x `se` is a 3x3 matrix.
+      x It is a 3x3 matrix, not 14x14.
     Code
       summary(fit, se = missing)
     Condition <rlang_error>
@@ -25,7 +24,7 @@
       ! `se` can't contain negative values.
     Code
       summary(fit, se = renamed)
-    Condition <rlang_error>
+    Condition <bendR_error_input>
       Error in `summary()`:
       ! `se` must have the same row and column names as the bent matrix, in any order.
       x Names in only one of them: "other" and "MAS".

@@ -20,6 +20,7 @@ resolve_type <- function(mat, type, call) {
       mat,
       allow_out_of_range = TRUE,
       allow_na = TRUE,
+      hint = "Use {.code type = \"V\"} for a (co)variance matrix.",
       arg = "mat",
       call = call
     )
@@ -59,7 +60,7 @@ warn_out_of_range <- function(mat, call) {
   cli::cli_warn(
     c(
       "{.arg mat} has {n} correlation{?s} outside [-1, 1]: {elements}.",
-      "i" = "Bending continues and brings {cli::qty(n)}{?it/them} into range, but check the result: an estimate outside [-1, 1] can also be an error in the input."
+      "i" = "Bending brings {cli::qty(n)}{?it/them} into range. Check that {?it isn't an error/they aren't errors} in the input."
     ),
     class = "bendR_warning_out_of_range",
     call = call

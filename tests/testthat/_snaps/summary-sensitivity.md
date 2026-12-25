@@ -2,11 +2,10 @@
 
     Code
       summary(sens, se = matrix(1, 2, 2))
-    Condition <rlang_error>
+    Condition <bendR_error_input>
       Error in `summary()`:
       ! `se` must have the same dimensions as the bent matrix.
-      i The bent matrix is a 5x5 matrix.
-      x `se` is a 2x2 matrix.
+      x It is a 2x2 matrix, not 5x5.
     Code
       summary(sens, SE = W)
     Condition <rlib_error_dots_nonempty>

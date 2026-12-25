@@ -110,7 +110,10 @@ call_weights_init <- function(weights, mat, type, missing) {
       (length(w) == 1L || (is.matrix(w) && identical(dim(w), dim(mat))))
 
     if (shape_ok && is.matrix(w)) {
-      w <- unname(match_names(w, mat, call))
+      what <- cli::format_inline(
+        "The matrix of multipliers of {.code {call_label(call)}}"
+      )
+      w <- unname(match_names(w, mat, what, call))
       # the unit diagonal of a correlation matrix is known exactly; a
       # positive diagonal multiplier would also let the rescaling to a unit
       # diagonal change elements with a multiplier of 0

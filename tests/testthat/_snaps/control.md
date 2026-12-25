@@ -39,18 +39,19 @@
       bend_control(max_correlation = 1)
     Condition
       Error in `bend_control()`:
-      ! `max_correlation` must be a number between 0 and 1, not 1.
+      ! `max_correlation` must be greater than 0 and less than 1, not 1.
       i Use `max_correlation = NULL` for no limit.
     Code
       bend_control(max_correlation = 0)
     Condition
       Error in `bend_control()`:
-      ! `max_correlation` must be a number between 0 and 1, not 0.
+      ! `max_correlation` must be greater than 0 and less than 1, not 0.
+      i Use `max_correlation = NULL` for no limit.
     Code
       bend_control(max_correlation = 1.5)
     Condition
       Error in `bend_control()`:
-      ! `max_correlation` must be a number between 0 and 1, not 1.5.
+      ! `max_correlation` must be greater than 0 and less than 1, not 1.5.
       i Use `max_correlation = NULL` for no limit.
     Code
       bend_control(max_correlation = NA)
@@ -82,7 +83,7 @@
     Condition
       Error in `bend_control()`:
       ! `digits` must be at most 324 decimals, not 1e+10.
-      i A double has no decimals beyond the 324th.
+      i R stores no decimals beyond the 324th.
     Code
       bend_control(rounding = "round")
     Condition
@@ -110,5 +111,5 @@
     Condition
       Error in `bend_control()`:
       ! `digits` must be at most 22 to round to significant digits, not 23.
-      i A double holds about 16 significant digits, and `write_matrix()` writes at most 22.
+      i R stores about 16 significant digits, and `write_matrix()` writes at most 22.
 

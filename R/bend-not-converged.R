@@ -16,6 +16,7 @@ warn_not_converged <- function(
   method_done <- run$method_done
   positive_definite <- is_pd_values(ev, control$tol)
   digits <- control$digits
+  n_fixed <- count_missing(run$fixed)
   # positive-definite until it is rounded
   undone_by_rounding <- !positive_definite &&
     !is.null(ev_unrounded) &&
@@ -59,10 +60,16 @@ warn_not_converged <- function(
       "Increase {.arg max_iter} in {.fn bend_control}."
     },
     if (stalled && result_done && !method_done) {
-      "The matrix no longer changes, so the convergence criterion of the bend method may be stricter than rounding errors allow. Loosen its tolerance."
+      "The matrix no longer changes, so the convergence criterion of the bend method may be stricter than rounding errors allow. Loosen its tolerance, e.g. with a larger {.arg conv_tol}."
     },
     if (stalled && positive_definite && !result_done) {
-      "The bend method doesn't lower the condition number any further. Use a bend method with a higher floor for the eigenvalues, or a larger {.arg max_condition}."
+      "The bend method doesn't lower the condition number any further. Use a bend method with a higher floor for the eigenvalues, e.g. a larger {.arg eps}, or a larger {.arg max_condition}."
+    },
+    if (stalled && ev_min <= 0 && !undone_by_rounding) {
+      "The matrix no longer changes, so more iterations won't help. Try another bend method or other weights."
+    },
+    if (n_fixed > 0L && ev_min <= 0 && !undone_by_rounding) {
+      "{n_fixed} element{?s} {?is/are} kept fixed, which can make a positive-definite result impossible."
     },
     if (undone_by_rounding) {
       rounding_hint(digits, control$rounding, max(ev_unrounded))
@@ -126,6 +133,6 @@ dominated_hint <- function(multipliers) {
   }
 
   cli::format_inline(
-    "The median multiplier is {format(ratio, digits = 2)} times the largest, so most elements barely move. An outlying weight may dominate the scaling; see {.fn weights_hadamard}."
+    "The median multiplier is {format(ratio, digits = 2)} times the largest, so most elements barely move. One very large weight may dominate the scaling; see {.fn weights_hadamard}."
   )
 }

@@ -22,8 +22,8 @@
       weights = list(none = weights_none(), fixed = weights_hadamard(multipliers = one_fixed)))
     Message <bendR_message_fixed>
       1 element won't move with weights "fixed", because its multiplier is 0.
-      i A small value instead of 0 is usually better, because the other elements now take all the change.
-      i For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+      i The other elements take all the change.
+      i If the 0 comes from rounding, use a small value instead, e.g. `pmax(se, 0.005)` for standard errors rounded to two decimals.
 
 # bend_sensitivity() checks what it is asked to compare
 
@@ -46,18 +46,20 @@
     Condition
       Error in `bend_sensitivity()`:
       ! `weights` must be a weight method or a list of them, not the string "none".
+      i Use a call such as `weights_hadamard(n = n)`.
     Code
       bend_sensitivity(V, method_jorjani(), weights = list())
     Condition
       Error in `bend_sensitivity()`:
       ! `weights` must be a weight method or a list of them, not an empty list.
+      i Use a call such as `weights_hadamard(n = n)`.
     Code
       bend_sensitivity(V, method_jorjani(), weights = list(weights_none(),
       method_jorjani()))
     Condition
       Error in `bend_sensitivity()`:
       ! `weights[[2]]` must be a weight method, not a bend method.
-      i Every element of the list must be a weight method.
+      i Use a call such as `weights_hadamard(n = n)`.
     Code
       bend_sensitivity(with_gaps(V), method_jorjani(), weights = two_weights())
     Condition

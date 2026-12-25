@@ -5,20 +5,17 @@
     Condition <rlang_error>
       Error in `bend()`:
       ! `method_higham()` only works with `weights = weights_none()`.
-      x `weights_hadamard(se = RG_SE)` moves some elements only part of the way to the target.
-      i The bend method needs every element to move fully to its target in each iteration.
+      x `weights_hadamard(se = RG_SE)` gives some elements a multiplier below 1.
+      i Leave out `weights`, or use a bend method that works with them, such as `method_jorjani()`.
 
 # method_higham() needs positive variances
 
     Code
       bend(mat, method = method_higham(), type = "V")
-    Condition <rlang_error>
+    Condition <bendR_error_input>
       Error in `method_higham()`:
-      ! Can't set up the bend method.
-      Caused by error in `higham_init()`:
-      ! Higham's method needs positive variances.
-      x The diagonal of `mat` isn't positive.
-      i It bends a (co)variance matrix on its correlation scale.
+      ! `mat` must have positive variances.
+      x The variance of trait 2 isn't positive.
 
 # method_higham() checks its input
 
@@ -26,20 +23,20 @@
       method_higham(eps = 0)
     Condition <rlang_error>
       Error in `method_higham()`:
-      ! `eps` must be a positive numeric scalar.
+      ! `eps` must be greater than 0 and less than 1, not 0.
     Code
       method_higham(eps = 1)
     Condition <rlang_error>
       Error in `method_higham()`:
-      ! `eps` must be less than 1, not 1.
+      ! `eps` must be greater than 0 and less than 1, not 1.
     Code
       method_higham(conv_tol = -1)
     Condition <rlang_error>
       Error in `method_higham()`:
-      ! `conv_tol` must be a positive numeric scalar.
+      ! `conv_tol` must be greater than 0 and at most 1, not -1.
     Code
       method_higham(conv_tol = 2)
     Condition <rlang_error>
       Error in `method_higham()`:
-      ! `conv_tol` must be at most 1, not 2.
+      ! `conv_tol` must be greater than 0 and at most 1, not 2.
 

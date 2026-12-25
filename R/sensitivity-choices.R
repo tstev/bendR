@@ -14,8 +14,10 @@ as_choices <- function(
     x <- list(x)
   } else if (!rlang::is_bare_list(x) || length(x) == 0L) {
     cli::cli_abort(
-      "{.arg {arg}} must be {what} or a list of them, not {object_label(x)}.",
-      arg = arg,
+      c(
+        "{.arg {arg}} must be {what} or a list of them, not {object_label(x)}.",
+        "i" = example_hint(class)
+      ),
       call = call
     )
   } else {
@@ -25,7 +27,7 @@ as_choices <- function(
       cli::cli_abort(
         c(
           "{.arg {arg}[[{i}]]} must be {what}, not {object_label(x[[i]])}.",
-          "i" = "Every element of the list must be {what}."
+          "i" = example_hint(class)
         ),
         call = call
       )

@@ -37,7 +37,7 @@
       Warning in `bend()`:
       Bending with `method_done_after(Inf, growth = 1)` and `weights_none()` stalled at iteration 2 before converging.
       x The result is positive-definite, but the bend method hasn't reached its own convergence criterion.
-      i The matrix no longer changes, so the convergence criterion of the bend method may be stricter than rounding errors allow. Loosen its tolerance.
+      i The matrix no longer changes, so the convergence criterion of the bend method may be stricter than rounding errors allow. Loosen its tolerance, e.g. with a larger `conv_tol`.
 
 # a method with `weights = "none"` only takes full steps
 
@@ -46,8 +46,8 @@
     Condition <rlang_error>
       Error in `bend()`:
       ! `method_full()` only works with `weights = weights_none()`.
-      x `weights_own()` has its own `update()`.
-      i The bend method needs every element to move fully to its target in each iteration.
+      x `weights_own()` updates the matrix in its own way.
+      i Leave out `weights`, or use a bend method that works with them, such as `method_jorjani()`.
 
 # bend method constructors check their input
 
@@ -88,21 +88,21 @@
     Condition
       Error in `new_bend_method()`:
       ! `step` must be a function that `bend()` can call.
-      x It lacks `mat`.
-      x It requires `x`, which `bend()` doesn't supply.
+      x It lacks the argument `mat`.
+      x It requires the argument `x`, which `bend()` doesn't supply.
       i It must have `mat` and can have `type` and `state`.
     Code
       new_bend_method(step = function(mat, type, state, extra) mat)
     Condition
       Error in `new_bend_method()`:
       ! `step` must be a function that `bend()` can call.
-      x It requires `extra`, which `bend()` doesn't supply.
+      x It requires the argument `extra`, which `bend()` doesn't supply.
       i It must have `mat` and can have `type` and `state`.
     Code
       new_bend_method(step = function(...) NULL, init = function(x) NULL)
     Condition
       Error in `new_bend_method()`:
       ! `init` must be a function that `bend()` can call.
-      x It requires `x`, which `bend()` doesn't supply.
+      x It requires the argument `x`, which `bend()` doesn't supply.
       i It can have `mat`, `type`, and `missing`.
 

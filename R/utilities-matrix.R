@@ -73,6 +73,30 @@ matrix_labels <- function(mat) {
   make.unique(as.character(labels))
 }
 
+# `what` and `target` name `x` and `mat` in the error
+check_same_dim <- function(
+  x,
+  mat,
+  what,
+  target = "{.arg mat}",
+  call = NULL,
+  .envir = parent.frame()
+) {
+  if (identical(dim(x), dim(mat))) {
+    return(invisible(NULL))
+  }
+
+  what <- cli::format_inline(what, .envir = .envir)
+  target <- cli::format_inline(target)
+  abort_input(
+    c(
+      paste(what, "must have the same dimensions as", paste0(target, ".")),
+      "x" = "It is a {nrow(x)}x{ncol(x)} matrix, not {nrow(mat)}x{ncol(mat)}."
+    ),
+    call = call
+  )
+}
+
 # put the multipliers `w` in the order of the rows and columns of `mat` when
 # both have names; otherwise they are matched by position. Symmetric
 # matrices have the same row and column names. `what` and `target` name `w` and
@@ -80,10 +104,11 @@ matrix_labels <- function(mat) {
 match_names <- function(
   w,
   mat,
-  call,
-  what = "The multipliers of {.code {call_label(call)}}",
+  what,
+  call = NULL,
   target = "{.arg mat}"
 ) {
+  check_same_dim(w, mat, what, target, call)
   names_w <- rownames(w)
   names_mat <- rownames(mat)
   if (is.null(names_w) || is.null(names_mat) || identical(names_w, names_mat)) {
@@ -99,7 +124,7 @@ match_names <- function(
   }
 
   only_one <- union(setdiff(names_w, names_mat), setdiff(names_mat, names_w))
-  cli::cli_abort(
+  abort_input(
     c(
       paste(
         cli::format_inline(what),
