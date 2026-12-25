@@ -22,6 +22,10 @@ much the result depends on the choices you made.
   [`plot(`*`<bend>`*`)`](https://tstev.github.io/bendR/reference/autoplot.bend.md)
   : Plot a bend result
 
+- [`tidy(`*`<bend>`*`)`](https://tstev.github.io/bendR/reference/tidy.bend.md)
+  [`tidy(`*`<bend_sensitivity>`*`)`](https://tstev.github.io/bendR/reference/tidy.bend.md)
+  : The data behind a bend result
+
 - [`bend_sensitivity()`](https://tstev.github.io/bendR/reference/bend_sensitivity.md)
   : How much a bent matrix depends on the choices made
 
@@ -84,6 +88,8 @@ Write a bent matrix to disk for other software.
   whether a matrix is positive-definite
 - [`cor2cov()`](https://tstev.github.io/bendR/reference/cor2cov.md) :
   Convert a correlation matrix to a covariance matrix
+- [`tidy_matrix()`](https://tstev.github.io/bendR/reference/tidy_matrix.md)
+  : A symmetric matrix as a data frame
 
 ## Extending bendR
 

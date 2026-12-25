@@ -231,6 +231,7 @@ Other bending functions:
 [`bend_control()`](https://tstev.github.io/bendR/reference/bend_control.md),
 [`bend_sensitivity()`](https://tstev.github.io/bendR/reference/bend_sensitivity.md),
 [`fill_missing()`](https://tstev.github.io/bendR/reference/fill_missing.md),
+[`tidy.bend()`](https://tstev.github.io/bendR/reference/tidy.bend.md),
 [`write_matrix()`](https://tstev.github.io/bendR/reference/write_matrix.md)
 
 ## Examples

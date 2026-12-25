@@ -55,7 +55,8 @@ for real matrices.
 
 Other matrix tools:
 [`cor2cov()`](https://tstev.github.io/bendR/reference/cor2cov.md),
-[`correlation_bounds()`](https://tstev.github.io/bendR/reference/correlation_bounds.md)
+[`correlation_bounds()`](https://tstev.github.io/bendR/reference/correlation_bounds.md),
+[`tidy_matrix()`](https://tstev.github.io/bendR/reference/tidy_matrix.md)
 
 ## Examples
 

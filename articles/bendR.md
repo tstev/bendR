@@ -235,6 +235,22 @@ With weights more correlations pass 2 standard errors, but none is as
 far off as the correlation of `CI` with `FSTC` is without weights.
 `summary(fit, se = RG_SE)` prints these numbers with the other changes.
 
+[`tidy()`](https://generics.r-lib.org/reference/tidy.html) gives the
+changes as a data frame, with one row per pair of traits. Use it to list
+the correlations that changed most:
+
+``` r
+
+changes <- tidy(fit_w)
+head(changes[order(-abs(changes$change)), ], 5)
+#>      row col input     result     change filled
+#> 88  CTFS  CI  0.66 0.12445373 -0.5355463     NA
+#> 46 MY305  CI  0.73 0.27437250 -0.4556275     NA
+#> 13   MAS  CI  0.64 0.20920364 -0.4307964     NA
+#> 55 PY305  CI  0.55 0.12811333 -0.4218867     NA
+#> 36   KET  CI  0.44 0.07749937 -0.3625006     NA
+```
+
 ## Plot the result
 
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) shows where

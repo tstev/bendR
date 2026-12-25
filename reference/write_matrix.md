@@ -91,7 +91,8 @@ Other bending functions:
 [`bend_control()`](https://tstev.github.io/bendR/reference/bend_control.md),
 [`bend_sensitivity()`](https://tstev.github.io/bendR/reference/bend_sensitivity.md),
 [`fill_missing()`](https://tstev.github.io/bendR/reference/fill_missing.md),
-[`summary.bend()`](https://tstev.github.io/bendR/reference/summary.bend.md)
+[`summary.bend()`](https://tstev.github.io/bendR/reference/summary.bend.md),
+[`tidy.bend()`](https://tstev.github.io/bendR/reference/tidy.bend.md)
 
 ## Examples
 
