@@ -278,6 +278,7 @@ change and in what they can do:
 | `method_scaled_clip()` | raised to `eps` times the largest eigenvalue | yes | can change |
 | `method_schaeffer()` | negative ones replaced by small positive values | rarely converges | can change |
 | `method_higham()` | raised to `eps`, on the correlation scale | no | kept |
+| `method_weighted_nearest()` | raised to `eps`, on the correlation scale | its own standard errors | can change, or kept with a standard error of 0 |
 
 Two articles on the website tell you more. [How the bend methods
 work](https://tstev.github.io/bendR/articles/bend-methods.html) follows a small
@@ -320,8 +321,8 @@ fit_sw <- bend(
 ```
 
 `bend()` warns that the iteration stalled before the matrix became PD; see
-`?method_schaeffer` for why. To weight the bending, use `method_jorjani()` or
-`method_scaled_clip()`.
+`?method_schaeffer` for why. To weight the bending, use `method_jorjani()`,
+`method_scaled_clip()` or `method_weighted_nearest()`.
 
 `method_higham()` finds the nearest correlation matrix
 whose eigenvalues are at least `eps`, nearest in the Frobenius norm. It
@@ -338,6 +339,27 @@ Unweighted, it changes `RG` by
 `r round(100 * summary(fit)$distance[["relative"]], 1)`%
 for unweighted `method_jorjani()`. A (co)variance matrix keeps its variances;
 see `?method_higham`.
+
+`method_weighted_nearest()` finds the nearest matrix as well, but counts each
+change in standard errors. You give those to the method instead of to
+`weights`. Two of them are rounded to 0.00, so they are floored at 0.005 here:
+
+```{r weighted-nearest}
+se <- pmax(RG_SE, 0.005)
+fit_wn <- bend(RG, method = method_weighted_nearest(se = se), type = "R")
+fit_wn$iterations
+in_se <- rbind(
+  higham = unlist(summary(fit_h, se = se)$se[c("over_2", "max_change")]),
+  weighted_nearest = unlist(
+    summary(fit_wn, se = se)$se[c("over_2", "max_change")]
+  )
+)
+round(in_se, 1)
+```
+
+It changes `RG` more than `method_higham()`, by
+`r round(100 * summary(fit_wn)$distance[["relative"]], 1)`%, but fewer
+correlations change by more than 2 standard errors.
 
 ## Round the result
 
@@ -569,9 +591,10 @@ plot(sens_w, bend = 4, type = "difference")
   matrix with, so that it is still PD as written.
 - Write the result with `write_matrix()`, as its lower triangle or as lines of
   row, column and value, with the digits of the bend.
-- Use `method_jorjani()` or `method_scaled_clip()` for weighted bending.
-  `method_schaeffer()` and `method_higham()` are for unweighted bending
-  only.
+- Use `method_jorjani()` or `method_scaled_clip()` with weights, or
+  `method_weighted_nearest()` with its own standard errors, for weighted
+  bending. `method_schaeffer()` and `method_higham()` are for unweighted
+  bending only.
 - Fill missing elements with `fill = `, such as `fill_trio()`, and report
   how they were filled.
 - Check how much the result depends on your choices with

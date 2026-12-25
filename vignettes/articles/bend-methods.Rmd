@@ -411,7 +411,102 @@ knitr::kable(
   replaces it, so the steps become too small to get past 0. `bend()` warns when
   this happens.
 - `method_higham()` can't be combined with these weights. Its correction in step
-  1 is only right when every element moves all the way.
+  1 is only right when every element moves all the way. The next section
+  describes a method that finds the closest matrix with standard errors.
+
+## Weighted nearest matrix
+
+`method_weighted_nearest()` also uses the standard errors, but in another way.
+Of all positive-definite matrices, it finds the one closest to the estimates,
+where a change counts in standard errors:
+
+> distance = the sum of ((new value - estimate) / standard error)^2^
+
+Moving a correlation with a standard error of 0.02 by 0.04 counts as much as
+moving one with a standard error of 0.20 by 0.40. If all standard errors are the
+same, the result is that of `method_higham()`.
+
+The idea comes from @henshall2002. Their program FLBEND, part of
+[PDMATRIX](http://didgeridoo.une.edu.au/km/pdmatrix.php), searches for the matrix
+at random. `method_weighted_nearest()` was written for bendR and uses an
+algorithm described by @boyd2011, which always gives the same result.
+
+It works with two matrices. The first stays close to the estimates, and the
+second has no eigenvalue below `eps`. Each iteration pulls them together:
+
+1. Calculate the first matrix. Every element is an average of its estimate and
+   its value in the second matrix, corrected as in step 3. The smaller the
+   standard error, the more the estimate counts.
+2. Calculate the second matrix from the first, by raising every eigenvalue below
+   `eps` to `eps`.
+3. Remember how far the two are still apart, and use that as a correction in the
+   next iteration.
+
+It stops when the two are the same. The matrix is then close to the estimates
+and positive-definite at once.
+
+```{r nearest}
+fit_nearest <- bend(R, method = method_weighted_nearest(se = SE), type = "R")
+fit_nearest$iterations
+```
+
+```{r nearest-path, echo = FALSE}
+nearest <- path(
+  c(0:3, 5, 10, 20, fit_nearest$iterations),
+  method = method_weighted_nearest(se = SE)
+)
+path_table(nearest, 5)
+```
+
+```{r nearest-check, include = FALSE}
+in_se <- function(fit) upper(fit$result - R) / upper(SE)
+distance <- function(fit) sum(in_se(fit)^2)
+distances <- vapply(
+  list(fit_nearest, weighted$clip, fit_weighted, fit_higham),
+  distance,
+  0
+)
+stopifnot(
+  !is.unsorted(distances),
+  nearest$smallest[nearest$iteration == 5] > 0,
+  nearest$smallest[nearest$iteration == 10] < 0,
+  max(abs(in_se(fit_nearest))) < 1
+)
+```
+
+As with `method_higham()`, the method goes on after the first positive-definite
+matrix, because that isn't the closest one yet. At the end, no correlation has
+moved by more than `r number(max(abs(in_se(fit_nearest))))` standard errors.
+
+These are the distances of the results so far that used the standard errors, and
+of `method_higham()`, which didn't:
+
+```{r nearest-distances, echo = FALSE}
+compared <- list(
+  "`method_weighted_nearest()`" = fit_nearest,
+  "`method_scaled_clip()` with weights" = weighted$clip,
+  "`method_jorjani()` with weights" = fit_weighted,
+  "`method_higham()`" = fit_higham
+)
+knitr::kable(
+  data.frame(
+    names(compared),
+    t(vapply(compared, \(fit) number(upper(fit$result), 3), character(3))),
+    number(distances, 3),
+    row.names = NULL
+  ),
+  col.names = c("Method", "r~12~", "r~13~", "r~23~", "Distance"),
+  align = "lrrrr"
+)
+```
+
+The weighted `method_scaled_clip()` comes very close here, although it doesn't
+look for the smallest distance. `method_higham()` moves the precise correlation
+by `r number(abs(in_se(fit_higham))[1], 1)` standard errors.
+
+The standard errors are an argument of the method itself, so it is used without
+`weights`. An element with a standard error of 0 doesn't move at all, and
+`bend()` says so. `?method_weighted_nearest` has the details.
 
 ## Covariance matrices
 
@@ -419,8 +514,10 @@ A covariance matrix has no diagonal of 1 to go back to, so `method_jorjani()`,
 `method_scaled_clip()` and `method_schaeffer()` leave the diagonal as it comes
 out, and the variances can change. `method_jorjani()` also skips its step 2 and
 uses `eps` instead of `2 * eps`. `method_higham()` works on the correlations and
-keeps the variances. `vignette("covariance-or-correlation")` shows what this
-means for your matrix.
+keeps the variances. In `method_weighted_nearest()` the variances have standard
+errors too, on the diagonal of `se`. They can change as far as those allow, and
+a 0 keeps them. `vignette("covariance-or-correlation")` shows what the choice
+between covariances and correlations means for your matrix.
 
 ## Side by side
 
@@ -430,6 +527,7 @@ means for your matrix.
 | `method_scaled_clip()` | `eps` times the largest eigenvalue | raised to the same value | is positive-definite | yes |
 | `method_schaeffer()` | a small value, calculated from the eigenvalues | kept | is positive-definite | rarely gets there |
 | `method_higham()` | `eps`, on the correlation scale | raised to the same value | no longer changes | no |
+| `method_weighted_nearest()` | `eps`, on the correlation scale | raised to the same value | no longer changes | its own standard errors |
 
 With `bend_control()` you can ask for more, such as a condition number below a
 limit. The matrix then has to meet that too before a method stops.

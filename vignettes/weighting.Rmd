@@ -21,7 +21,9 @@ much each element moves, so the bent matrix depends on them as much as on the
 estimates. This article shows how the standard errors become weights, what to
 look for before bending, and what to do about the two extremes, a standard
 error far larger than the others and standard errors of 0.
-`vignette("bendR")` shows the basic use.
+`vignette("bendR")` shows the basic use. `method_weighted_nearest()` takes
+standard errors as well, but doesn't turn them into multipliers; see "The
+standard errors in the bend method".
 
 ```{r setup}
 library(bendR)
@@ -176,6 +178,33 @@ errors of `RP_SE` are 0.01, which can be anything from 0.005 to 0.015, so their
 squares, and so their multipliers, can differ by a factor of 9. With
 standard errors this coarse, weighting adds little information, and bending
 without weights is a reasonable alternative.
+
+## The standard errors in the bend method
+
+`method_weighted_nearest()` has its own `se` argument. It finds the
+positive-definite matrix with the smallest sum of squared changes, each divided
+by the squared standard error, and is used without `weights`. This is what the
+two extremes do to it:
+
+- **An outlying standard error** doesn't slow down the other elements, because
+  nothing is divided by the largest one. That element can take almost any value.
+- **A standard error of 0** keeps the element as it is, as with
+  `weights_hadamard()`. The advice to floor rounded standard errors is the same.
+
+With the standard error of 24.1 from "An outlying standard error":
+
+```{r nearest-outlier}
+fit_near <- bend(
+  RG,
+  method = method_weighted_nearest(se = pmax(se, 0.005)),
+  type = "R"
+)
+fit_near[c("converged", "iterations")]
+c(
+  before = RG["MAS", "MY305"],
+  after = as.matrix(fit_near)["MAS", "MY305"]
+)
+```
 
 ## Compare the choices
 
