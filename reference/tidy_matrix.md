@@ -36,7 +36,8 @@ with the values before and after bending.
 Other matrix tools:
 [`cor2cov()`](https://tstev.github.io/bendR/reference/cor2cov.md),
 [`correlation_bounds()`](https://tstev.github.io/bendR/reference/correlation_bounds.md),
-[`is_pd()`](https://tstev.github.io/bendR/reference/is_pd.md)
+[`is_pd()`](https://tstev.github.io/bendR/reference/is_pd.md),
+[`plot_matrix()`](https://tstev.github.io/bendR/reference/plot_matrix.md)
 
 ## Examples
 

@@ -76,8 +76,15 @@
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>bendR makes symmetric matrices that are not positive-definite (PD) PD again, changing them as little as possible (“bending”).</p>
-<p>In animal breeding, genetic parameters come from the literature or from separate analyses with varying amounts of data. Combined in one covariance matrix, for example for breeding value estimation, they often give a matrix that is not PD. bendR bends such matrices with unweighted (Schaeffer 2014) or weighted (Jorjani, Klei, and Emanuelson 2003) methods, fills missing elements, and shows how much the result depends on these choices.</p>
+<p>bendR turns a covariance or correlation matrix that is not positive-definite (PD) into one that is, and keeps it close to the original. This is called bending.</p>
+<p>In animal and plant breeding, genetic parameters often come from the literature or from separate analyses with varying amounts of data. Combined in one matrix, for example to estimate breeding values, they may not fit together, and the matrix is not PD. With bendR you can:</p>
+<ul>
+<li>bend the matrix with one of several methods, or with your own;</li>
+<li>change reliable estimates less than unreliable ones, for example by weighting with their standard errors;</li>
+<li>fill missing elements;</li>
+<li>see what changed, and how much the result depends on your choices.</li>
+</ul>
+<p>The <a href="https://tstev.github.io/bendR/reference/">function reference</a> lists all methods, and their help pages explain how each one works.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -112,10 +119,10 @@
 <span><span class="co">#&gt; [4,]  44.5  74.1  94.2 106.5  90.8</span></span>
 <span><span class="co">#&gt; [5,]  37.1  44.5  79.5  90.8 103.2</span></span>
 <span><span class="co">#&gt; # `summary()` shows all changes, `plot()` draws them</span></span></code></pre></div>
-<p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> shows the input and the bent matrix side by side, on the correlation scale:</p>
+<p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> shows the input and the bent matrix side by side, as correlations:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-usage-plot-1.png" alt="Heat maps of the lower triangle of V and of the bent matrix, on the correlation scale. Bending lowers the largest correlations, for example from 0.95 to 0.87 or 0.90." width="100%"></p>
+<p><img src="reference/figures/README-usage-plot-1.png" alt="Heat maps of the lower triangle of V and of the bent matrix, as correlations. Bending lowers the largest correlations, for example from 0.95 to 0.87 or 0.90." width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="learn-more">Learn more<a class="anchor" aria-label="anchor" href="#learn-more"></a>
@@ -161,9 +168,6 @@ Jorjani, H., L. Klei, and U. Emanuelson. 2003. “A Simple Method for Weighted B
 </div>
 <div id="ref-ren2024" class="csl-entry">
 Ren, Xiaoli, Haibo Lu, Yachun Wang, Lei Yan, Changlei Liu, Chu Chu, Zhuo Yang, et al. 2024. “Phenotypic and Genetic Analyses of Mastitis, Endometritis, and Ketosis on Milk Production and Reproduction Traits in Chinese Holstein Cattle.” <em>Animals</em> 14 (16): 2372. <a href="https://doi.org/10.3390/ani14162372" class="external-link uri">https://doi.org/10.3390/ani14162372</a>.
-</div>
-<div id="ref-schaeffer2014" class="csl-entry">
-Schaeffer, L. R. 2014. “Making Covariance Matrices Positive Definite.” <a href="https://animalbiosciences.uoguelph.ca/~lrs/ELARES/PDforce.pdf" class="external-link uri">https://animalbiosciences.uoguelph.ca/~lrs/ELARES/PDforce.pdf</a>.
 </div>
 </div>
 </div>

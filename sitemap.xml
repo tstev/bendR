@@ -12,6 +12,7 @@
 <url><loc>https://tstev.github.io/bendR/index.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/news/index.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/autoplot.bend.html</loc></url>
+<url><loc>https://tstev.github.io/bendR/reference/autoplot.bend_sensitivity.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/bend.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/bendR-extending.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/bendR-package.html</loc></url>
@@ -36,9 +37,11 @@
 <url><loc>https://tstev.github.io/bendR/reference/new_bend_method.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/new_fill_method.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/new_weight_method.html</loc></url>
+<url><loc>https://tstev.github.io/bendR/reference/plot_matrix.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/reconstruct.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/reexports.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/summary.bend.html</loc></url>
+<url><loc>https://tstev.github.io/bendR/reference/summary.bend_sensitivity.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/tidy.bend.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/tidy_matrix.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/weights_hadamard.html</loc></url>

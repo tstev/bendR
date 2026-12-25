@@ -96,11 +96,13 @@ for a matrix.
 
 Other bending functions:
 [`autoplot.bend()`](https://tstev.github.io/bendR/reference/autoplot.bend.md),
+[`autoplot.bend_sensitivity()`](https://tstev.github.io/bendR/reference/autoplot.bend_sensitivity.md),
 [`bend()`](https://tstev.github.io/bendR/reference/bend.md),
 [`bend_control()`](https://tstev.github.io/bendR/reference/bend_control.md),
 [`bend_sensitivity()`](https://tstev.github.io/bendR/reference/bend_sensitivity.md),
 [`fill_missing()`](https://tstev.github.io/bendR/reference/fill_missing.md),
 [`summary.bend()`](https://tstev.github.io/bendR/reference/summary.bend.md),
+[`summary.bend_sensitivity()`](https://tstev.github.io/bendR/reference/summary.bend_sensitivity.md),
 [`write_matrix()`](https://tstev.github.io/bendR/reference/write_matrix.md)
 
 ## Examples

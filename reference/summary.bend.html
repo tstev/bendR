@@ -109,7 +109,8 @@ the matrix is a (co)variance matrix with a positive diagonal.</p></li>
 <li><p><code>se</code>: the statistics of "Changes relative to the standard errors", a
 list with <code>n</code>, the number of elements with a standard error above 0;
 <code>over_1</code> and <code>over_2</code>, how many of them changed by more than 1 and 2
-standard errors; <code>max_change</code>, the largest change in standard errors,
+standard errors; <code>rmsd</code>, the root mean square of the changes in standard
+errors; <code>max_change</code>, the largest change in standard errors,
 with its <code>row</code> and <code>col</code>; <code>n_zero</code>, the number of elements with a
 standard error of 0; <code>n_zero_moved</code>, how many of them changed; and
 <code>max_zero_change</code>, their largest absolute change. <code>NULL</code> without <code>se</code>,
@@ -176,8 +177,8 @@ covariance matrix with bending its correlation matrix.</p>
 hardly when it is 0.3. With <code>se</code>, the summary divides the absolute change of
 each element by its standard error, over the same elements as the deviation
 statistics. It reports how many elements changed by more than 1 and by more
-than 2 standard errors, and the largest change in standard errors. Look at
-both, because weighting by the standard errors can lower the largest change
+than 2 standard errors, the root mean square of the changes in standard
+errors, and the largest one. Look at all of them, because weighting by the standard errors can lower the largest change
 and still raise the number of elements that change by more than 2 standard
 errors, as it does for <code>RG</code>.</p>
 <p>The standard errors must be on the scale of the matrix that was bent. For a
@@ -244,10 +245,12 @@ from. The print method shows the first ten filled elements.</p>
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other bending functions:
 <code><a href="autoplot.bend.html">autoplot.bend()</a></code>,
+<code><a href="autoplot.bend_sensitivity.html">autoplot.bend_sensitivity()</a></code>,
 <code><a href="bend.html">bend()</a></code>,
 <code><a href="bend_control.html">bend_control()</a></code>,
 <code><a href="bend_sensitivity.html">bend_sensitivity()</a></code>,
 <code><a href="fill_missing.html">fill_missing()</a></code>,
+<code><a href="summary.bend_sensitivity.html">summary.bend_sensitivity()</a></code>,
 <code><a href="tidy.bend.html">tidy.bend()</a></code>,
 <code><a href="write_matrix.html">write_matrix()</a></code></p></div>
     </div>
@@ -310,10 +313,11 @@ from. The print method shows the first ten filled elements.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Correlations 0.0322 0.0531   0.197 [FSTC, CI]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Changes relative to the standard errors</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   More than 1 SE  13 of 89 elements</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   More than 2 SE  7 of 89 elements</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Largest         19.7 SE  [FSTC, CI]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   SE of 0         2 of 2 elements moved, by at most 0.0719</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   More than 1 SE    13 of 89 elements</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   More than 2 SE    7 of 89 elements</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Root mean square  2.47 SE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Largest           19.7 SE  [FSTC, CI]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SE of 0           2 of 2 elements moved, by at most 0.0719</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Distance from the input</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Frobenius norm  0.717, 11.4% of the input</span>

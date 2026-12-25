@@ -122,7 +122,9 @@ many combinations; if the lists alone ask for more bends,
     <p>An object of class <code>bend_sensitivity</code>: a list with</p><ul><li><p><code>bends</code>: a data frame with one row per bend, with the labels of its
 <code>method</code>, <code>weights</code>, <code>fill</code> and <code>control</code>, whether it <code>converged</code> and
 its number of <code>iterations</code>. The first row is the reference.</p></li>
-<li><p><code>results</code>: the bent matrices, in the order of <code>bends</code>.</p></li>
+<li><p><code>results</code>: the result of <code><a href="bend.html">bend()</a></code> for each bend, in the order of <code>bends</code>,
+without the iteration trace. <code>as.matrix(sens$results[[3]])</code> is the third
+bent matrix.</p></li>
 <li><p><code>range</code>: a list of matrices, as in "What is compared".</p></li>
 <li><p><code>variances</code>: for a (co)variance matrix, a data frame with one row per
 trait, with the variance in the <code>reference</code> bend and its relative range
@@ -176,6 +178,9 @@ ranges can be compared between traits measured in different units. Together
 with the correlations they describe the covariances. Covariances themselves
 aren't reported, because they aren't comparable between traits; the bent
 matrices are in <code>$results</code> for any other comparison.</p>
+<p>The ranges say which correlations depend on the choices, not which bend to
+use. <code><a href="summary.bend_sensitivity.html">summary()</a></code> compares the bends on how far
+they moved the matrix from the input.</p>
     </div>
     <div class="section level2">
     <h2 id="missing-elements">Missing elements<a class="anchor" aria-label="anchor" href="#missing-elements"></a></h2>
@@ -225,13 +230,16 @@ errors" in <a href="bendR-extending.html">bendR-extending</a>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="summary.bend.html">summary.bend()</a></code> for how much one bend changed the matrix.</p>
+    <div class="dont-index"><p><code><a href="summary.bend_sensitivity.html">summary()</a></code> to compare the bends, and
+<code><a href="autoplot.bend_sensitivity.html">plot()</a></code> to draw the ranges or one of the bends.</p>
 <p>Other bending functions:
 <code><a href="autoplot.bend.html">autoplot.bend()</a></code>,
+<code><a href="autoplot.bend_sensitivity.html">autoplot.bend_sensitivity()</a></code>,
 <code><a href="bend.html">bend()</a></code>,
 <code><a href="bend_control.html">bend_control()</a></code>,
 <code><a href="fill_missing.html">fill_missing()</a></code>,
 <code><a href="summary.bend.html">summary.bend()</a></code>,
+<code><a href="summary.bend_sensitivity.html">summary.bend_sensitivity()</a></code>,
 <code><a href="tidy.bend.html">tidy.bend()</a></code>,
 <code><a href="write_matrix.html">write_matrix()</a></code></p></div>
     </div>
@@ -265,6 +273,7 @@ errors" in <a href="bendR-extending.html">bendR-extending</a>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   [1] 2.9%    2.9%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   [5] 2.9%    2.9%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   [3] 1.6%    1.6%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #555555;"># `summary()` compares the bends, `plot()` draws the ranges</span></span>
 <span class="r-in"><span><span class="va">sens</span><span class="op">$</span><span class="va">range</span><span class="op">$</span><span class="va">all</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             [,1]       [,2]       [,3]        [,4]       [,5]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.000000000 0.07491267 0.05233424 0.009757014 0.03182503</span>
@@ -306,6 +315,7 @@ errors" in <a href="bendR-extending.html">bendR-extending</a>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   [MY305, ASCS]  0.0427 0.0427</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   [MY305, ADSCC] 0.0420 0.0420</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #555555;"># 85 more in `$range`</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #555555;"># `summary()` compares the bends, `plot()` draws the ranges</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Different fill methods, with two floors for the eigenvalues</span></span></span>
 <span class="r-in"><span><span class="fu">bend_sensitivity</span><span class="op">(</span></span></span>
@@ -333,6 +343,7 @@ errors" in <a href="bendR-extending.html">bendR-extending</a>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   [FSTC, CI]     0.00869 0.00861 8.13e-05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   [MY305, FY305] 0.00837 0.00786 4.49e-04</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #555555;"># 85 more in `$range`</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #555555;"># `summary()` compares the bends, `plot()` draws the ranges</span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

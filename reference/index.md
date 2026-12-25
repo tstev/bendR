@@ -29,6 +29,17 @@ much the result depends on the choices you made.
 - [`bend_sensitivity()`](https://tstev.github.io/bendR/reference/bend_sensitivity.md)
   : How much a bent matrix depends on the choices made
 
+- [`summary(`*`<bend_sensitivity>`*`)`](https://tstev.github.io/bendR/reference/summary.bend_sensitivity.md)
+  [`print(`*`<summary.bend_sensitivity>`*`)`](https://tstev.github.io/bendR/reference/summary.bend_sensitivity.md)
+  :
+
+  Compare the bends of
+  [`bend_sensitivity()`](https://tstev.github.io/bendR/reference/bend_sensitivity.md)
+
+- [`autoplot(`*`<bend_sensitivity>`*`)`](https://tstev.github.io/bendR/reference/autoplot.bend_sensitivity.md)
+  [`plot(`*`<bend_sensitivity>`*`)`](https://tstev.github.io/bendR/reference/autoplot.bend_sensitivity.md)
+  : Plot how much the bent correlations depend on the choices
+
 ## Bend methods
 
 How a target is proposed in each iteration.
@@ -90,6 +101,8 @@ Write a bent matrix to disk for other software.
   Convert a correlation matrix to a covariance matrix
 - [`tidy_matrix()`](https://tstev.github.io/bendR/reference/tidy_matrix.md)
   : A symmetric matrix as a data frame
+- [`plot_matrix()`](https://tstev.github.io/bendR/reference/plot_matrix.md)
+  : Plot a symmetric matrix
 
 ## Extending bendR
 

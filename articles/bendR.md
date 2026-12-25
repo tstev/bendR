@@ -279,9 +279,39 @@ much more, down to
 -0.54.](bendR_files/figure-html/plot-difference-2.png)
 
 Each plot scales its colours to its own largest change, so compare the
-legends too. `type = "eigen"` shows the eigenvalues before and after
-bending. Bending lifted the three negative eigenvalues just above 0 and
-left the others almost as they were:
+legends too.
+
+`type = "se"` shows the same changes against the standard errors:
+
+``` r
+
+plot(fit, type = "se", se = RG_SE)
+```
+
+![Scatter plot of the change of each correlation against its standard
+error, after bending without weights. The changes depend little on the
+standard error. 7 of 89 correlations are above the line of 2 standard
+errors, all with a standard error of at most 0.04. The correlation of
+FSTC with CI is far above it, with a change of 0.20 and a standard error
+of 0.01.](bendR_files/figure-html/plot-se-1.png)
+
+``` r
+
+plot(fit_w, type = "se", se = RG_SE)
+```
+
+![The same plot after bending with weights. The changes grow with the
+standard error, and the correlations with a small standard error change
+little. 15 of 89 correlations are above the line of 2 standard
+errors.](bendR_files/figure-html/plot-se-2.png)
+
+Without weights, a few precise correlations change by many standard
+errors. With weights, the changes grow with the standard errors, as
+intended.
+
+`type = "eigen"` shows the eigenvalues before and after bending. Bending
+lifted the three negative eigenvalues just above 0 and left the others
+almost as they were:
 
 ``` r
 
@@ -296,6 +326,26 @@ change.](bendR_files/figure-html/plot-eigen-1.png)
 `plot(fit)` shows the input and the result side by side; see
 [`?autoplot.bend`](https://tstev.github.io/bendR/reference/autoplot.bend.md)
 for all the types.
+
+[`plot_matrix()`](https://tstev.github.io/bendR/reference/plot_matrix.md)
+draws any symmetric matrix, also one that was never bent. The diagonal
+of a correlation matrix is always 1, so you can use it for something
+else, such as the heritabilities that Ren et al. (2024) estimated for
+the same traits:
+
+``` r
+
+x <- RG
+diag(x) <- ren_traits$heritability
+plot_matrix(x, diag_fill = "grey85")
+```
+
+![Heat map of the genetic correlations in RG, with the heritabilities in
+grey tiles on the diagonal. The three yield traits are strongly
+correlated with each other, and so are FSTC, NUMS and CI. The
+heritabilities of the disease and reproduction traits are at most 0.09,
+those of the milk traits 0.13 to
+0.58.](bendR_files/figure-html/plot-matrix-1.png)
 
 ## Check the condition number
 
@@ -319,10 +369,12 @@ Both results are PD, but their condition numbers are about 25,000 and
 11,000,000.
 [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md)
 raises the negative eigenvalues only to a small floor, `eps` (default
-`1e-4`). About 1000 is a common limit for matrices used in mixed model
-equations.
+`1e-4`).
 
-Ask for a limit with `max_condition`, and raise `eps` to match.
+Ask for a limit with `max_condition`, and raise `eps` to match. The
+examples here use 1000;
+[`vignette("condition-number")`](https://tstev.github.io/bendR/articles/condition-number.md)
+explains what a suitable limit depends on.
 
 [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md)
 floors the eigenvalues at `eps`, in the units of the matrix, so its
@@ -572,6 +624,7 @@ sens
 #>   [MY305, ASCS]  0.0427 0.0427
 #>   [MY305, ADSCC] 0.0420 0.0420
 #> # 85 more in `$range`
+#> # `summary()` compares the bends, `plot()` draws the ranges
 ```
 
 The range of a correlation is its largest minus its smallest bent value
@@ -593,7 +646,7 @@ reference, here weighting with the standard errors and
 
 ``` r
 
-bend_sensitivity(
+sens_w <- bend_sensitivity(
   RG,
   method = list(
     jorjani = method_jorjani(eps = 0.005),
@@ -610,6 +663,7 @@ bend_sensitivity(
 #> ℹ A small value instead of 0 is usually better, because the other elements now
 #>   take all the change.
 #> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+sens_w
 #> <bend_sensitivity> 14x14 correlation matrix
 #> ✔ 4 of 4 bends converged
 #>   Varied        method (2), weights (2)
@@ -623,6 +677,7 @@ bend_sensitivity(
 #>   [CTFS, FSTC] 0.308  0.295   0.308
 #>   [KET, CI]    0.291  0.276   0.291
 #> # 86 more in `$range`
+#> # `summary()` compares the bends, `plot()` draws the ranges
 ```
 
 The columns say which choice a correlation depends on. `weights` is the
@@ -633,6 +688,138 @@ which absorb most of the change. With several missing elements,
 `fill_mix = TRUE` also tries fills that differ between them, and the
 bends can run in parallel; see
 [`?bend_sensitivity`](https://tstev.github.io/bendR/reference/bend_sensitivity.md).
+
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) shows the
+correlations that depend most on the choices, from their lowest to their
+highest value over all bends:
+
+``` r
+
+plot(sens_w)
+```
+
+![Range of the 15 correlations of RG that depend most on the choices,
+over 4 bends, with markers for the input and the reference bend. The
+correlation of CTFS with CI has the widest range, from 0.11 to 0.51, and
+is 0.66 in the input. Nine of the 15 correlations are those of
+CI.](bendR_files/figure-html/plot-sensitivity-1.png)
+
+## Compare the bends
+
+The ranges show how much the choices matter, not what each bend did to
+the matrix. [`summary()`](https://rdrr.io/r/base/summary.html) compares
+the bends on that:
+
+``` r
+
+comparison <- summary(sens_w, se = RG_SE)
+comparison
+#> <summary.bend_sensitivity> 14x14 correlation matrix
+#> ✔ 4 of 4 bends converged
+#>   Control  bend_control(max_condition = 1000)
+#> 
+#> Changes from the input, * is the best of a column
+#>     method      weights change  largest  rms SE  > 2 SE  max SE  condition 
+#>   1 jorjani     se       33.5%    0.546    1.46      17    4.27        998 
+#>   2 scaled_clip se       16.1%    0.427   0.833*      3*   3.46*       998 
+#>   3 jorjani     none     11.7%*   0.201*   2.54       8    20.1        507*
+#>   4 scaled_clip none     11.7%*   0.201*   2.53       8    20.1        536 
+#> # `plot(bend = )` draws one of the bends
+```
+
+The `*` marks the best value of each column. Here no bend is best in all
+of them, so it depends on which criteria matter for your analysis.
+
+### Distance from the input
+
+Nilforooshan (2020) compares bending methods on how far they move the
+matrix, and calls absolute distances, such as the root mean square of
+the changes, the most important statistics to judge them by. `change`
+and `largest` are distances of this kind. For weighted bending the paper
+uses distances that are weighted by the precision of the elements, as
+`rms SE` is.
+
+In the examples of that paper, weighted bending had smaller weighted
+distances than unweighted bending, at the cost of larger unweighted
+ones. `RG` shows the same. The weighted bends, 1 and 2, have the larger
+`change` and the smaller `rms SE`. The paper recommends weighted bending
+when the precision of the elements is known. It also notes that the
+preferable method might differ between matrices, depending on the type
+of matrix, its size and its negative eigenvalues.
+
+All these distances are from the input, which has errors of its own.
+They don’t say which bend is closest to the true matrix.
+
+### Condition number
+
+A bend can be close to the input and still be nearly singular. How low
+the condition number should be depends on what you use the matrix for;
+see
+[`vignette("condition-number")`](https://tstev.github.io/bendR/articles/condition-number.md).
+Here `max_condition` gave all bends the same limit, so that their
+distances are comparable.
+
+### Your own criteria
+
+`bends` in the summary is a data frame, so you can set your own limits.
+As an example, these are the bends with a condition number of at most
+1000 and at most 10 correlations that changed by more than 2 standard
+errors, in order of `rms SE`:
+
+``` r
+
+chosen <- subset(
+  comparison$bends,
+  converged & condition <= 1000 & se_over_2 <= 10
+)
+chosen <- chosen[order(chosen$se_rmsd), ]
+chosen[c("bend", "method", "weights", "se_rmsd", "se_over_2", "condition")]
+#>   bend      method weights   se_rmsd se_over_2 condition
+#> 2    2 scaled_clip      se 0.8332457         3  998.0888
+#> 4    4 scaled_clip    none 2.5342963         8  535.5869
+#> 3    3     jorjani    none 2.5380692         8  506.9359
+```
+
+You may also want some correlations to change as little as possible,
+because you trust them more than their standard errors say or because
+they matter most for your analysis.
+[`tidy()`](https://generics.r-lib.org/reference/tidy.html) has the
+change of every correlation in every bend. This is the largest change of
+the correlations between milk, protein and fat yield:
+
+``` r
+
+yields <- c("MY305", "PY305", "FY305")
+trusted <- subset(tidy(sens_w), row %in% yields & col %in% yields)
+aggregate(abs(change) ~ bend, data = trusted, FUN = max)
+#>   bend abs(change)
+#> 1    1  0.02130676
+#> 2    2  0.01987360
+#> 3    3  0.07696622
+#> 4    4  0.07669298
+```
+
+### Look at one bend
+
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) with the number
+of a bend draws that bend, with the same `type` as for a
+[`bend()`](https://tstev.github.io/bendR/reference/bend.md) result. This
+is the last one, scaled clip without weights:
+
+``` r
+
+plot(sens_w, bend = 4, type = "difference")
+```
+
+![Heat map of the change from bending RG with method_scaled_clip()
+without weights. The largest changes are in the row of CI, from about
+-0.2 to 0.2, and most others are close to
+0.](bendR_files/figure-html/plot-one-bend-1.png)
+
+`sens_w$results[[4]]` is the
+[`bend()`](https://tstev.github.io/bendR/reference/bend.md) result
+itself, for [`summary()`](https://rdrr.io/r/base/summary.html) or
+[`write_matrix()`](https://tstev.github.io/bendR/reference/write_matrix.md).
 
 ## Summary
 
@@ -668,7 +855,9 @@ bends can run in parallel; see
   and report how they were filled.
 - Check how much the result depends on your choices with
   [`bend_sensitivity()`](https://tstev.github.io/bendR/reference/bend_sensitivity.md),
-  and report the choices that matter.
+  and report the choices that matter. Compare the bends with
+  [`summary()`](https://rdrr.io/r/base/summary.html), on the criteria
+  that matter for your analysis.
 - To keep the variances fixed, or to compare bending a covariance matrix
   with bending its correlation matrix, see
   [`vignette("covariance-or-correlation")`](https://tstev.github.io/bendR/articles/covariance-or-correlation.md).
@@ -682,6 +871,10 @@ Jorjani, H., L. Klei, and U. Emanuelson. 2003. “A Simple Method for
 Weighted Bending of Genetic (Co)variance Matrices.” *Journal of Dairy
 Science* 86 (2): 677–79.
 <https://doi.org/10.3168/jds.S0022-0302(03)73646-7>.
+
+Nilforooshan, Mohammad Ali. 2020. “Mbend: An R Package for Bending
+Non-Positive-Definite Symmetric Matrices to Positive-Definite.” *BMC
+Genetics* 21: 97. <https://doi.org/10.1186/s12863-020-00881-z>.
 
 Ren, Xiaoli, Haibo Lu, Yachun Wang, et al. 2024. “Phenotypic and Genetic
 Analyses of Mastitis, Endometritis, and Ketosis on Milk Production and

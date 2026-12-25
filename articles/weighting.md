@@ -242,6 +242,7 @@ bend_sensitivity(
 #>   [ASCS, ADSCC]   0.0517  0.0517
 #>   [APROPER, FSTC] 0.0301  0.0301
 #> # 86 more in `$range`
+#> # `summary()` compares the bends, `plot()` draws the ranges
 ```
 
 Most correlations hardly depend on the choice, but a few do, by up to

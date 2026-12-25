@@ -441,6 +441,7 @@ bend_sensitivity(
 #>   [1]  7.1%   0.1%  7.0%
 #>   [4]  4.1%   0.2%  4.0%
 #>   [5]  0.8%   0.1%  0.7%
+#> # `summary()` compares the bends, `plot()` draws the ranges
 ```
 
 The first entry of a list is the reference. The columns `method` and

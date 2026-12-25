@@ -77,9 +77,9 @@ An object of class `bendR_control`.
 With `max_condition`,
 [`bend()`](https://tstev.github.io/bendR/reference/bend.md) keeps
 bending until the matrix is positive-definite and has a condition number
-of at most `max_condition` (about 1000 is a common limit for covariance
-matrices in mixed model equations; see
-[`vignette("condition-number")`](https://tstev.github.io/bendR/articles/condition-number.md)).
+of at most `max_condition`.
+[`vignette("condition-number")`](https://tstev.github.io/bendR/articles/condition-number.md)
+explains what a suitable limit depends on.
 
 [`bend()`](https://tstev.github.io/bendR/reference/bend.md) can only
 reach the limit if the bend method proposes a well-conditioned target.
@@ -206,10 +206,12 @@ rounding.
 
 Other bending functions:
 [`autoplot.bend()`](https://tstev.github.io/bendR/reference/autoplot.bend.md),
+[`autoplot.bend_sensitivity()`](https://tstev.github.io/bendR/reference/autoplot.bend_sensitivity.md),
 [`bend()`](https://tstev.github.io/bendR/reference/bend.md),
 [`bend_sensitivity()`](https://tstev.github.io/bendR/reference/bend_sensitivity.md),
 [`fill_missing()`](https://tstev.github.io/bendR/reference/fill_missing.md),
 [`summary.bend()`](https://tstev.github.io/bendR/reference/summary.bend.md),
+[`summary.bend_sensitivity()`](https://tstev.github.io/bendR/reference/summary.bend_sensitivity.md),
 [`tidy.bend()`](https://tstev.github.io/bendR/reference/tidy.bend.md),
 [`write_matrix()`](https://tstev.github.io/bendR/reference/write_matrix.md)
 

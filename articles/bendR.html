@@ -306,14 +306,35 @@ result minus the input, as a heat map of the lower triangle:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit_w</span>, type <span class="op">=</span> <span class="st">"difference"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="bendR_files/figure-html/plot-difference-2.png" class="r-plt" alt="Heat map of the change from bending RG with weights. The correlation of CI with FSTC barely changes, and the other correlations of CI change much more, down to -0.54." width="672"></p>
 <p>Each plot scales its colours to its own largest change, so compare
-the legends too. <code>type = "eigen"</code> shows the eigenvalues
-before and after bending. Bending lifted the three negative eigenvalues
-just above 0 and left the others almost as they were:</p>
+the legends too.</p>
+<p><code>type = "se"</code> shows the same changes against the standard
+errors:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"se"</span>, se <span class="op">=</span> <span class="va">RG_SE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="bendR_files/figure-html/plot-se-1.png" class="r-plt" alt="Scatter plot of the change of each correlation against its standard error, after bending without weights. The changes depend little on the standard error. 7 of 89 correlations are above the line of 2 standard errors, all with a standard error of at most 0.04. The correlation of FSTC with CI is far above it, with a change of 0.20 and a standard error of 0.01." width="672"></p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit_w</span>, type <span class="op">=</span> <span class="st">"se"</span>, se <span class="op">=</span> <span class="va">RG_SE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="bendR_files/figure-html/plot-se-2.png" class="r-plt" alt="The same plot after bending with weights. The changes grow with the standard error, and the correlations with a small standard error change little. 15 of 89 correlations are above the line of 2 standard errors." width="672"></p>
+<p>Without weights, a few precise correlations change by many standard
+errors. With weights, the changes grow with the standard errors, as
+intended.</p>
+<p><code>type = "eigen"</code> shows the eigenvalues before and after
+bending. Bending lifted the three negative eigenvalues just above 0 and
+left the others almost as they were:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"eigen"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="bendR_files/figure-html/plot-eigen-1.png" class="r-plt" alt="The 14 eigenvalues of RG before and after bending, from the largest to the smallest. The three negative eigenvalues before bending are just above 0 after it; the others barely change." width="672"></p>
 <p><code>plot(fit)</code> shows the input and the result side by side;
 see <code><a href="../reference/autoplot.bend.html">?autoplot.bend</a></code> for all the types.</p>
+<p><code><a href="../reference/plot_matrix.html">plot_matrix()</a></code> draws any symmetric matrix, also one that
+was never bent. The diagonal of a correlation matrix is always 1, so you
+can use it for something else, such as the heritabilities that <span class="citation">Ren et al. (2024)</span> estimated for the same
+traits:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="va">RG</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">ren_traits</span><span class="op">$</span><span class="va">heritability</span></span>
+<span><span class="fu"><a href="../reference/plot_matrix.html">plot_matrix</a></span><span class="op">(</span><span class="va">x</span>, diag_fill <span class="op">=</span> <span class="st">"grey85"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="bendR_files/figure-html/plot-matrix-1.png" class="r-plt" alt="Heat map of the genetic correlations in RG, with the heritabilities in grey tiles on the diagonal. The three yield traits are strongly correlated with each other, and so are FSTC, NUMS and CI. The heritabilities of the disease and reproduction traits are at most 0.09, those of the milk traits 0.13 to 0.58." width="672"></p>
 </div>
 <div class="section level2">
 <h2 id="check-the-condition-number">Check the condition number<a class="anchor" aria-label="anchor" href="#check-the-condition-number"></a>
@@ -324,7 +345,7 @@ unstable to invert, for example in the mixed model equations. The
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><msub><mi>λ</mi><mi mathvariant="normal">max</mi></msub><mi>/</mi><msub><mi>λ</mi><mi mathvariant="normal">min</mi></msub></mrow><annotation encoding="application/x-tex">\kappa = \lambda_{\max} / \lambda_{\min}</annotation></semantics></math>,
 the largest eigenvalue divided by the smallest, measures this. The
 smaller it is, the better:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">$</span><span class="va">condition</span></span>
 <span><span class="co">#&gt;   before    after </span></span>
 <span><span class="co">#&gt;       NA 25338.53</span></span>
@@ -334,10 +355,11 @@ smaller it is, the better:</p>
 <p>Both results are PD, but their condition numbers are about 25,000 and
 11,000,000. <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code> raises the negative
 eigenvalues only to a small floor, <code>eps</code> (default
-<code>1e-4</code>). About 1000 is a common limit for matrices used in
-mixed model equations.</p>
+<code>1e-4</code>).</p>
 <p>Ask for a limit with <code>max_condition</code>, and raise
-<code>eps</code> to match.</p>
+<code>eps</code> to match. The examples here use 1000;
+<code><a href="../articles/condition-number.html">vignette("condition-number")</a></code> explains what a suitable limit
+depends on.</p>
 <p><code><a href="../reference/method_jorjani.html">method_jorjani()</a></code> floors the eigenvalues at
 <code>eps</code>, in the units of the matrix, so its target has a
 condition number of about the largest eigenvalue divided by
@@ -348,7 +370,7 @@ because the method floors the eigenvalues of a correlation matrix at
 <code>2 * eps</code>.</p>
 <p>The largest eigenvalue of <code>RG</code> is about 4.7, so for this
 correlation matrix <code>eps</code> is about 0.005:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_c</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span></span>
 <span>  <span class="va">RG</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span>eps <span class="op">=</span> <span class="fl">0.005</span><span class="op">)</span>,</span>
@@ -380,7 +402,7 @@ variances, bend its correlation matrix instead, as in
 <code><a href="../articles/covariance-or-correlation.html">vignette("covariance-or-correlation")</a></code>. Here, an
 <code>eps</code> of <code>2e-3</code> gives a target with a condition
 number of 500, half of <code>max_condition</code>:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_sc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span></span>
 <span>  <span class="va">RG</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="../reference/method_scaled_clip.html">method_scaled_clip</a></span><span class="op">(</span>eps <span class="op">=</span> <span class="fl">2e-3</span><span class="op">)</span>,</span>
@@ -400,7 +422,7 @@ number of 500, half of <code>max_condition</code>:</p>
 instead of 34%. Look at both for your own matrix.</p>
 <p>The third method, <code><a href="../reference/method_schaeffer.html">method_schaeffer()</a></code>, works well without
 weights but rarely converges with them, as on <code>V</code>:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_sw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span></span>
 <span>  <span class="va">V</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="../reference/method_schaeffer.html">method_schaeffer</a></span><span class="op">(</span><span class="op">)</span>,</span>
@@ -417,7 +439,7 @@ the bending, use <code><a href="../reference/method_jorjani.html">method_jorjani
 correlation matrix whose eigenvalues are at least <code>eps</code>,
 nearest in the Frobenius norm. It iterates until the matrix no longer
 changes, not just until it is PD, and can’t be weighted.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_h</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">RG</span>, method <span class="op">=</span> <span class="fu"><a href="../reference/method_higham.html">method_higham</a></span><span class="op">(</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"R"</span><span class="op">)</span></span>
 <span><span class="va">fit_h</span><span class="op">$</span><span class="va">iterations</span></span>
 <span><span class="co">#&gt; [1] 28</span></span></code></pre></div>
@@ -433,14 +455,14 @@ example in the parameter file of the software that estimates breeding
 values. Rounding can undo the bend. The smallest eigenvalue of
 <code>fit</code> is only 0.000173, and rounded to three decimals the
 matrix is no longer PD:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/is_pd.html">is_pd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
 <p>With <code>digits</code>, <code><a href="../reference/bend.html">bend()</a></code> checks the matrix as it
 is rounded, and returns it rounded. A correlation matrix is rounded to
 decimals and a (co)variance matrix to significant digits, unless you
 choose with <code>rounding</code>:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span></span>
 <span>  <span class="va">RG</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="../reference/method_scaled_clip.html">method_scaled_clip</a></span><span class="op">(</span>eps <span class="op">=</span> <span class="fl">2e-3</span><span class="op">)</span>,</span>
@@ -457,7 +479,7 @@ choose with <code>rounding</code>:</p>
 <p>Rounding never makes bending easier, so with fewer digits, raise
 <code>eps</code>; “Rounding the result” in <code><a href="../reference/bend_control.html">?bend_control</a></code>
 has rules of thumb. Write the matrix with the same digits:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/write_matrix.html">write_matrix</a></span><span class="op">(</span><span class="va">fit_d</span>, <span class="va">file</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">file</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span>
@@ -476,7 +498,7 @@ supply them, so <code><a href="../reference/bend.html">bend()</a></code> stops w
 <code>NA</code> unless you give a fill method. <code><a href="../reference/fill_trio.html">fill_trio()</a></code>
 uses what the known correlations say about the missing one. Remove one
 correlation of <code>RG</code> to see how it works:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">RG_gaps</span> <span class="op">&lt;-</span> <span class="va">RG</span></span>
 <span><span class="va">RG_gaps</span><span class="op">[</span><span class="st">"MAS"</span>, <span class="st">"MY305"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">RG_gaps</span><span class="op">[</span><span class="st">"MY305"</span>, <span class="st">"MAS"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span></span>
@@ -505,7 +527,7 @@ of <code><a href="../reference/bend.html">bend()</a></code>, bends once for ever
 it, and shows how much the bent correlations differ. Start with the
 fill, at the two ends and in the middle of the interval that the known
 correlations allow:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sens</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend_sensitivity.html">bend_sensitivity</a></span><span class="op">(</span></span>
 <span>  <span class="va">RG_gaps</span>,</span>
 <span>  fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -533,7 +555,8 @@ correlations allow:</p>
 <span><span class="co">#&gt;   [MAS, AFATPER] 0.0457 0.0457</span></span>
 <span><span class="co">#&gt;   [MY305, ASCS]  0.0427 0.0427</span></span>
 <span><span class="co">#&gt;   [MY305, ADSCC] 0.0420 0.0420</span></span>
-<span><span class="co">#&gt; <span style="color: #555555;"># 85 more in `$range`</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #555555;"># 85 more in `$range`</span></span></span>
+<span><span class="co">#&gt; <span style="color: #555555;"># `summary()` compares the bends, `plot()` draws the ranges</span></span></span></code></pre></div>
 <p>The range of a correlation is its largest minus its smallest bent
 value over the three bends. The filled correlation itself has a large
 range, as expected. Most known correlations don’t depend on the fill, as
@@ -546,8 +569,8 @@ report the choice, or to find better information.</p>
 settings of <code><a href="../reference/bend_control.html">bend_control()</a></code>, and for several of them at
 once. The first entry of each list is the reference, here weighting with
 the standard errors and <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code>:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/bend_sensitivity.html">bend_sensitivity</a></span><span class="op">(</span></span>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sens_w</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend_sensitivity.html">bend_sensitivity</a></span><span class="op">(</span></span>
 <span>  <span class="va">RG</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    jorjani <span class="op">=</span> <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span>eps <span class="op">=</span> <span class="fl">0.005</span><span class="op">)</span>,</span>
@@ -564,6 +587,7 @@ the standard errors and <code><a href="../reference/method_jorjani.html">method_
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> A small value instead of 0 is usually better, because the other elements now</span></span>
 <span><span class="co">#&gt;   take all the change.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> For standard errors rounded to two decimals, use `pmax(se, 0.005)`.</span></span>
+<span><span class="va">sens_w</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">&lt;bend_sensitivity&gt;</span> 14x14 correlation matrix</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> 4 of 4 bends converged</span></span>
 <span><span class="co">#&gt;   Varied        method (2), weights (2)</span></span>
@@ -576,7 +600,8 @@ the standard errors and <code><a href="../reference/method_jorjani.html">method_
 <span><span class="co">#&gt;   [PY305, CI]  0.341  0.288   0.341</span></span>
 <span><span class="co">#&gt;   [CTFS, FSTC] 0.308  0.295   0.308</span></span>
 <span><span class="co">#&gt;   [KET, CI]    0.291  0.276   0.291</span></span>
-<span><span class="co">#&gt; <span style="color: #555555;"># 86 more in `$range`</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #555555;"># 86 more in `$range`</span></span></span>
+<span><span class="co">#&gt; <span style="color: #555555;"># `summary()` compares the bends, `plot()` draws the ranges</span></span></span></code></pre></div>
 <p>The columns say which choice a correlation depends on.
 <code>weights</code> is the range over the two weight methods with the
 reference bend method, and <code>method</code> the range over the two
@@ -586,6 +611,109 @@ absorb most of the change. With several missing elements,
 <code>fill_mix = TRUE</code> also tries fills that differ between them,
 and the bends can run in parallel; see
 <code><a href="../reference/bend_sensitivity.html">?bend_sensitivity</a></code>.</p>
+<p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> shows the correlations that depend most on the
+choices, from their lowest to their highest value over all bends:</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sens_w</span><span class="op">)</span></span></code></pre></div>
+<p><img src="bendR_files/figure-html/plot-sensitivity-1.png" class="r-plt" alt="Range of the 15 correlations of RG that depend most on the choices, over 4 bends, with markers for the input and the reference bend. The correlation of CTFS with CI has the widest range, from 0.11 to 0.51, and is 0.66 in the input. Nine of the 15 correlations are those of CI." width="672"></p>
+</div>
+<div class="section level2">
+<h2 id="compare-the-bends">Compare the bends<a class="anchor" aria-label="anchor" href="#compare-the-bends"></a>
+</h2>
+<p>The ranges show how much the choices matter, not what each bend did
+to the matrix. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> compares the bends on that:</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">sens_w</span>, se <span class="op">=</span> <span class="va">RG_SE</span><span class="op">)</span></span>
+<span><span class="va">comparison</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">&lt;summary.bend_sensitivity&gt;</span> 14x14 correlation matrix</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> 4 of 4 bends converged</span></span>
+<span><span class="co">#&gt;   Control  bend_control(max_condition = 1000)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Changes from the input</span>, * is the best of a column</span></span>
+<span><span class="co">#&gt;     method      weights change  largest  rms SE  &gt; 2 SE  max SE  condition </span></span>
+<span><span class="co">#&gt;   1 jorjani     se       33.5%    0.546    1.46      17    4.27        998 </span></span>
+<span><span class="co">#&gt;   2 scaled_clip se       16.1%    0.427   0.833*      3*   3.46*       998 </span></span>
+<span><span class="co">#&gt;   3 jorjani     none     11.7%*   0.201*   2.54       8    20.1        507*</span></span>
+<span><span class="co">#&gt;   4 scaled_clip none     11.7%*   0.201*   2.53       8    20.1        536 </span></span>
+<span><span class="co">#&gt; <span style="color: #555555;"># `plot(bend = )` draws one of the bends</span></span></span></code></pre></div>
+<p>The <code>*</code> marks the best value of each column. Here no bend
+is best in all of them, so it depends on which criteria matter for your
+analysis.</p>
+<div class="section level3">
+<h3 id="distance-from-the-input">Distance from the input<a class="anchor" aria-label="anchor" href="#distance-from-the-input"></a>
+</h3>
+<p><span class="citation">Nilforooshan (2020)</span> compares bending
+methods on how far they move the matrix, and calls absolute distances,
+such as the root mean square of the changes, the most important
+statistics to judge them by. <code>change</code> and
+<code>largest</code> are distances of this kind. For weighted bending
+the paper uses distances that are weighted by the precision of the
+elements, as <code>rms SE</code> is.</p>
+<p>In the examples of that paper, weighted bending had smaller weighted
+distances than unweighted bending, at the cost of larger unweighted
+ones. <code>RG</code> shows the same. The weighted bends, 1 and 2, have
+the larger <code>change</code> and the smaller <code>rms SE</code>. The
+paper recommends weighted bending when the precision of the elements is
+known. It also notes that the preferable method might differ between
+matrices, depending on the type of matrix, its size and its negative
+eigenvalues.</p>
+<p>All these distances are from the input, which has errors of its own.
+They don’t say which bend is closest to the true matrix.</p>
+</div>
+<div class="section level3">
+<h3 id="condition-number">Condition number<a class="anchor" aria-label="anchor" href="#condition-number"></a>
+</h3>
+<p>A bend can be close to the input and still be nearly singular. How
+low the condition number should be depends on what you use the matrix
+for; see <code><a href="../articles/condition-number.html">vignette("condition-number")</a></code>. Here
+<code>max_condition</code> gave all bends the same limit, so that their
+distances are comparable.</p>
+</div>
+<div class="section level3">
+<h3 id="your-own-criteria">Your own criteria<a class="anchor" aria-label="anchor" href="#your-own-criteria"></a>
+</h3>
+<p><code>bends</code> in the summary is a data frame, so you can set
+your own limits. As an example, these are the bends with a condition
+number of at most 1000 and at most 10 correlations that changed by more
+than 2 standard errors, in order of <code>rms SE</code>:</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">chosen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span></span>
+<span>  <span class="va">comparison</span><span class="op">$</span><span class="va">bends</span>,</span>
+<span>  <span class="va">converged</span> <span class="op">&amp;</span> <span class="va">condition</span> <span class="op">&lt;=</span> <span class="fl">1000</span> <span class="op">&amp;</span> <span class="va">se_over_2</span> <span class="op">&lt;=</span> <span class="fl">10</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">chosen</span> <span class="op">&lt;-</span> <span class="va">chosen</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">chosen</span><span class="op">$</span><span class="va">se_rmsd</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">chosen</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bend"</span>, <span class="st">"method"</span>, <span class="st">"weights"</span>, <span class="st">"se_rmsd"</span>, <span class="st">"se_over_2"</span>, <span class="st">"condition"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   bend      method weights   se_rmsd se_over_2 condition</span></span>
+<span><span class="co">#&gt; 2    2 scaled_clip      se 0.8332457         3  998.0888</span></span>
+<span><span class="co">#&gt; 4    4 scaled_clip    none 2.5342963         8  535.5869</span></span>
+<span><span class="co">#&gt; 3    3     jorjani    none 2.5380692         8  506.9359</span></span></code></pre></div>
+<p>You may also want some correlations to change as little as possible,
+because you trust them more than their standard errors say or because
+they matter most for your analysis. <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> has the change
+of every correlation in every bend. This is the largest change of the
+correlations between milk, protein and fat yield:</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">yields</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MY305"</span>, <span class="st">"PY305"</span>, <span class="st">"FY305"</span><span class="op">)</span></span>
+<span><span class="va">trusted</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">sens_w</span><span class="op">)</span>, <span class="va">row</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">yields</span> <span class="op">&amp;</span> <span class="va">col</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">yields</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">change</span><span class="op">)</span> <span class="op">~</span> <span class="va">bend</span>, data <span class="op">=</span> <span class="va">trusted</span>, FUN <span class="op">=</span> <span class="va">max</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   bend abs(change)</span></span>
+<span><span class="co">#&gt; 1    1  0.02130676</span></span>
+<span><span class="co">#&gt; 2    2  0.01987360</span></span>
+<span><span class="co">#&gt; 3    3  0.07696622</span></span>
+<span><span class="co">#&gt; 4    4  0.07669298</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="look-at-one-bend">Look at one bend<a class="anchor" aria-label="anchor" href="#look-at-one-bend"></a>
+</h3>
+<p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> with the number of a bend draws that bend, with
+the same <code>type</code> as for a <code><a href="../reference/bend.html">bend()</a></code> result. This is
+the last one, scaled clip without weights:</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sens_w</span>, bend <span class="op">=</span> <span class="fl">4</span>, type <span class="op">=</span> <span class="st">"difference"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="bendR_files/figure-html/plot-one-bend-1.png" class="r-plt" alt="Heat map of the change from bending RG with method_scaled_clip() without weights. The largest changes are in the row of CI, from about -0.2 to 0.2, and most others are close to 0." width="672"></p>
+<p><code>sens_w$results[[4]]</code> is the <code><a href="../reference/bend.html">bend()</a></code> result
+itself, for <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> or <code><a href="../reference/write_matrix.html">write_matrix()</a></code>.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
@@ -616,8 +744,9 @@ unweighted bending only.</li>
 <li>Fill missing elements with <code>fill =</code>, such as
 <code><a href="../reference/fill_trio.html">fill_trio()</a></code>, and report how they were filled.</li>
 <li>Check how much the result depends on your choices with
-<code><a href="../reference/bend_sensitivity.html">bend_sensitivity()</a></code>, and report the choices that
-matter.</li>
+<code><a href="../reference/bend_sensitivity.html">bend_sensitivity()</a></code>, and report the choices that matter.
+Compare the bends with <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, on the criteria that
+matter for your analysis.</li>
 <li>To keep the variances fixed, or to compare bending a covariance
 matrix with bending its correlation matrix, see
 <code><a href="../articles/covariance-or-correlation.html">vignette("covariance-or-correlation")</a></code>.</li>
@@ -633,6 +762,11 @@ method; see <code><a href="../articles/extending-bendR.html">vignette("extending
 Jorjani, H., L. Klei, and U. Emanuelson. 2003. <span>“A Simple Method
 for Weighted Bending of Genetic (Co)variance Matrices.”</span>
 <em>Journal of Dairy Science</em> 86 (2): 677–79. <a href="https://doi.org/10.3168/jds.S0022-0302(03)73646-7" class="external-link">https://doi.org/10.3168/jds.S0022-0302(03)73646-7</a>.
+</div>
+<div id="ref-nilforooshan2020" class="csl-entry">
+Nilforooshan, Mohammad Ali. 2020. <span>“Mbend: An <span>R</span>
+Package for Bending Non-Positive-Definite Symmetric Matrices to
+Positive-Definite.”</span> <em>BMC Genetics</em> 21: 97. <a href="https://doi.org/10.1186/s12863-020-00881-z" class="external-link">https://doi.org/10.1186/s12863-020-00881-z</a>.
 </div>
 <div id="ref-ren2024" class="csl-entry">
 Ren, Xiaoli, Haibo Lu, Yachun Wang, et al. 2024. <span>“Phenotypic and

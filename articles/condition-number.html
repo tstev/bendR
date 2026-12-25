@@ -184,9 +184,9 @@ about 11 digits are correct, and with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><msup><mn>10</mn><mn>10</mn></msup></mrow><annotation encoding="application/x-tex">\kappa = 10^{10}</annotation></semantics></math>
 only about 7. Even
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><msup><mn>10</mn><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">\kappa = 10^3</annotation></semantics></math>,
-a common limit for covariance matrices, can lose up to about 3 of the 16
-digits. That alone would allow much larger values than 1000, but there
-are reasons to aim lower.</p>
+the limit in the examples of this article, can lose up to about 3 of the
+16 digits. That alone would allow much larger values than 1000, but
+there are reasons to aim lower.</p>
 </div>
 <div class="section level2">
 <h2 id="why-aim-lower">Why aim lower<a class="anchor" aria-label="anchor" href="#why-aim-lower"></a>
@@ -279,10 +279,10 @@ eigenvalues.</p>
 <div class="section level2">
 <h2 id="choose-the-limit-with-bendr">Choose the limit with bendR<a class="anchor" aria-label="anchor" href="#choose-the-limit-with-bendr"></a>
 </h2>
-<p>A value around 1000 is a common rule of thumb for covariance matrices
-used in mixed model equations. It depends on the units of the traits,
-though. The condition number of a covariance matrix changes when a trait
-is measured in other units, and that of the correlation matrix does not.
+<p>There is no limit that suits every analysis; the examples here use
+1000. A limit also depends on the units of the traits. The condition
+number of a covariance matrix changes when a trait is measured in other
+units, and that of the correlation matrix does not.
 <code><a href="../articles/covariance-or-correlation.html">vignette("covariance-or-correlation")</a></code> shows this. Ask for a
 limit with <code>bend_control(max_condition = )</code>.
 <code><a href="../reference/bend.html">bend()</a></code> then keeps bending until the matrix is both
@@ -393,9 +393,8 @@ of the roughly 16 significant digits of double precision.</li>
 <li>Aim well below what the digits alone allow, because condition
 numbers multiply with those of the relationship matrix, iterative
 solvers slow down, and sampling error spreads the eigenvalues.</li>
-<li>About 1000 is a common limit. Use
-<code>bend_control(max_condition = )</code> and choose <code>eps</code>
-of <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code> around
+<li>Set the limit with <code>bend_control(max_condition = )</code> and
+choose <code>eps</code> of <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code> around
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>λ</mi><mi mathvariant="normal">max</mi></msub><mi>/</mi><mtext mathvariant="normal">max_condition</mtext></mrow><annotation encoding="application/x-tex">2 \lambda_{\max} / \text{max\_condition}</annotation></semantics></math>,
 or <code>eps</code> of <code><a href="../reference/method_scaled_clip.html">method_scaled_clip()</a></code> around
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mtext mathvariant="normal">max_condition</mtext></mrow><annotation encoding="application/x-tex">2 / \text{max\_condition}</annotation></semantics></math>.</li>

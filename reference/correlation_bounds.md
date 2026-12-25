@@ -86,6 +86,7 @@ for other ways to fill.
 Other matrix tools:
 [`cor2cov()`](https://tstev.github.io/bendR/reference/cor2cov.md),
 [`is_pd()`](https://tstev.github.io/bendR/reference/is_pd.md),
+[`plot_matrix()`](https://tstev.github.io/bendR/reference/plot_matrix.md),
 [`tidy_matrix()`](https://tstev.github.io/bendR/reference/tidy_matrix.md)
 
 ## Examples

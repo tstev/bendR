@@ -75,7 +75,10 @@ An object of class `bend_sensitivity`: a list with
   `method`, `weights`, `fill` and `control`, whether it `converged` and
   its number of `iterations`. The first row is the reference.
 
-- `results`: the bent matrices, in the order of `bends`.
+- `results`: the result of
+  [`bend()`](https://tstev.github.io/bendR/reference/bend.md) for each
+  bend, in the order of `bends`, without the iteration trace.
+  `as.matrix(sens$results[[3]])` is the third bent matrix.
 
 - `range`: a list of matrices, as in "What is compared".
 
@@ -153,6 +156,11 @@ covariances. Covariances themselves aren't reported, because they aren't
 comparable between traits; the bent matrices are in `$results` for any
 other comparison.
 
+The ranges say which correlations depend on the choices, not which bend
+to use.
+[`summary()`](https://tstev.github.io/bendR/reference/summary.bend_sensitivity.md)
+compares the bends on how far they moved the matrix from the input.
+
 ## Missing elements
 
 As in [`bend()`](https://tstev.github.io/bendR/reference/bend.md), a
@@ -208,15 +216,19 @@ and errors" in
 
 ## See also
 
-[`summary.bend()`](https://tstev.github.io/bendR/reference/summary.bend.md)
-for how much one bend changed the matrix.
+[`summary()`](https://tstev.github.io/bendR/reference/summary.bend_sensitivity.md)
+to compare the bends, and
+[`plot()`](https://tstev.github.io/bendR/reference/autoplot.bend_sensitivity.md)
+to draw the ranges or one of the bends.
 
 Other bending functions:
 [`autoplot.bend()`](https://tstev.github.io/bendR/reference/autoplot.bend.md),
+[`autoplot.bend_sensitivity()`](https://tstev.github.io/bendR/reference/autoplot.bend_sensitivity.md),
 [`bend()`](https://tstev.github.io/bendR/reference/bend.md),
 [`bend_control()`](https://tstev.github.io/bendR/reference/bend_control.md),
 [`fill_missing()`](https://tstev.github.io/bendR/reference/fill_missing.md),
 [`summary.bend()`](https://tstev.github.io/bendR/reference/summary.bend.md),
+[`summary.bend_sensitivity()`](https://tstev.github.io/bendR/reference/summary.bend_sensitivity.md),
 [`tidy.bend()`](https://tstev.github.io/bendR/reference/tidy.bend.md),
 [`write_matrix()`](https://tstev.github.io/bendR/reference/write_matrix.md)
 
@@ -250,6 +262,7 @@ sens
 #>   [1] 2.9%    2.9%
 #>   [5] 2.9%    2.9%
 #>   [3] 1.6%    1.6%
+#> # `summary()` compares the bends, `plot()` draws the ranges
 sens$range$all
 #>             [,1]       [,2]       [,3]        [,4]       [,5]
 #> [1,] 0.000000000 0.07491267 0.05233424 0.009757014 0.03182503
@@ -291,6 +304,7 @@ bend_sensitivity(
 #>   [MY305, ASCS]  0.0427 0.0427
 #>   [MY305, ADSCC] 0.0420 0.0420
 #> # 85 more in `$range`
+#> # `summary()` compares the bends, `plot()` draws the ranges
 
 # Different fill methods, with two floors for the eigenvalues
 bend_sensitivity(
@@ -318,4 +332,5 @@ bend_sensitivity(
 #>   [FSTC, CI]     0.00869 0.00861 8.13e-05
 #>   [MY305, FY305] 0.00837 0.00786 4.49e-04
 #> # 85 more in `$range`
+#> # `summary()` compares the bends, `plot()` draws the ranges
 ```

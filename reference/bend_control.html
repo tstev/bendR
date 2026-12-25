@@ -125,9 +125,8 @@ result's <code>trace</code> element. <code>FALSE</code> saves time when it isn't
 
 
 <p>With <code>max_condition</code>, <code><a href="bend.html">bend()</a></code> keeps bending until the matrix is
-positive-definite and has a condition number of at most <code>max_condition</code>
-(about 1000 is a common limit for covariance matrices in mixed model
-equations; see <code><a href="../articles/condition-number.html">vignette("condition-number")</a></code>).</p>
+positive-definite and has a condition number of at most <code>max_condition</code>.
+<code><a href="../articles/condition-number.html">vignette("condition-number")</a></code> explains what a suitable limit depends on.</p>
 <p><code><a href="bend.html">bend()</a></code> can only reach the limit if the bend method proposes a
 well-conditioned target. Weighted bending stops before it reaches the
 target, so set the method's floor for a target with a condition number of
@@ -215,10 +214,12 @@ A matrix derived from the result, such as a (co)variance matrix made with
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other bending functions:
 <code><a href="autoplot.bend.html">autoplot.bend()</a></code>,
+<code><a href="autoplot.bend_sensitivity.html">autoplot.bend_sensitivity()</a></code>,
 <code><a href="bend.html">bend()</a></code>,
 <code><a href="bend_sensitivity.html">bend_sensitivity()</a></code>,
 <code><a href="fill_missing.html">fill_missing()</a></code>,
 <code><a href="summary.bend.html">summary.bend()</a></code>,
+<code><a href="summary.bend_sensitivity.html">summary.bend_sensitivity()</a></code>,
 <code><a href="tidy.bend.html">tidy.bend()</a></code>,
 <code><a href="write_matrix.html">write_matrix()</a></code></p></div>
     </div>

@@ -172,6 +172,19 @@ percentage changes by 0.4%. A correlation changes by up to 0.39, against
 0.20 on the correlation route, which doesn’t depend on scale and keeps
 every heritability exactly.
 
+Plot the changes in the variances to see which traits they belong to:
+
+``` r
+
+plot(direct, type = "variances")
+```
+
+![Bar chart of the change in the variance of each of the 14 traits on
+the direct route, as a percentage. The variance of CI rises by 87%, from
+0.01 to 0.0187, those of NUMS and FSTC by 17% and 14%, and the others by
+less than
+6%.](covariance-or-correlation_files/figure-html/wide-variances-plot-1.png)
+
 The distance is in the units of the matrix, so the large variances
 dominate it:
 

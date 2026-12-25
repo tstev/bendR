@@ -77,6 +77,7 @@ class `summary.bend`: a list with
 - `se`: the statistics of "Changes relative to the standard errors", a
   list with `n`, the number of elements with a standard error above 0;
   `over_1` and `over_2`, how many of them changed by more than 1 and 2
+  standard errors; `rmsd`, the root mean square of the changes in
   standard errors; `max_change`, the largest change in standard errors,
   with its `row` and `col`; `n_zero`, the number of elements with a
   standard error of 0; `n_zero_moved`, how many of them changed; and
@@ -149,10 +150,11 @@ A change of 0.1 matters when the standard error of an estimate is 0.02,
 and hardly when it is 0.3. With `se`, the summary divides the absolute
 change of each element by its standard error, over the same elements as
 the deviation statistics. It reports how many elements changed by more
-than 1 and by more than 2 standard errors, and the largest change in
-standard errors. Look at both, because weighting by the standard errors
-can lower the largest change and still raise the number of elements that
-change by more than 2 standard errors, as it does for `RG`.
+than 1 and by more than 2 standard errors, the root mean square of the
+changes in standard errors, and the largest one. Look at all of them,
+because weighting by the standard errors can lower the largest change
+and still raise the number of elements that change by more than 2
+standard errors, as it does for `RG`.
 
 The standard errors must be on the scale of the matrix that was bent.
 For a (co)variance matrix they are those of the variances and
@@ -227,10 +229,12 @@ the first ten filled elements.
 
 Other bending functions:
 [`autoplot.bend()`](https://tstev.github.io/bendR/reference/autoplot.bend.md),
+[`autoplot.bend_sensitivity()`](https://tstev.github.io/bendR/reference/autoplot.bend_sensitivity.md),
 [`bend()`](https://tstev.github.io/bendR/reference/bend.md),
 [`bend_control()`](https://tstev.github.io/bendR/reference/bend_control.md),
 [`bend_sensitivity()`](https://tstev.github.io/bendR/reference/bend_sensitivity.md),
 [`fill_missing()`](https://tstev.github.io/bendR/reference/fill_missing.md),
+[`summary.bend_sensitivity()`](https://tstev.github.io/bendR/reference/summary.bend_sensitivity.md),
 [`tidy.bend()`](https://tstev.github.io/bendR/reference/tidy.bend.md),
 [`write_matrix()`](https://tstev.github.io/bendR/reference/write_matrix.md)
 
@@ -293,10 +297,11 @@ summary(fit_rg, se = RG_SE)
 #>   Correlations 0.0322 0.0531   0.197 [FSTC, CI]
 #> 
 #> Changes relative to the standard errors
-#>   More than 1 SE  13 of 89 elements
-#>   More than 2 SE  7 of 89 elements
-#>   Largest         19.7 SE  [FSTC, CI]
-#>   SE of 0         2 of 2 elements moved, by at most 0.0719
+#>   More than 1 SE    13 of 89 elements
+#>   More than 2 SE    7 of 89 elements
+#>   Root mean square  2.47 SE
+#>   Largest           19.7 SE  [FSTC, CI]
+#>   SE of 0           2 of 2 elements moved, by at most 0.0719
 #> 
 #> Distance from the input
 #>   Frobenius norm  0.717, 11.4% of the input
