@@ -1,10 +1,13 @@
 # bendR: Bend Covariance and Correlation Matrices into Shape
 
-Provides methods for "bending" non-positive-definite covariance or
-correlation matrices, often arising from experimental or block-wise
-estimates. Particularly useful in genetic evaluations and other
-applications requiring valid covariance matrices derived from empirical
-data.
+Turns covariance and correlation matrices that are not positive-definite
+into ones that are, while keeping them close to the original. This is
+known as "bending". Such matrices often arise when their elements are
+estimated in separate analyses, for example for genetic evaluations in
+animal and plant breeding. Elements can be weighted by their precision,
+as in Jorjani et al. (2003)
+[doi:10.3168/jds.S0022-0302(03)73646-7](https://doi.org/10.3168/jds.S0022-0302%2803%2973646-7)
+, and missing elements can be filled.
 
 ## Glossary
 
