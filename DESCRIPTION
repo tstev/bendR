@@ -3,10 +3,12 @@ Title: Bend Covariance and Correlation Matrices into Shape
 Version: 0.1.0
 Authors@R:
     person("Tomas", "Stevens", , "tomas@stevens.co.nl", role = c("aut", "cre"))
-Description: Provides methods for "bending" non-positive-definite covariance
-    or correlation matrices, often arising from experimental or block-wise 
-    estimates. Particularly useful in genetic evaluations and other 
-    applications requiring valid covariance matrices derived from empirical data.
+Description: Turns covariance and correlation matrices that are not
+    positive-definite into ones that are, while keeping them close to the
+    original. This is known as "bending". Such matrices often arise when
+    their elements are estimated in separate analyses, for example for
+    genetic evaluations in animal and plant breeding. Elements can be
+    weighted by their precision, and missing elements can be filled.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB

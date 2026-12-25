@@ -8,7 +8,7 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Provides methods for "bending" non-positive-definite covariance or correlation matrices, often arising from experimental or block-wise estimates. Particularly useful in genetic evaluations and other applications requiring valid covariance matrices derived from empirical data.
+Turns covariance and correlation matrices that are not positive-definite into ones that are, while keeping them close to the original. This is known as "bending". Such matrices often arise when their elements are estimated in separate analyses, for example for genetic evaluations in animal and plant breeding. Elements can be weighted by their precision, and missing elements can be filled.
 }
 \section{Glossary}{
 

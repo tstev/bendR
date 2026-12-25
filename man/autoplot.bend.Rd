@@ -128,23 +128,12 @@ itself, not of its correlation matrix.
 \dontshow{if (rlang::is_installed("ggplot2")) withAutoprint(\{ # examplesIf}
 library(ggplot2)
 
-fit <- bend(V)
-
-# The input and the result, on the correlation scale
+# The input and the result
+fit <- bend(RG, type = "R")
 autoplot(fit)
 
-# The change, the result minus the input
-autoplot(fit, type = "difference")
-
-# The changes in the variances
-autoplot(fit, type = "variances")
-
-# The eigenvalues before and after bending
-autoplot(fit, type = "eigen")
-
-# The changes against the standard errors
-fit_rg <- bend(RG, type = "R")
-autoplot(fit_rg, type = "se", se = RG_SE)
+# Another type, here the changes against the standard errors
+autoplot(fit, type = "se", se = RG_SE)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
