@@ -150,17 +150,18 @@ converge, the error is that of the last iteration.
 
 ## Correlation matrices
 
-With their default settings, and without weights, the four methods end about
-equally close to the truth:
+With their default settings, and without weights, the first four methods end
+about equally close to the truth. The last four rows use the standard errors,
+either as weights or, for `method_weighted_nearest()`, in the method itself:
 
 ```{r correlations}
 settings <- data.frame(
   method = c(
     "jorjani", "schaeffer", "scaled_clip", "higham",
-    "jorjani", "schaeffer", "scaled_clip"
+    "jorjani", "schaeffer", "scaled_clip", "weighted_nearest"
   ),
-  eps = c(1e-4, NA, 1e-3, 1e-4, 1e-4, NA, 1e-3),
-  weighted = rep(c(FALSE, TRUE), c(4, 3))
+  eps = c(1e-4, NA, 1e-3, 1e-4, 1e-4, NA, 1e-3, 1e-4),
+  weighted = rep(c(FALSE, TRUE), c(4, 4))
 )
 rows <- do.call(
   rbind,
@@ -205,7 +206,8 @@ knitr::kable(
 ```{r correlation-numbers, include = FALSE}
 none <- pick("direct", "jorjani", eps = 1e-4)
 se <- pick("direct", "jorjani", eps = 1e-4, weighted = TRUE)
-clip_se <- pick("direct", "scaled_clip", eps = 1e-3, weighted = TRUE)
+higham <- pick("direct", "higham", eps = 1e-4)
+nearest <- pick("direct", "weighted_nearest", eps = 1e-4, weighted = TRUE)
 ```
 
 - **Bending removes little of the error.** Most of the error lies in the
@@ -214,19 +216,28 @@ clip_se <- pick("direct", "scaled_clip", eps = 1e-3, weighted = TRUE)
   `r percent(100 * none$error, 1)` to `r percent(100 * se$error, 1)`, but
   weighting also makes more matrices worse, `r percent(se$worse, 1)` instead of
   `r percent(none$worse, 1)`.
+- **The matrix nearest to the estimates isn't always closest to the truth.**
+  `method_higham()` and `method_weighted_nearest()` both find the matrix nearest
+  to the estimates, without and with the standard errors. The standard errors
+  bring the error left from `r percent(100 * higham$error, 1)` to
+  `r percent(100 * nearest$error, 1)`, and the matrices that got worse from
+  `r percent(higham$worse, 1)` to `r percent(nearest$worse, 1)`. Weighted
+  `method_jorjani()` changes the matrix more. It leaves less error in the typical
+  matrix, but makes more matrices worse.
 - **Weighted `method_schaeffer()` doesn't converge.** Its help page explains
   why.
 
 ## The floor and the condition number
 
 A higher floor for the eigenvalues gives a lower condition number and a larger
-change. The next figure varies the floor `eps` of three methods from 0.00001 to
-0.1, without weights. `method_schaeffer()` has no floor to vary.
+change. The next figure varies the floor `eps` of four methods from 0.00001 to
+0.1. `method_weighted_nearest()` uses the standard errors, and the others have no
+weights. `method_schaeffer()` has no floor to vary.
 
 ```{r floors, fig.height = 5, fig.alt = floors_alt}
 floors <- results[
   results$matrix == "correlation" &
-    !results$weighted &
+    (!results$weighted | results$method == "weighted_nearest") &
     results$method != "schaeffer",
 ]
 measures <- c(
@@ -238,14 +249,17 @@ floors <- rbind(
   data.frame(floors, measure = measures[2], value = floors$worse)
 )
 floors$method <- paste0("method_", floors$method, "()")
+# too long for one line above a panel
+floors$method <- sub("weighted_", "weighted_\n", floors$method)
 floors$measure <- factor(floors$measure, measures)
 floors_alt <- paste(
   "Line charts of the error left and of the percentage of matrices that got",
-  "worse, against the condition number after bending, for three methods. Both",
+  "worse, against the condition number after bending, for four methods. Both",
   "are nearly flat from a condition number of 100,000 down to a few hundred.",
-  "Below about 100 the percentage of matrices that got worse rises, to 10% for",
-  "method_higham(), 18% for method_jorjani() and 53% for method_scaled_clip(),",
-  "which reaches the lowest condition number." 
+  "Below about 100 the percentage of matrices that got worse rises, to about",
+  "10% for method_higham() and method_weighted_nearest(), 18% for",
+  "method_jorjani() and 53% for method_scaled_clip(), which reaches the lowest",
+  "condition number."
 )
 ggplot(floors, aes(condition, value)) +
   geom_line(colour = plum, linewidth = 0.7) +
@@ -289,13 +303,19 @@ matrices in different units. On the left all traits have a phenotypic variance o
 between the variances. Changing the units doesn't change the true correlations,
 so ideally the result doesn't change either.
 
-```{r units, fig.height = 5, fig.alt = units_alt}
-units <- results[results$matrix == "covariance" & !results$weighted, ]
+```{r units, fig.height = 6, fig.alt = units_alt}
+units <- results[
+  results$matrix == "covariance" &
+    (!results$weighted | results$method == "weighted_nearest"),
+]
 panels <- c(
   "direct jorjani" = "method_jorjani()",
   "direct schaeffer" = "method_schaeffer()",
   "direct scaled_clip" = "method_scaled_clip()",
   "direct higham" = "method_higham()",
+  "direct weighted_nearest" = "method_weighted_nearest()",
+  "fixed diagonal weighted_nearest" =
+    "method_weighted_nearest(),\nvariances kept",
   "fixed diagonal jorjani" = "method_jorjani(),\nvariances fixed by weights",
   "correlation jorjani" = "method_jorjani(),\non the correlations"
 )
@@ -305,9 +325,10 @@ units$panel <- factor(
 )
 units_alt <- paste(
   "Line charts of the percentage of matrices whose correlations got worse",
-  "against the largest factor between the variances, for six ways to bend a",
-  "covariance matrix. The percentage stays at or near 0 for method_higham() and",
-  "for method_jorjani() on the correlations. It rises to about half for",
+  "against the largest factor between the variances, for eight ways to bend a",
+  "covariance matrix. The percentage stays at or near 0 for method_higham(), for",
+  "method_weighted_nearest() with and without kept variances, and for",
+  "method_jorjani() on the correlations. It rises to about half for",
   "method_jorjani() and to nearly all matrices for method_scaled_clip()."
 )
 ggplot(units, aes(orders, worse)) +
@@ -327,10 +348,11 @@ ggplot(units, aes(orders, worse)) +
   theme(axis.text.x = element_text(angle = 30, hjust = 1))
 ```
 
-The first four panels bend the covariance matrix directly. The last two use
-`method_jorjani()` and keep the variances, with multipliers of 0 on the diagonal
-or by bending the correlation matrix. `vignette("covariance-or-correlation")`
-shows both.
+The first five panels bend the covariance matrix as it is. The last three show
+ways to keep the variances with a method that can change them. In
+`method_weighted_nearest()` the standard errors on the diagonal are 0.
+`method_jorjani()` has multipliers of 0 on the diagonal, or bends the correlation
+matrix. `vignette("covariance-or-correlation")` shows these ways.
 
 ```{r unit-numbers, include = FALSE}
 variance_change <- function(method, orders) {
@@ -342,6 +364,8 @@ slow <- function(method, orders) {
 }
 fixed <- pick("fixed diagonal", "jorjani", 4)
 free <- pick("direct", "jorjani", 4)
+moving <- pick("direct", "weighted_nearest", 0, weighted = TRUE)
+kept <- pick("fixed diagonal", "weighted_nearest", 0, weighted = TRUE)
 least_converged <- min(units$converged[units$method != "schaeffer"])
 # the text says so
 stopifnot(
@@ -351,8 +375,18 @@ stopifnot(
 )
 ```
 
-- **`method_higham()` and the correlation route don't depend on the units.** They
-  work on the correlations, and the variances stay as they were.
+- **`method_higham()`, `method_weighted_nearest()` and the correlation route don't
+  depend on the units.** `method_higham()` and the correlation route work on the
+  correlations, and the variances stay as they were. `method_weighted_nearest()`
+  counts every change in standard errors, which have the same units as the
+  estimates.
+- **Letting the variances change made little difference in
+  `method_weighted_nearest()`.** The variance that changed most did so by
+  `r percent(100 * moving$max_variance_change, 1)` in the median matrix. The error
+  left in the correlations was `r percent(100 * moving$error, 1)`, against
+  `r percent(100 * kept$error, 1)` with the variances kept, and
+  `r percent(moving$worse, 1)` of the matrices got worse, against
+  `r percent(kept$worse, 1)`.
 - **The other methods share one floor or one correction between all traits.**
   What is small for a trait with a large variance can be large for a trait with a
   small one. With a factor of up to 10,000, the variance that changed most did so
@@ -360,15 +394,19 @@ stopifnot(
   `r variance_change("scaled_clip", 4)` with `method_scaled_clip()`, in the
   median matrix.
 - **Fixing the variances with weights keeps them, but the result still depends on
-  the units.** With a factor of up to 10,000, the correlations got worse in
-  `r percent(fixed$worse)` of the matrices, against `r percent(free$worse)` when
-  the variances could change.
-- **Bending can fail to converge when the units differ a lot.** Without weights,
-  `method_schaeffer()` converged for
+  the units.** With `method_jorjani()` and a factor of up to 10,000, the
+  correlations got worse in `r percent(fixed$worse)` of the matrices, against
+  `r percent(free$worse)` when the variances could change.
+- **Bending can fail to converge when the units differ a lot.** Of the ways in the
+  figure, `method_schaeffer()` converged for
   `r percent(pick("direct", "schaeffer", 0)$converged)` of the matrices with equal
   units and for `r percent(pick("direct", "schaeffer", 6)$converged)` with a
   factor of up to a million. The others converged for at least
-  `r percent(floor(least_converged))`. Weighted by the standard errors of the
+  `r percent(floor(least_converged))`. `method_higham()` and
+  `method_weighted_nearest()` do reach their floor, which is on the correlation
+  scale, but `bend()` compares the eigenvalues of the covariance matrix with
+  `bend_control(tol = )`. In these units some of them are smaller than that.
+  Weighted by the standard errors of the
   covariances, with a factor of up to 10,000, `method_jorjani()` converged for
   `r slow("jorjani", 4)` matrices and `method_scaled_clip()` for
   `r slow("scaled_clip", 4)`. With equal units, both converged for all 40.
@@ -382,9 +420,9 @@ stopifnot(
   correlations are to the truth, not on the breeding values or the response to
   selection they lead to.
 - **Matrices that need no bending.** They were left out.
-- **Every setting.** The weighted results use the standard errors of the
-  estimates and the default settings, and the units are spread evenly between
-  their limits.
+- **Every setting.** The weights are always the standard errors of the estimates.
+  Apart from the floors in the first figure, the settings are the defaults. The
+  units are spread evenly between their limits.
 
 To see how much the choices matter for your own matrix, compare them with
 `bend_sensitivity()`; see "Check how much your choices matter" in

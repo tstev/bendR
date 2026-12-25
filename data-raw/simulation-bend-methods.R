@@ -263,6 +263,14 @@ bend_correlations <- function(x) {
       }
     }
   }
+  # this method has the standard errors itself
+  for (eps in floors) {
+    method <- method_weighted_nearest(x$estimates$r_se, eps = eps)
+    rows <- c(
+      rows,
+      list(one("weighted_nearest", method, eps, weights_none(), TRUE))
+    )
+  }
   do.call(rbind, rows)
 }
 
@@ -302,6 +310,13 @@ bend_covariances <- function(x) {
     })
     add(k, "correlation", "jorjani", FALSE, function(g, se) {
       bend_quietly(cov2cor(g), method_jorjani(), "R")
+    })
+    add(k, "direct", "weighted_nearest", TRUE, function(g, se) {
+      bend_quietly(g, method_weighted_nearest(se), "V")
+    })
+    add(k, "fixed diagonal", "weighted_nearest", TRUE, function(g, se) {
+      diag(se) <- 0
+      bend_quietly(g, method_weighted_nearest(se), "V")
     })
     # these often run into `max_iter`, which takes most of the time, so only
     # the first matrices get them
