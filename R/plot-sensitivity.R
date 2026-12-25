@@ -1,7 +1,8 @@
 #' Plot how much the bent correlations depend on the choices
 #'
 #' Shows the range of each correlation over the bends of [bend_sensitivity()],
-#' for the correlations that depend most on the choices. `autoplot()` returns a
+#' for the correlations that depend most on the choices, or, with `bend`, how
+#' one of the bends changed the matrix. `autoplot()` returns a
 #' ggplot object that you can change further; `plot()` draws it. Both need the
 #' ggplot2 package.
 #'
@@ -15,10 +16,18 @@
 #' `range$all` in the result. To see which choice a correlation depends on, print
 #' the result, or look at the other matrices in `range`.
 #'
+#' The ranges don't say which bend to use. Compare the bends with
+#' [`summary()`][summary.bend_sensitivity()], and look at one of them with
+#' `bend`.
+#'
 #' @param object,x The result of [bend_sensitivity()].
-#' @param n The number of pairs of traits to show. Make the figure taller for
-#'   many more than the default.
-#' @param ... Must be empty.
+#' @param n The number of pairs of traits to show, by default 15. Make the figure
+#'   taller for many more than that. It can't be used with `bend`.
+#' @param bend The number of a bend, as in `bends` of the result and in
+#'   [`summary()`][summary.bend_sensitivity()], to plot only that one. `NULL`, the
+#'   default, shows the ranges over all bends.
+#' @param ... With `bend`, the arguments of [`autoplot()`][autoplot.bend()] of a
+#'   [bend()] result, such as `type` and `se`. Otherwise it must be empty.
 #'
 #' @return `autoplot()` returns a ggplot object. `plot()` draws it and returns
 #'   `x` invisibly.
@@ -39,19 +48,41 @@
 #'
 #' # Only the 5 widest ranges
 #' autoplot(sens, n = 5)
+#'
+#' # What the second bend changed
+#' autoplot(sens, bend = 2, type = "difference")
 #' @exportS3Method ggplot2::autoplot
-autoplot.bend_sensitivity <- function(object, n = 15, ...) {
-  rlang::check_dots_empty()
-  plot_sensitivity(object, n)
+autoplot.bend_sensitivity <- function(object, n = NULL, bend = NULL, ...) {
+  if (is.null(bend)) {
+    rlang::check_dots_empty()
+    return(plot_sensitivity(object, n %||% 15))
+  }
+
+  # `max` must be a double
+  n_bends <- as.numeric(nrow(object$bends))
+  rlang::check_number_whole(bend, min = 1, max = n_bends)
+  if (!is.null(n)) {
+    cli::cli_abort("{.arg n} can't be used with {.arg bend}.")
+  }
+  autoplot.bend(object$results[[bend]], ...) +
+    ggplot2::labs(subtitle = bend_label(object, bend))
 }
 
 #' @rdname autoplot.bend_sensitivity
 #' @export
-plot.bend_sensitivity <- function(x, n = 15, ...) {
+plot.bend_sensitivity <- function(x, n = NULL, bend = NULL, ...) {
   rlang::check_installed("ggplot2", "to plot the result.")
-  rlang::check_dots_empty()
-  print(plot_sensitivity(x, n))
+  print(autoplot.bend_sensitivity(x, n = n, bend = bend, ...))
   invisible(x)
+}
+
+# "Bend 3, method: jorjani, weights: se", with the arguments that were varied
+bend_label <- function(object, bend) {
+  choices <- vapply(object$varied, \(arg) object$bends[[arg]][bend], "")
+  paste(
+    c(paste("Bend", bend), paste0(names(choices), ": ", choices)),
+    collapse = ", "
+  )
 }
 
 plot_sensitivity <- function(object, n, call = caller_env()) {

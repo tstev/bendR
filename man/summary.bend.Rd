@@ -44,7 +44,8 @@ the matrix is a (co)variance matrix with a positive diagonal.
 \item \code{se}: the statistics of "Changes relative to the standard errors", a
 list with \code{n}, the number of elements with a standard error above 0;
 \code{over_1} and \code{over_2}, how many of them changed by more than 1 and 2
-standard errors; \code{max_change}, the largest change in standard errors,
+standard errors; \code{rmsd}, the root mean square of the changes in standard
+errors; \code{max_change}, the largest change in standard errors,
 with its \code{row} and \code{col}; \code{n_zero}, the number of elements with a
 standard error of 0; \code{n_zero_moved}, how many of them changed; and
 \code{max_zero_change}, their largest absolute change. \code{NULL} without \code{se},
@@ -121,8 +122,8 @@ A change of 0.1 matters when the standard error of an estimate is 0.02, and
 hardly when it is 0.3. With \code{se}, the summary divides the absolute change of
 each element by its standard error, over the same elements as the deviation
 statistics. It reports how many elements changed by more than 1 and by more
-than 2 standard errors, and the largest change in standard errors. Look at
-both, because weighting by the standard errors can lower the largest change
+than 2 standard errors, the root mean square of the changes in standard
+errors, and the largest one. Look at all of them, because weighting by the standard errors can lower the largest change
 and still raise the number of elements that change by more than 2 standard
 errors, as it does for \code{RG}.
 
@@ -214,6 +215,7 @@ Other bending functions:
 \code{\link[=bend_control]{bend_control()}},
 \code{\link[=bend_sensitivity]{bend_sensitivity()}},
 \code{\link[=fill_missing]{fill_missing()}},
+\code{\link[=summary.bend_sensitivity]{summary.bend_sensitivity()}},
 \code{\link[=tidy.bend]{tidy.bend()}},
 \code{\link[=write_matrix]{write_matrix()}}
 }

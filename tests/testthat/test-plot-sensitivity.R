@@ -9,7 +9,10 @@ test_that("autoplot() shows the widest ranges of bend_sensitivity() first", {
   expect_equal(rev(levels(p$data$label)), as.character(p$data$label))
   expect_equal(as.character(p$data$label[1]), "2, 4")
   expect_equal(p$data$input[1], stats::cov2cor(V)[2, 4])
-  expect_equal(p$data$reference[1], stats::cov2cor(sens$results[[1]])[2, 4])
+  expect_equal(
+    p$data$reference[1],
+    stats::cov2cor(sens$results[[1]]$result)[2, 4]
+  )
   expect_equal(
     p$labels$title,
     "Range of the correlations over 2 bends, the 3 widest of 10"
@@ -33,6 +36,15 @@ test_that("autoplot() has no input marker for a filled correlation", {
   expect_equal(nrow(markers), 2 * 5 - 1)
 })
 
+test_that("autoplot() with `bend` draws one of the bends", {
+  skip_if_not_installed("ggplot2")
+  sens <- bend_sensitivity(RG, weights = two_se_weights(), type = "R")
+  p <- ggplot2::autoplot(sens, bend = 2, type = "se", se = RG_SE)
+  alone <- ggplot2::autoplot(sens$results[[2]], type = "se", se = RG_SE)
+  expect_equal(p$data, alone$data)
+  expect_equal(p$labels$subtitle, "Bend 2, weights: se")
+})
+
 test_that("autoplot() of bend_sensitivity() checks its arguments", {
   skip_if_not_installed("ggplot2")
   sens <- bend_sensitivity(V, weights = two_weights())
@@ -44,9 +56,11 @@ test_that("autoplot() of bend_sensitivity() checks its arguments", {
   expect_snapshot(error = TRUE, cnd_class = TRUE, {
     ggplot2::autoplot(sens, n = 0)
     ggplot2::autoplot(one_trait)
+    ggplot2::autoplot(sens, bend = 3)
+    ggplot2::autoplot(sens, n = 5, bend = 1)
   })
   expect_error(
-    ggplot2::autoplot(sens, 5, 1),
+    ggplot2::autoplot(sens, typo = 1),
     class = "rlib_error_dots_nonempty"
   )
 })
@@ -56,4 +70,5 @@ test_that("plot() draws the ranges and returns its input invisibly", {
   withr::local_pdf(NULL)
   sens <- bend_sensitivity(V, weights = two_weights())
   expect_identical(expect_invisible(plot(sens)), sens)
+  expect_identical(expect_invisible(plot(sens, bend = 2)), sens)
 })

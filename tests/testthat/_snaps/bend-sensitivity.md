@@ -114,6 +114,7 @@
         [1] 2.9%    2.9%
         [5] 2.9%    2.9%
         [3] 1.6%    1.6%
+      # `summary()` compares the bends, `plot()` draws the ranges
     Code
       print(bend_sensitivity(gaps, method = list(method_jorjani(), method_jorjani(
         eps = 0.01)), fill = trio_places(), fill_mix = TRUE), n = 3)
@@ -135,6 +136,7 @@
         [MAS, APROPER] 0.0954 0.000112 0.0913
         [MET, CI]      0.0861 0.000136 0.0845
       # 86 more in `$range`
+      # `summary()` compares the bends, `plot()` draws the ranges
     Code
       bend_sensitivity(V, weights = list(weights_none(), stalled))
     Output
@@ -159,6 +161,7 @@
         [1] 3.1%    3.1%
         [5] 3.1%    3.1%
         [3] 2.3%    2.3%
+      # `summary()` compares the bends, `plot()` draws the ranges
     Code
       bend_sensitivity(matrix(2), method = list(method_jorjani(), method_schaeffer()))
     Output
@@ -169,4 +172,5 @@
       Range of the variances, relative to the reference, largest first
              all method
         [1] 0.0%   0.0%
+      # `summary()` compares the bends, `plot()` draws the ranges
 

@@ -59,9 +59,8 @@ whether to keep the iteration trace.
 
 
 With \code{max_condition}, \code{\link[=bend]{bend()}} keeps bending until the matrix is
-positive-definite and has a condition number of at most \code{max_condition}
-(about 1000 is a common limit for covariance matrices in mixed model
-equations; see \code{vignette("condition-number")}).
+positive-definite and has a condition number of at most \code{max_condition}.
+\code{vignette("condition-number")} explains what a suitable limit depends on.
 
 \code{\link[=bend]{bend()}} can only reach the limit if the bend method proposes a
 well-conditioned target. Weighted bending stops before it reaches the
@@ -213,6 +212,7 @@ Other bending functions:
 \code{\link[=bend_sensitivity]{bend_sensitivity()}},
 \code{\link[=fill_missing]{fill_missing()}},
 \code{\link[=summary.bend]{summary.bend()}},
+\code{\link[=summary.bend_sensitivity]{summary.bend_sensitivity()}},
 \code{\link[=tidy.bend]{tidy.bend()}},
 \code{\link[=write_matrix]{write_matrix()}}
 }

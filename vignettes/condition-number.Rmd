@@ -97,7 +97,7 @@ signif(t(sapply(c(1e2, 1e6, 1e10), error_for)), 2)
 
 The observed error stays below the bound and grows in proportion to $\kappa$.
 With $\kappa = 10^6$ about 11 digits are correct, and with $\kappa = 10^{10}$
-only about 7. Even $\kappa = 10^3$, a common limit for covariance matrices,
+only about 7. Even $\kappa = 10^3$, the limit in the examples of this article,
 can lose up to about 3 of the 16 digits. That alone would allow much larger
 values than 1000, but there are reasons to aim lower.
 
@@ -179,9 +179,8 @@ the methods in this package only raise the smallest eigenvalues.
 
 ## Choose the limit with bendR
 
-A value around 1000 is a common rule of thumb for covariance matrices used in
-mixed model equations. It depends on the units of the traits, though. The
-condition number of a covariance matrix changes when a trait is measured in
+There is no limit that suits every analysis; the examples here use 1000. A limit
+also depends on the units of the traits. The condition number of a covariance matrix changes when a trait is measured in
 other units, and that of the correlation matrix does not.
 `vignette("covariance-or-correlation")` shows this. Ask for a limit with
 `bend_control(max_condition = )`. `bend()` then keeps bending until the matrix
@@ -279,7 +278,7 @@ max(abs(stats::cov2cor(as.matrix(fit_both))[upper.tri(V)]))
 - Aim well below what the digits alone allow, because condition numbers
   multiply with those of the relationship matrix, iterative solvers slow
   down, and sampling error spreads the eigenvalues.
-- About 1000 is a common limit. Use `bend_control(max_condition = )` and choose
+- Set the limit with `bend_control(max_condition = )` and choose
   `eps` of `method_jorjani()` around
   $2 \lambda_{\max} / \text{max\_condition}$, or `eps` of `method_scaled_clip()`
   around $2 / \text{max\_condition}$.

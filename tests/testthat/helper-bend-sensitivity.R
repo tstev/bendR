@@ -10,3 +10,7 @@ trio_places <- function() {
 two_weights <- function() {
   list(none = weights_none(), records = weights_hadamard(n = W))
 }
+
+two_se_weights <- function() {
+  list(none = weights_none(), se = weights_hadamard(se = RG_SE))
+}

@@ -51,10 +51,11 @@
         Correlations 0.0322 0.0531   0.197 [FSTC, CI]
       
       Changes relative to the standard errors
-        More than 1 SE  13 of 89 elements
-        More than 2 SE  7 of 89 elements
-        Largest         19.7 SE  [FSTC, CI]
-        SE of 0         2 of 2 elements moved, by at most 0.0719
+        More than 1 SE    13 of 89 elements
+        More than 2 SE    7 of 89 elements
+        Root mean square  2.47 SE
+        Largest           19.7 SE  [FSTC, CI]
+        SE of 0           2 of 2 elements moved, by at most 0.0719
       
       Distance from the input
         Frobenius norm  0.717, 11.4% of the input
@@ -71,10 +72,11 @@
     Output
       
       Changes relative to the standard errors
-        More than 1 SE  35 of 89 elements
-        More than 2 SE  15 of 89 elements
-        Largest         4.14 SE  [MY305, CI]
-        SE of 0         0 of 2 elements moved
+        More than 1 SE    35 of 89 elements
+        More than 2 SE    15 of 89 elements
+        Root mean square  1.41 SE
+        Largest           4.14 SE  [MY305, CI]
+        SE of 0           0 of 2 elements moved
 
 # print() of summary() describes the changes
 

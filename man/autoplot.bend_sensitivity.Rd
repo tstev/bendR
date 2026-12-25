@@ -5,17 +5,22 @@
 \alias{plot.bend_sensitivity}
 \title{Plot how much the bent correlations depend on the choices}
 \usage{
-\method{autoplot}{bend_sensitivity}(object, n = 15, ...)
+\method{autoplot}{bend_sensitivity}(object, n = NULL, bend = NULL, ...)
 
-\method{plot}{bend_sensitivity}(x, n = 15, ...)
+\method{plot}{bend_sensitivity}(x, n = NULL, bend = NULL, ...)
 }
 \arguments{
 \item{object, x}{The result of \code{\link[=bend_sensitivity]{bend_sensitivity()}}.}
 
-\item{n}{The number of pairs of traits to show. Make the figure taller for
-many more than the default.}
+\item{n}{The number of pairs of traits to show, by default 15. Make the figure
+taller for many more than that. It can't be used with \code{bend}.}
 
-\item{...}{Must be empty.}
+\item{bend}{The number of a bend, as in \code{bends} of the result and in
+\code{\link[=summary.bend_sensitivity]{summary()}}, to plot only that one. \code{NULL}, the
+default, shows the ranges over all bends.}
+
+\item{...}{With \code{bend}, the arguments of \code{\link[=autoplot.bend]{autoplot()}} of a
+\code{\link[=bend]{bend()}} result, such as \code{type} and \code{se}. Otherwise it must be empty.}
 }
 \value{
 \code{autoplot()} returns a ggplot object. \code{plot()} draws it and returns
@@ -23,7 +28,8 @@ many more than the default.}
 }
 \description{
 Shows the range of each correlation over the bends of \code{\link[=bend_sensitivity]{bend_sensitivity()}},
-for the correlations that depend most on the choices. \code{autoplot()} returns a
+for the correlations that depend most on the choices, or, with \code{bend}, how
+one of the bends changed the matrix. \code{autoplot()} returns a
 ggplot object that you can change further; \code{plot()} draws it. Both need the
 ggplot2 package.
 }
@@ -37,6 +43,10 @@ value in the input, so it has no triangle, and its label says "(filled)".
 A (co)variance matrix is shown as correlations. The ranges are those of
 \code{range$all} in the result. To see which choice a correlation depends on, print
 the result, or look at the other matrices in \code{range}.
+
+The ranges don't say which bend to use. Compare the bends with
+\code{\link[=summary.bend_sensitivity]{summary()}}, and look at one of them with
+\code{bend}.
 }
 \examples{
 \dontshow{if (rlang::is_installed("ggplot2")) withAutoprint(\{ # examplesIf}
@@ -51,6 +61,9 @@ autoplot(sens)
 
 # Only the 5 widest ranges
 autoplot(sens, n = 5)
+
+# What the second bend changed
+autoplot(sens, bend = 2, type = "difference")
 \dontshow{\}) # examplesIf}
 }
 \seealso{
@@ -64,6 +77,7 @@ Other bending functions:
 \code{\link[=bend_sensitivity]{bend_sensitivity()}},
 \code{\link[=fill_missing]{fill_missing()}},
 \code{\link[=summary.bend]{summary.bend()}},
+\code{\link[=summary.bend_sensitivity]{summary.bend_sensitivity()}},
 \code{\link[=tidy.bend]{tidy.bend()}},
 \code{\link[=write_matrix]{write_matrix()}}
 }

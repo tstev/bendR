@@ -10,12 +10,29 @@ test_that("a list is one bend per entry, and lists are crossed", {
       weights = rep(c("none", "records"), each = 2)
     )
   )
-  expect_equal(sens$results[[1]], bend(V)$result)
+  expect_equal(sens$results[[1]]$result, bend(V)$result)
   expect_equal(
-    sens$results[[3]],
+    sens$results[[3]]$result,
     bend(V, weights = weights_hadamard(n = W))$result
   )
   expect_equal(sens$bends$iterations[1], 1L)
+})
+
+test_that("the results are those of bend(), with the fill method", {
+  gaps <- with_gaps(RG)
+  sens <- bend_sensitivity(
+    gaps,
+    fill = list(zero = fill_zero(), mean = fill_mean()),
+    type = "R"
+  )
+  fit <- bend(gaps, fill = fill_mean(), type = "R", control = no_trace)
+  second <- sens$results[[2]]
+
+  expect_s3_class(second, "bend")
+  expect_equal(second$fill, quote(fill_mean()))
+  expect_equal(second$result, fit$result)
+  expect_equal(second$filled, fit$filled)
+  expect_equal(second$missing, fit$missing)
 })
 
 test_that("the ranges are those of the bent correlations", {
@@ -24,7 +41,7 @@ test_that("the ranges are those of the bent correlations", {
     method = list(method_jorjani(), method_jorjani(eps = 1)),
     weights = two_weights()
   )
-  cors <- lapply(sens$results, cov2cor)
+  cors <- lapply(sens$results, \(fit) cov2cor(fit$result))
   span <- function(i) {
     stack <- simplify2array(cors[i])
     apply(stack, c(1, 2), max) - apply(stack, c(1, 2), min)
@@ -42,7 +59,7 @@ test_that("the variances of a (co)variance matrix are compared", {
     method = list(method_jorjani(), method_jorjani(eps = 1)),
     weights = two_weights()
   )
-  variances <- vapply(sens$results, diag, numeric(5))
+  variances <- vapply(sens$results, \(fit) diag(fit$result), numeric(5))
   span <- function(i) {
     part <- variances[, i]
     (apply(part, 1, max) - apply(part, 1, min)) / variances[, 1]
@@ -85,7 +102,7 @@ test_that("missing elements are filled by each fill method", {
     )
   )
   expect_equal(
-    sens$results[[2]],
+    sens$results[[2]]$result,
     bend(gaps, fill = fill_trio(at = "lower"))$result
   )
 })
@@ -96,7 +113,7 @@ test_that("a single fill method is held constant", {
 
   expect_equal(sens$varied, "weights")
   expect_equal(
-    sens$results[[2]],
+    sens$results[[2]]$result,
     bend(gaps, weights = weights_hadamard(n = W), fill = fill_trio())$result
   )
 })
@@ -118,7 +135,7 @@ test_that("fill_mix = TRUE bends every combination of fills", {
   prior[1, 4] <- prior[4, 1] <- sens$fills$fill[1, "lower"]
   prior[2, 9] <- prior[9, 2] <- sens$fills$fill[2, "upper"]
   expect_equal(
-    sens$results[[mixed]],
+    sens$results[[mixed]]$result,
     bend(gaps, fill = fill_value(prior))$result
   )
 })

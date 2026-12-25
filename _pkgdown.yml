@@ -27,6 +27,7 @@ reference:
   - autoplot.bend
   - tidy.bend
   - bend_sensitivity
+  - summary.bend_sensitivity
   - autoplot.bend_sensitivity
 
 - title: Bend methods

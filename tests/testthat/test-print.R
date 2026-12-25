@@ -83,10 +83,12 @@ test_that("the rounding is labelled in the singular and the plural", {
 
 test_that("print() returns its input invisibly", {
   fit <- bend(V, control = no_trace)
+  sens <- bend_sensitivity(V, weights = two_weights())
   objects <- list(
     fit,
     summary(fit),
-    bend_sensitivity(V, method = list(method_jorjani(), method_schaeffer())),
+    sens,
+    summary(sens),
     method_jorjani(),
     weights_none(),
     fill_trio(),

@@ -231,10 +231,11 @@ Both results are PD, but their condition numbers are about
 and
 `r format(signif(summary(fit_w)$condition[["after"]], 2), big.mark = ",", scientific = FALSE)`.
 `method_jorjani()` raises the negative eigenvalues only to a small floor,
-`eps` (default `1e-4`). About 1000 is a common limit for matrices used in
-mixed model equations.
+`eps` (default `1e-4`).
 
-Ask for a limit with `max_condition`, and raise `eps` to match.
+Ask for a limit with `max_condition`, and raise `eps` to match. The examples
+here use 1000; `vignette("condition-number")` explains what a suitable limit
+depends on.
 
 ```{r child = "../man/rmd/eps-jorjani.Rmd"}
 ```
@@ -452,6 +453,84 @@ lowest to their highest value over all bends:
 plot(sens_w)
 ```
 
+## Compare the bends
+
+The ranges show how much the choices matter, not what each bend did to the
+matrix. `summary()` compares the bends on that:
+
+```{r summary-sensitivity}
+comparison <- summary(sens_w, se = RG_SE)
+comparison
+```
+
+The `*` marks the best value of each column. Here no bend is best in all of
+them, so it depends on which criteria matter for your analysis.
+
+### Distance from the input
+
+@nilforooshan2020 compares bending methods on how far they move the matrix, and
+calls absolute distances, such as the root mean square of the changes, the most
+important statistics to judge them by. `change` and `largest` are distances of
+this kind. For weighted bending the paper uses distances that are weighted by
+the precision of the elements, as `rms SE` is.
+
+In the examples of that paper, weighted bending had smaller weighted distances
+than unweighted bending, at the cost of larger unweighted ones. `RG` shows the
+same. The weighted bends, 1 and 2, have the larger `change` and the smaller
+`rms SE`. The paper recommends weighted bending when the precision of the
+elements is known. It also notes that the preferable method might differ between
+matrices, depending on the type of matrix, its size and its negative
+eigenvalues.
+
+All these distances are from the input, which has errors of its own. They don't
+say which bend is closest to the true matrix.
+
+### Condition number
+
+A bend can be close to the input and still be nearly singular. How low the
+condition number should be depends on what you use the matrix for; see
+`vignette("condition-number")`. Here `max_condition` gave all bends the same
+limit, so that their distances are comparable.
+
+### Your own criteria
+
+`bends` in the summary is a data frame, so you can set your own limits. As an
+example, these are the bends with a condition number of at most 1000 and at most
+10 correlations that changed by more than 2 standard errors, in order of
+`rms SE`:
+
+```{r choose-bend}
+chosen <- subset(
+  comparison$bends,
+  converged & condition <= 1000 & se_over_2 <= 10
+)
+chosen <- chosen[order(chosen$se_rmsd), ]
+chosen[c("bend", "method", "weights", "se_rmsd", "se_over_2", "condition")]
+```
+
+You may also want some correlations to change as little as possible, because you
+trust them more than their standard errors say or because they matter most for
+your analysis. `tidy()` has the change of every correlation in every bend. This
+is the largest change of the correlations between milk, protein and fat yield:
+
+```{r trusted}
+yields <- c("MY305", "PY305", "FY305")
+trusted <- subset(tidy(sens_w), row %in% yields & col %in% yields)
+aggregate(abs(change) ~ bend, data = trusted, FUN = max)
+```
+
+### Look at one bend
+
+`plot()` with the number of a bend draws that bend, with the same `type` as for a
+`bend()` result. This is the last one, scaled clip without weights:
+
+```{r plot-one-bend, eval = has_ggplot2, fig.width = 7, fig.height = 5, fig.alt = "Heat map of the change from bending RG with method_scaled_clip() without weights. The largest changes are in the row of CI, from about -0.2 to 0.2, and most others are close to 0."}
+plot(sens_w, bend = 4, type = "difference")
+```
+
+`sens_w$results[[4]]` is the `bend()` result itself, for `summary()` or
+`write_matrix()`.
+
 ## Summary
 
 - `bend()` makes a covariance or correlation matrix PD. Give `type = "R"`
@@ -473,7 +552,8 @@ plot(sens_w)
 - Fill missing elements with `fill = `, such as `fill_trio()`, and report
   how they were filled.
 - Check how much the result depends on your choices with
-  `bend_sensitivity()`, and report the choices that matter.
+  `bend_sensitivity()`, and report the choices that matter. Compare the bends
+  with `summary()`, on the criteria that matter for your analysis.
 - To keep the variances fixed, or to compare bending a covariance matrix with
   bending its correlation matrix, see `vignette("covariance-or-correlation")`.
 - To bend or fill in another way, write your own bend, weight or fill

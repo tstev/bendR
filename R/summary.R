@@ -53,8 +53,8 @@
 #' hardly when it is 0.3. With `se`, the summary divides the absolute change of
 #' each element by its standard error, over the same elements as the deviation
 #' statistics. It reports how many elements changed by more than 1 and by more
-#' than 2 standard errors, and the largest change in standard errors. Look at
-#' both, because weighting by the standard errors can lower the largest change
+#' than 2 standard errors, the root mean square of the changes in standard
+#' errors, and the largest one. Look at all of them, because weighting by the standard errors can lower the largest change
 #' and still raise the number of elements that change by more than 2 standard
 #' errors, as it does for `RG`.
 #'
@@ -148,7 +148,8 @@
 #'   * `se`: the statistics of "Changes relative to the standard errors", a
 #'     list with `n`, the number of elements with a standard error above 0;
 #'     `over_1` and `over_2`, how many of them changed by more than 1 and 2
-#'     standard errors; `max_change`, the largest change in standard errors,
+#'     standard errors; `rmsd`, the root mean square of the changes in standard
+#'     errors; `max_change`, the largest change in standard errors,
 #'     with its `row` and `col`; `n_zero`, the number of elements with a
 #'     standard error of 0; `n_zero_moved`, how many of them changed; and
 #'     `max_zero_change`, their largest absolute change. `NULL` without `se`,
@@ -491,6 +492,11 @@ se_stats <- function(from, to, se, diag, missing = NULL) {
     n = sum(positive),
     over_1 = over(1),
     over_2 = over(2),
+    rmsd = if (any(positive)) {
+      sqrt(mean((change[positive] / se[positive])^2))
+    } else {
+      NA_real_
+    },
     max_change = if (is.null(at)) NA_real_ else (change / se)[at],
     row = if (is.null(at)) NA else element_label(rownames(from), at[1]),
     col = if (is.null(at)) NA else element_label(colnames(from), at[2]),
@@ -518,6 +524,9 @@ print_se <- function(stats, digits) {
     cli_fields(list(
       "More than 1 SE" = if (any_se) count(stats$over_1, stats$n),
       "More than 2 SE" = if (any_se) count(stats$over_2, stats$n),
+      "Root mean square" = if (any_se) {
+        paste(format_number(stats$rmsd, digits), "SE")
+      },
       "Largest" = if (any_se) {
         largest <- format_number(stats$max_change, digits)
         sprintf("%s SE  [%s, %s]", largest, stats$row, stats$col)

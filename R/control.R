@@ -8,9 +8,8 @@
 #' @section Choosing max_condition:
 #'
 #' With `max_condition`, [bend()] keeps bending until the matrix is
-#' positive-definite and has a condition number of at most `max_condition`
-#' (about 1000 is a common limit for covariance matrices in mixed model
-#' equations; see `vignette("condition-number")`).
+#' positive-definite and has a condition number of at most `max_condition`.
+#' `vignette("condition-number")` explains what a suitable limit depends on.
 #'
 #' [bend()] can only reach the limit if the bend method proposes a
 #' well-conditioned target. Weighted bending stops before it reaches the

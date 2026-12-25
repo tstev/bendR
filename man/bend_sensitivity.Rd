@@ -49,7 +49,9 @@ An object of class \code{bend_sensitivity}: a list with
 \item \code{bends}: a data frame with one row per bend, with the labels of its
 \code{method}, \code{weights}, \code{fill} and \code{control}, whether it \code{converged} and
 its number of \code{iterations}. The first row is the reference.
-\item \code{results}: the bent matrices, in the order of \code{bends}.
+\item \code{results}: the result of \code{\link[=bend]{bend()}} for each bend, in the order of \code{bends},
+without the iteration trace. \code{as.matrix(sens$results[[3]])} is the third
+bent matrix.
 \item \code{range}: a list of matrices, as in "What is compared".
 \item \code{variances}: for a (co)variance matrix, a data frame with one row per
 trait, with the variance in the \code{reference} bend and its relative range
@@ -117,6 +119,10 @@ ranges can be compared between traits measured in different units. Together
 with the correlations they describe the covariances. Covariances themselves
 aren't reported, because they aren't comparable between traits; the bent
 matrices are in \verb{$results} for any other comparison.
+
+The ranges say which correlations depend on the choices, not which bend to
+use. \code{\link[=summary.bend_sensitivity]{summary()}} compares the bends on how far
+they moved the matrix from the input.
 }
 
 \section{Missing elements}{
@@ -203,8 +209,8 @@ bend_sensitivity(
 
 }
 \seealso{
-\code{\link[=plot.bend_sensitivity]{plot()}} to draw the ranges, and
-\code{\link[=summary.bend]{summary.bend()}} for how much one bend changed the matrix.
+\code{\link[=summary.bend_sensitivity]{summary()}} to compare the bends, and
+\code{\link[=plot.bend_sensitivity]{plot()}} to draw the ranges or one of the bends.
 
 Other bending functions:
 \code{\link[=autoplot.bend]{autoplot.bend()}},
@@ -213,6 +219,7 @@ Other bending functions:
 \code{\link[=bend_control]{bend_control()}},
 \code{\link[=fill_missing]{fill_missing()}},
 \code{\link[=summary.bend]{summary.bend()}},
+\code{\link[=summary.bend_sensitivity]{summary.bend_sensitivity()}},
 \code{\link[=tidy.bend]{tidy.bend()}},
 \code{\link[=write_matrix]{write_matrix()}}
 }

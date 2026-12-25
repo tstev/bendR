@@ -116,9 +116,9 @@ tidy.bend_sensitivity <- function(x, ...) {
   rlang::check_dots_empty()
 
   input <- as_correlations(x$input, x$type)
-  pairs <- lapply(x$results, function(result) {
+  pairs <- lapply(x$results, function(fit) {
     # the fill differs between the bends, and is in `x$fills`
-    changes <- tidy_changes(input, as_correlations(result, x$type))
+    changes <- tidy_changes(input, as_correlations(fit$result, x$type))
     changes[names(changes) != "filled"]
   })
   bend <- rep(seq_along(pairs), vapply(pairs, nrow, integer(1)))

@@ -45,6 +45,10 @@
 #' aren't reported, because they aren't comparable between traits; the bent
 #' matrices are in `$results` for any other comparison.
 #'
+#' The ranges say which correlations depend on the choices, not which bend to
+#' use. [`summary()`][summary.bend_sensitivity()] compares the bends on how far
+#' they moved the matrix from the input.
+#'
 #' @section Missing elements:
 #'
 #' As in [bend()], a matrix with `NA` needs a fill method, and how much the
@@ -110,7 +114,9 @@
 #'   * `bends`: a data frame with one row per bend, with the labels of its
 #'     `method`, `weights`, `fill` and `control`, whether it `converged` and
 #'     its number of `iterations`. The first row is the reference.
-#'   * `results`: the bent matrices, in the order of `bends`.
+#'   * `results`: the result of [bend()] for each bend, in the order of `bends`,
+#'     without the iteration trace. `as.matrix(sens$results[[3]])` is the third
+#'     bent matrix.
 #'   * `range`: a list of matrices, as in "What is compared".
 #'   * `variances`: for a (co)variance matrix, a data frame with one row per
 #'     trait, with the variance in the `reference` bend and its relative range
@@ -128,8 +134,8 @@
 #'     whether only some were bent. `NULL` otherwise.
 #'
 #' @family bending functions
-#' @seealso [`plot()`][plot.bend_sensitivity()] to draw the ranges, and
-#'   [summary.bend()] for how much one bend changed the matrix.
+#' @seealso [`summary()`][summary.bend_sensitivity()] to compare the bends, and
+#'   [`plot()`][plot.bend_sensitivity()] to draw the ranges or one of the bends.
 #'
 #' @examples
 #' # Does it matter whether the bending is weighted?
@@ -228,6 +234,18 @@ bend_sensitivity <- function(
 
   varied <- names(choices)[lengths(choices) > 1L]
   labels <- lapply(choices, names)
+  fits <- lapply(seq_along(fits), function(i) {
+    fit <- fits[[i]]$fit
+    # every worker returns its own copy of the input; keep only one
+    fit$input <- fits[[1L]]$fit$input
+    fit$missing <- fits[[1L]]$fit$missing
+    # the fill was given to `bend()` as values; say where they came from
+    if (!is.null(fills$values)) {
+      fill <- choices$fill[[bends$fill[i]]]
+      fit$fill <- fill$call %||% as.name(labels$fill[bends$fill[i]])
+    }
+    fit
+  })
   results <- lapply(fits, `[[`, "result")
 
   structure(
@@ -240,7 +258,7 @@ bend_sensitivity <- function(
         converged = vapply(fits, `[[`, logical(1), "converged"),
         iterations = vapply(fits, `[[`, integer(1), "iterations")
       ),
-      results = results,
+      results = fits,
       range = bend_ranges(results, bends, varied),
       variances = if (identical(type, "V")) {
         variance_ranges(results, bends, varied, rownames(mat))
@@ -570,12 +588,11 @@ bend_job <- function(job, mat, type) {
           weights = job$weights,
           fill = job$fill,
           type = type,
-          control = job$control
+          # the trace of many bends takes time and memory
+          control = replace(job$control, "trace", FALSE)
         )
         list(
-          result = fit$result,
-          converged = fit$converged,
-          iterations = fit$iterations,
+          fit = fit,
           # a matrix that needed no bending wasn't affected by fixed elements
           n_fixed = if (fit$iterations > 0L) count_missing(fit$fixed) else 0L
         )
@@ -677,8 +694,6 @@ variance_ranges <- function(results, bends, varied, names) {
 
 #' @export
 print.bend_sensitivity <- function(x, digits = 3, n = 5, ...) {
-  n_bends <- nrow(x$bends)
-  n_failed <- sum(!x$bends$converged)
   is_missing <- !is.null(x$missing)
 
   known <- upper.tri(x$input)
@@ -706,13 +721,7 @@ print.bend_sensitivity <- function(x, digits = 3, n = 5, ...) {
 
   cat_cli({
     cli::cli_text("{.cls {class(x)}} {matrix_label(dim(x$input), x$type)}")
-    if (n_failed == 0L) {
-      cli::cli_alert_success("{n_bends} of {n_bends} bends converged")
-    } else {
-      cli::cli_alert_danger(
-        "{.strong {n_failed} of {n_bends} bends didn't converge}"
-      )
-    }
+    cli_bends_status(x$bends$converged)
     cli_fields(fields)
   })
 
@@ -735,6 +744,10 @@ print.bend_sensitivity <- function(x, digits = 3, n = 5, ...) {
     print_ranges(x, largest, digits, n)
   }
   print_variance_ranges(x$variances, digits, n)
+
+  summary <- fn_link("summary", "summary.bend_sensitivity")
+  plot <- fn_link("plot", "autoplot.bend_sensitivity")
+  cat_cli(cli_note("{summary} compares the bends, {plot} draws the ranges"))
   invisible(x)
 }
 
