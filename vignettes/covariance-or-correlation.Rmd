@@ -84,6 +84,25 @@ round(
 So here keeping the variances fixed costs almost nothing in the correlations.
 That need not hold for every matrix, so it is worth checking for yours.
 
+## Keep the variances in one step
+
+`method_higham()` takes the correlation route by itself. It bends a covariance
+matrix on its correlation scale and keeps the variances, so you don't have to
+convert the matrix:
+
+```{r higham}
+fit_h <- bend(V, method = method_higham())
+
+round(diag(as.matrix(fit_h)), 2)
+changes(summary(fit_h)$correlation)
+```
+
+The result differs from `V_r` above, because `method_higham()` looks for the
+nearest correlation matrix and the default, `method_jorjani()`, raises the
+eigenvalues. `method_higham()` can't use weights. For weighted bending, take the
+correlation route in two steps, or keep the variances with multipliers of 0 on
+the diagonal, as shown in "Things to consider".
+
 ## When the variances differ greatly
 
 Variances often differ by orders of magnitude, for example between traits
@@ -182,7 +201,8 @@ it is not a guide to choosing a route.
 ## Things to consider
 
 **What must stay fixed?** If the variances are inputs you want to keep, the
-correlation route does that by construction. You can also keep them on the
+correlation route does that by construction, and so does `method_higham()`
+without weights. You can also keep them on the
 direct route, by giving the diagonal a multiplier of 0 with
 `weights_hadamard(multipliers = )`. Check `converged` when you do. Holding
 elements fixed needs more iterations, and bending may not converge:
@@ -286,9 +306,9 @@ choice stays with you.
 
 - Bend the covariance matrix directly, or bend its correlation matrix and scale
   back with `cor2cov()`. Both give a positive-definite matrix.
-- The direct route may change the variances. The correlation route keeps them,
-  and you can also keep them on the direct route with multipliers of 0 on the
-  diagonal.
+- The direct route may change the variances. The correlation route keeps them.
+  You can also keep them on the direct route, with `method_higham()` or with
+  multipliers of 0 on the diagonal.
 - Tolerances and the condition number depend on the units of the matrix. The
   correlation scale is unit-free.
 - Compare the routes on the correlation scale, check the variances separately,

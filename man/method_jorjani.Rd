@@ -48,6 +48,15 @@ result" in \code{\link[=bend_control]{bend_control()}} explains how to choose \c
 together.
 }
 
+\section{Covariance matrices}{
+
+
+All traits of a (co)variance matrix share the floor \code{eps}, so bending can
+change the variances, and the result depends on the units of the traits.
+\code{vignette("covariance-or-correlation")} shows how much this can matter and
+how to keep the variances.
+}
+
 \section{Algorithm}{
 
 

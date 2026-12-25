@@ -18,6 +18,12 @@
 #' (co)variance matrix. `bend()` says so when it detects a correlation matrix;
 #' pass `type` to skip the message.
 #'
+#' Bending a (co)variance matrix can change the variances as well as the
+#' correlations. [method_higham()] keeps the variances, and so does a multiplier
+#' of 0 on the diagonal in [weights_hadamard()].
+#' `vignette("covariance-or-correlation")` shows these and other ways to keep
+#' them.
+#'
 #' @param mat A symmetric numeric matrix (covariance or correlation). It
 #'   can have `NA` at missing off-diagonal elements if you choose a fill
 #'   method with `fill`.

@@ -96,6 +96,12 @@ With \code{type = NULL}, a matrix with a unit diagonal and all values in
 [-1, 1] is treated as a correlation matrix and anything else as a
 (co)variance matrix. \code{bend()} says so when it detects a correlation matrix;
 pass \code{type} to skip the message.
+
+Bending a (co)variance matrix can change the variances as well as the
+correlations. \code{\link[=method_higham]{method_higham()}} keeps the variances, and so does a multiplier
+of 0 on the diagonal in \code{\link[=weights_hadamard]{weights_hadamard()}}.
+\code{vignette("covariance-or-correlation")} shows these and other ways to keep
+them.
 }
 \section{Missing elements}{
 
