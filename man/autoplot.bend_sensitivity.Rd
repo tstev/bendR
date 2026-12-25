@@ -23,15 +23,14 @@ default, shows the ranges over all bends.}
 \code{\link[=bend]{bend()}} result, such as \code{type} and \code{se}. Otherwise it must be empty.}
 }
 \value{
-\code{autoplot()} returns a ggplot object. \code{plot()} draws it and returns
-\code{x} invisibly.
+A ggplot object, which you can change further. As with any ggplot, use
+\code{print()} to draw it inside a loop or a function.
 }
 \description{
 Shows the range of each correlation over the bends of \code{\link[=bend_sensitivity]{bend_sensitivity()}},
 for the correlations that depend most on the choices, or, with \code{bend}, how
-one of the bends changed the matrix. \code{autoplot()} returns a
-ggplot object that you can change further; \code{plot()} draws it. Both need the
-ggplot2 package.
+one of the bends changed the matrix. \code{autoplot()} and \code{plot()} do the same, and
+need the ggplot2 package.
 }
 \details{
 Each row is a pair of traits, the widest range first. The bar runs from the

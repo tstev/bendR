@@ -2,8 +2,8 @@
 #'
 #' Shows how [bend()] changed a matrix, as heat maps of the input, the result
 #' or the change, as the changes against their standard errors, as the changes
-#' in the variances, or as the eigenvalues before and after bending. `autoplot()` returns a ggplot object
-#' that you can change further; `plot()` draws it. Both need the ggplot2 package.
+#' in the variances, or as the eigenvalues before and after bending.
+#' `autoplot()` and `plot()` do the same, and need the ggplot2 package.
 #'
 #' @section Matrix plots:
 #'
@@ -86,8 +86,8 @@
 #'   (co)variances, not of the correlations. See [summary.bend()].
 #' @param ... Must be empty.
 #'
-#' @return `autoplot()` returns a ggplot object. `plot()` draws it and returns
-#'   `x` invisibly.
+#' @return A ggplot object, which you can change further. As with any ggplot, use
+#'   `print()` to draw it inside a loop or a function.
 #'
 #' @family bending functions
 #' @seealso [summary.bend()] for how much bending changed the matrix in
@@ -141,8 +141,7 @@ plot.bend <- function(
   rlang::check_installed("ggplot2", "to plot a bend result.")
   rlang::check_dots_empty()
   type <- rlang::arg_match(type)
-  print(bend_plot(x, type, se))
-  invisible(x)
+  bend_plot(x, type, se)
 }
 
 # The colours come from the brand, `_brand.yml` in the package source, which

@@ -71,10 +71,12 @@ test_that("autoplot() of bend_sensitivity() checks its arguments", {
   )
 })
 
-test_that("plot() draws the ranges and returns its input invisibly", {
+test_that("plot() of bend_sensitivity() returns the same plot as autoplot()", {
   skip_if_not_installed("ggplot2")
-  withr::local_pdf(NULL)
   sens <- bend_sensitivity(V, method_jorjani(), weights = two_weights())
-  expect_identical(expect_invisible(plot(sens)), sens)
-  expect_identical(expect_invisible(plot(sens, bend = 2)), sens)
+  ranges <- expect_visible(plot(sens))
+  expect_s3_class(ranges, "ggplot")
+  expect_equal(ranges$data, ggplot2::autoplot(sens)$data)
+  one_bend <- plot(sens, bend = 2)
+  expect_equal(one_bend$data, ggplot2::autoplot(sens, bend = 2)$data)
 })

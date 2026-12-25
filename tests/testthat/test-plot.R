@@ -232,9 +232,10 @@ test_that("autoplot() checks its arguments and the variances", {
   )
 })
 
-test_that("plot() draws the plot and returns its input invisibly", {
+test_that("plot() returns the same plot as autoplot()", {
   skip_if_not_installed("ggplot2")
-  withr::local_pdf(NULL)
   fit <- bend(V, method_jorjani())
-  expect_identical(expect_invisible(plot(fit, type = "eigen")), fit)
+  p <- expect_visible(plot(fit, type = "eigen"))
+  expect_s3_class(p, "ggplot")
+  expect_equal(p$data, ggplot2::autoplot(fit, type = "eigen")$data)
 })

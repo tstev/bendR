@@ -41,14 +41,14 @@ when both have names. For a (co)variance matrix they are those of the
 \item{...}{Must be empty.}
 }
 \value{
-\code{autoplot()} returns a ggplot object. \code{plot()} draws it and returns
-\code{x} invisibly.
+A ggplot object, which you can change further. As with any ggplot, use
+\code{print()} to draw it inside a loop or a function.
 }
 \description{
 Shows how \code{\link[=bend]{bend()}} changed a matrix, as heat maps of the input, the result
 or the change, as the changes against their standard errors, as the changes
-in the variances, or as the eigenvalues before and after bending. \code{autoplot()} returns a ggplot object
-that you can change further; \code{plot()} draws it. Both need the ggplot2 package.
+in the variances, or as the eigenvalues before and after bending.
+\code{autoplot()} and \code{plot()} do the same, and need the ggplot2 package.
 }
 \section{Matrix plots}{
 

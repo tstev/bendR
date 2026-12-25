@@ -2,9 +2,8 @@
 #'
 #' Shows the range of each correlation over the bends of [bend_sensitivity()],
 #' for the correlations that depend most on the choices, or, with `bend`, how
-#' one of the bends changed the matrix. `autoplot()` returns a
-#' ggplot object that you can change further; `plot()` draws it. Both need the
-#' ggplot2 package.
+#' one of the bends changed the matrix. `autoplot()` and `plot()` do the same, and
+#' need the ggplot2 package.
 #'
 #' Each row is a pair of traits, the widest range first. The bar runs from the
 #' lowest to the highest correlation over all bends. The circle is the
@@ -29,8 +28,8 @@
 #' @param ... With `bend`, the arguments of [`autoplot()`][autoplot.bend()] of a
 #'   [bend()] result, such as `type` and `se`. Otherwise it must be empty.
 #'
-#' @return `autoplot()` returns a ggplot object. `plot()` draws it and returns
-#'   `x` invisibly.
+#' @return A ggplot object, which you can change further. As with any ggplot, use
+#'   `print()` to draw it inside a loop or a function.
 #'
 #' @family bending functions
 #' @seealso [`tidy()`][tidy.bend_sensitivity()] for the correlations in every
@@ -73,8 +72,7 @@ autoplot.bend_sensitivity <- function(object, n = NULL, bend = NULL, ...) {
 #' @export
 plot.bend_sensitivity <- function(x, n = NULL, bend = NULL, ...) {
   rlang::check_installed("ggplot2", "to plot the result.")
-  print(autoplot.bend_sensitivity(x, n = n, bend = bend, ...))
-  invisible(x)
+  autoplot.bend_sensitivity(x, n = n, bend = bend, ...)
 }
 
 # "Bend 3, method: jorjani, weights: se", with the arguments that were varied
