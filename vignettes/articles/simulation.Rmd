@@ -1,0 +1,401 @@
+---
+title: "How the bend methods compare in a simulation"
+bibliography: '`r system.file("REFERENCES.bib", package = "bendR")`'
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  echo = FALSE,
+  fig.width = 7
+)
+```
+
+`bend()` has no default method, so you choose one. For an estimated matrix you
+can see how much each method changes it, but not which result is closest to the
+true matrix, because you don't know the true matrix. In a simulation you do.
+
+This article simulates estimated genetic correlation and covariance matrices,
+bends them in different ways, and compares the results with the true values. It
+shows what the choice of method, floor, weights and units did in these matrices.
+It doesn't pick a method for you, and "What the simulation doesn't show" says
+where the results may not apply. `vignette("bendR")` explains how to use the
+methods.
+
+```{r setup, include = FALSE}
+library(bendR)
+library(ggplot2)
+
+matrices <- read.csv("simulation-matrices.csv")
+results <- read.csv("simulation-results.csv")
+
+# one row of the results
+pick <- function(route, method, orders = NA, eps = NA, weighted = FALSE) {
+  same <- function(x, y) if (is.na(y)) is.na(x) else !is.na(x) & abs(x - y) < 1e-9
+  row <- results[
+    results$route == route &
+      results$method == method &
+      results$weighted == weighted &
+      same(results$orders, orders) &
+      same(results$eps, eps),
+  ]
+  stopifnot(nrow(row) == 1)
+  row
+}
+number <- function(x, digits = 0) {
+  formatC(x, digits = digits, format = "f", big.mark = ",")
+}
+percent <- function(x, digits = 0) paste0(number(x, digits), "%")
+rounded <- function(x) number(signif(x, 2))
+middle <- function(name, digits = 2) {
+  number(median(matrices[[name]]), digits)
+}
+code <- function(x) paste0("`method_", x, "()`")
+
+plum <- "#5B3A8E" # plum in _brand.yml
+grey <- "#6B6575" # grey in _brand.yml
+theme_article <- function() {
+  theme_minimal(base_size = 11) +
+    theme(
+      panel.grid.minor = element_blank(),
+      strip.text = element_text(face = "bold", hjust = 0),
+      axis.title.x = element_text(margin = margin(t = 8)),
+      panel.spacing = unit(1, "lines")
+    )
+}
+```
+
+## The simulated matrices
+
+Each of the `r nrow(matrices)` matrices is made in the same steps:
+
+1. Draw the true parameters of 5 to 20 traits. The traits form groups with
+   higher genetic correlations within a group. The heritabilities are between
+   0.05 and 0.6. In half of the matrices one trait is nearly the sum of two
+   others, as the calving interval is in `RG`; see `?matrices_ren`.
+2. Simulate records of half-sib families on 13 farms, with 20 to 80 sires per
+   farm and 20 to 60 daughters per sire. Each farm records only some of the
+   traits.
+3. Estimate each pair of traits in an analysis of variance of its own, on the
+   farms that recorded both traits. This gives a genetic correlation, two
+   genetic variances and their standard errors.
+4. Put the estimates of all pairs in one matrix, and keep it only if it isn't
+   positive-definite. How often that happens depends on the number of traits,
+   the heritabilities and the size of the data [@hill1978].
+
+As in practice, the errors in such a matrix are related. Two correlations that
+share a trait also share cows, so their errors aren't independent. The standard
+errors are estimates too.
+
+The next table compares the simulated matrices with `RG`, the published genetic
+correlations of @ren2024. The correlations and standard errors are similar, but
+most simulated matrices have fewer negative eigenvalues than `RG`, and the
+smallest is closer to 0:
+
+```{r compare-rg}
+upper <- function(x) x[upper.tri(x)]
+rg_values <- eigen(RG, symmetric = TRUE, only.values = TRUE)$values
+range_80 <- function(name, digits = 2) {
+  q <- quantile(matrices[[name]], c(0.1, 0.9), names = FALSE)
+  paste(number(q, digits), collapse = " to ")
+}
+knitr::kable(
+  data.frame(
+    c(
+      "Traits",
+      "Median absolute correlation",
+      "90th percentile of the absolute correlations",
+      "Median standard error",
+      "Negative eigenvalues",
+      "Smallest eigenvalue"
+    ),
+    c(
+      nrow(RG),
+      number(median(abs(upper(RG))), 2),
+      number(quantile(abs(upper(RG)), 0.9), 2),
+      number(median(upper(RG_SE)), 2),
+      sum(rg_values < 0),
+      number(min(rg_values), 2)
+    ),
+    c(
+      middle("traits", 0),
+      middle("median_correlation"),
+      middle("high_correlation"),
+      middle("median_se"),
+      middle("negative_eigenvalues", 0),
+      middle("smallest_eigenvalue")
+    ),
+    c(
+      range_80("traits", 0),
+      range_80("median_correlation"),
+      range_80("high_correlation"),
+      range_80("median_se"),
+      range_80("negative_eigenvalues", 0),
+      range_80("smallest_eigenvalue")
+    )
+  ),
+  col.names = c("", "`RG`", "Simulated, median", "Simulated, middle 80%"),
+  align = "lrrr"
+)
+```
+
+The error of a matrix is the root mean square difference between its
+correlations and the true correlations. The results below give the error after
+bending as a percentage of the error before it. Below 100%, bending brought the
+matrix closer to the truth. A percentage of matrices has a standard error of at
+most `r number(100 * sqrt(0.25 / nrow(matrices)), 1)` percentage points,
+unless the text gives a smaller number of matrices. When bending didn't
+converge, the error is that of the last iteration.
+
+## Correlation matrices
+
+With their default settings, and without weights, the four methods end about
+equally close to the truth:
+
+```{r correlations}
+settings <- data.frame(
+  method = c(
+    "jorjani", "schaeffer", "scaled_clip", "higham",
+    "jorjani", "schaeffer", "scaled_clip"
+  ),
+  eps = c(1e-4, NA, 1e-3, 1e-4, 1e-4, NA, 1e-3),
+  weighted = rep(c(FALSE, TRUE), c(4, 3))
+)
+rows <- do.call(
+  rbind,
+  Map(
+    function(method, eps, weighted) {
+      results[
+        results$matrix == "correlation" &
+          results$method == method &
+          results$weighted == weighted &
+          (is.na(eps) | abs(results$eps - eps) < 1e-9),
+      ]
+    },
+    settings$method,
+    settings$eps,
+    settings$weighted
+  )
+)
+condition <- ifelse(rows$converged == 0, "", rounded(rows$condition))
+knitr::kable(
+  data.frame(
+    code(rows$method),
+    ifelse(rows$weighted, "standard errors", "none"),
+    percent(rows$converged),
+    percent(100 * rows$error, 1),
+    percent(rows$worse, 1),
+    number(rows$max_change, 3),
+    condition,
+    rounded(rows$iterations)
+  ),
+  col.names = c(
+    "Method", "Weights", "Converged", "Error left", "Got worse",
+    "Largest change", "Condition number", "Iterations"
+  ),
+  align = "llrrrrrr",
+  row.names = FALSE
+)
+```
+
+"Error left", "Largest change", "Condition number" and "Iterations" are medians.
+"Got worse" is the percentage of matrices further from the truth after bending.
+
+```{r correlation-numbers, include = FALSE}
+none <- pick("direct", "jorjani", eps = 1e-4)
+se <- pick("direct", "jorjani", eps = 1e-4, weighted = TRUE)
+clip_se <- pick("direct", "scaled_clip", eps = 1e-3, weighted = TRUE)
+```
+
+- **Bending removes little of the error.** Most of the error lies in the
+  estimates themselves, and bending can't remove that.
+- **Weights help a little.** With `method_jorjani()`, the error left goes from
+  `r percent(100 * none$error, 1)` to `r percent(100 * se$error, 1)`, but
+  weighting also makes more matrices worse, `r percent(se$worse, 1)` instead of
+  `r percent(none$worse, 1)`.
+- **Weighted `method_schaeffer()` doesn't converge.** Its help page explains
+  why.
+
+## The floor and the condition number
+
+A higher floor for the eigenvalues gives a lower condition number and a larger
+change. The next figure varies the floor `eps` of three methods from 0.00001 to
+0.1, without weights. `method_schaeffer()` has no floor to vary.
+
+```{r floors, fig.height = 5, fig.alt = floors_alt}
+floors <- results[
+  results$matrix == "correlation" &
+    !results$weighted &
+    results$method != "schaeffer",
+]
+measures <- c(
+  "Error left (%)",
+  "Matrices that got worse (%)"
+)
+floors <- rbind(
+  data.frame(floors, measure = measures[1], value = 100 * floors$error),
+  data.frame(floors, measure = measures[2], value = floors$worse)
+)
+floors$method <- paste0("method_", floors$method, "()")
+floors$measure <- factor(floors$measure, measures)
+floors_alt <- paste(
+  "Line charts of the error left and of the percentage of matrices that got",
+  "worse, against the condition number after bending, for three methods. Both",
+  "are nearly flat from a condition number of 100,000 down to a few hundred.",
+  "Below about 100 the percentage of matrices that got worse rises, to 10% for",
+  "method_higham(), 18% for method_jorjani() and 53% for method_scaled_clip(),",
+  "which reaches the lowest condition number." 
+)
+ggplot(floors, aes(condition, value)) +
+  geom_line(colour = plum, linewidth = 0.7) +
+  geom_point(colour = plum, size = 2) +
+  facet_grid(measure ~ method, scales = "free_y", switch = "y") +
+  scale_x_log10(
+    breaks = 10^c(1, 3, 5),
+    labels = c("10", "1,000", "100,000")
+  ) +
+  labs(x = "Condition number after bending (median)", y = NULL) +
+  theme_article() +
+  theme(strip.placement = "outside", strip.text.y = element_text(hjust = 0.5))
+```
+
+```{r floor-numbers, include = FALSE}
+low <- pick("direct", "scaled_clip", eps = 1e-5)
+usual <- pick("direct", "scaled_clip", eps = 1e-3)
+high <- pick("direct", "scaled_clip", eps = 3e-2)
+highest <- pick("direct", "scaled_clip", eps = 1e-1)
+```
+
+Take `method_scaled_clip()`. From a condition number of
+`r rounded(low$condition)` to one of `r rounded(usual$condition)`, the error left
+hardly moves, from `r percent(100 * low$error, 1)` to
+`r percent(100 * usual$error, 1)`. At `r rounded(high$condition)` the typical
+matrix is closer to the truth, with `r percent(100 * high$error, 1)` of the error
+left, but `r percent(high$worse)` of the matrices got worse. At
+`r rounded(highest$condition)` that is `r percent(highest$worse)`.
+
+So in these matrices no single condition number separates good from bad results.
+The risk of a worse matrix grows gradually below a few hundred. The simulation
+says nothing about the numerical stability of later calculations, which is the
+reason to ask for a low condition number. `vignette("condition-number")`
+discusses that side.
+
+## Covariance matrices and units
+
+A covariance matrix also has units. The next figure bends the same covariance
+matrices in different units. On the left all traits have a phenotypic variance of
+1. To the right the units differ more and more, up to a factor of a million
+between the variances. Changing the units doesn't change the true correlations,
+so ideally the result doesn't change either.
+
+```{r units, fig.height = 5, fig.alt = units_alt}
+units <- results[results$matrix == "covariance" & !results$weighted, ]
+panels <- c(
+  "direct jorjani" = "method_jorjani()",
+  "direct schaeffer" = "method_schaeffer()",
+  "direct scaled_clip" = "method_scaled_clip()",
+  "direct higham" = "method_higham()",
+  "fixed diagonal jorjani" = "method_jorjani(),\nvariances fixed by weights",
+  "correlation jorjani" = "method_jorjani(),\non the correlations"
+)
+units$panel <- factor(
+  panels[paste(units$route, units$method)],
+  panels
+)
+units_alt <- paste(
+  "Line charts of the percentage of matrices whose correlations got worse",
+  "against the largest factor between the variances, for six ways to bend a",
+  "covariance matrix. The percentage stays at or near 0 for method_higham() and",
+  "for method_jorjani() on the correlations. It rises to about half for",
+  "method_jorjani() and to nearly all matrices for method_scaled_clip()."
+)
+ggplot(units, aes(orders, worse)) +
+  geom_line(colour = plum, linewidth = 0.7) +
+  geom_point(colour = plum, size = 2) +
+  facet_wrap(~panel) +
+  scale_x_continuous(
+    breaks = c(0, 2, 4, 6),
+    labels = c("1", "100", "10,000", "1,000,000")
+  ) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(
+    x = "Largest factor between the units of the variances",
+    y = "Matrices whose correlations got worse (%)"
+  ) +
+  theme_article() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+The first four panels bend the covariance matrix directly. The last two use
+`method_jorjani()` and keep the variances, with multipliers of 0 on the diagonal
+or by bending the correlation matrix. `vignette("covariance-or-correlation")`
+shows both.
+
+```{r unit-numbers, include = FALSE}
+variance_change <- function(method, orders) {
+  percent(100 * pick("direct", method, orders)$max_variance_change)
+}
+slow <- function(method, orders) {
+  row <- pick("direct", method, orders, weighted = TRUE)
+  paste(round(row$converged * row$matrices / 100), "of", row$matrices)
+}
+fixed <- pick("fixed diagonal", "jorjani", 4)
+free <- pick("direct", "jorjani", 4)
+least_converged <- min(units$converged[units$method != "schaeffer"])
+# the text says so
+stopifnot(
+  pick("direct", "jorjani", 0, weighted = TRUE)$converged == 100,
+  pick("direct", "scaled_clip", 0, weighted = TRUE)$converged == 100,
+  pick("direct", "jorjani", 0, weighted = TRUE)$matrices == 40
+)
+```
+
+- **`method_higham()` and the correlation route don't depend on the units.** They
+  work on the correlations, and the variances stay as they were.
+- **The other methods share one floor or one correction between all traits.**
+  What is small for a trait with a large variance can be large for a trait with a
+  small one. With a factor of up to 10,000, the variance that changed most did so
+  by `r variance_change("jorjani", 4)` with `method_jorjani()` and by
+  `r variance_change("scaled_clip", 4)` with `method_scaled_clip()`, in the
+  median matrix.
+- **Fixing the variances with weights keeps them, but the result still depends on
+  the units.** With a factor of up to 10,000, the correlations got worse in
+  `r percent(fixed$worse)` of the matrices, against `r percent(free$worse)` when
+  the variances could change.
+- **Bending can fail to converge when the units differ a lot.** Without weights,
+  `method_schaeffer()` converged for
+  `r percent(pick("direct", "schaeffer", 0)$converged)` of the matrices with equal
+  units and for `r percent(pick("direct", "schaeffer", 6)$converged)` with a
+  factor of up to a million. The others converged for at least
+  `r percent(floor(least_converged))`. Weighted by the standard errors of the
+  covariances, with a factor of up to 10,000, `method_jorjani()` converged for
+  `r slow("jorjani", 4)` matrices and `method_scaled_clip()` for
+  `r slow("scaled_clip", 4)`. With equal units, both converged for all 40.
+
+## What the simulation doesn't show
+
+- **Your matrix.** The results summarise simulated matrices. The families
+  are balanced, the records are normally distributed, and the estimates come
+  from analysis of variance, not REML.
+- **What happens later.** The matrices are compared on how close their
+  correlations are to the truth, not on the breeding values or the response to
+  selection they lead to.
+- **Matrices that need no bending.** They were left out.
+- **Every setting.** The weighted results use the standard errors of the
+  estimates and the default settings, and the units are spread evenly between
+  their limits.
+
+To see how much the choices matter for your own matrix, compare them with
+`bend_sensitivity()`; see "Check how much your choices matter" in
+`vignette("bendR")`.
+
+## Run it yourself
+
+The script is
+[`data-raw/simulation-bend-methods.R`](https://github.com/tstev/bendR/blob/main/data-raw/simulation-bend-methods.R)
+in the GitHub repository. With 400 matrices it takes a few minutes on 6 cores.
+Every matrix has a seed of its own, so you get the same results with another
+number of cores.
+
+## References

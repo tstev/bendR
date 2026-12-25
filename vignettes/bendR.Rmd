@@ -279,12 +279,15 @@ change and in what they can do:
 | `method_schaeffer()` | negative ones replaced by small positive values | rarely converges | can change |
 | `method_higham()` | raised to `eps`, on the correlation scale | no | kept |
 
+The article [How the bend methods compare in a
+simulation](https://tstev.github.io/bendR/articles/simulation.html) shows how
+close they came to a known true matrix.
+
 The examples so far used `method_jorjani()`. `method_scaled_clip()` has a floor
 that follows the scale of the matrix. All traits share that floor, so if you
 have a covariance matrix with very different variances, bend its correlation
-matrix instead, as in
-`vignette("covariance-or-correlation")`. Here, an `eps` of `2e-3` gives a target
-with a condition number of 500, half of `max_condition`:
+matrix instead, as in `vignette("covariance-or-correlation")`. Here, an `eps` of
+`2e-3` gives a target with a condition number of 500, half of `max_condition`:
 
 ```{r scaled-clip}
 fit_sc <- bend(
