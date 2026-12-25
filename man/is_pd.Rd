@@ -49,6 +49,7 @@ for real matrices.
 Other matrix tools:
 \code{\link[=cor2cov]{cor2cov()}},
 \code{\link[=correlation_bounds]{correlation_bounds()}},
+\code{\link[=plot_matrix]{plot_matrix()}},
 \code{\link[=tidy_matrix]{tidy_matrix()}}
 }
 \concept{matrix tools}

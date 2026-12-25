@@ -192,6 +192,16 @@ plot(fit, type = "eigen")
 `plot(fit)` shows the input and the result side by side; see
 `?autoplot.bend` for all the types.
 
+`plot_matrix()` draws any symmetric matrix, also one that was never bent. The
+diagonal of a correlation matrix is always 1, so you can use it for something
+else, such as the heritabilities that @ren2024 estimated for the same traits:
+
+```{r plot-matrix, eval = has_ggplot2, fig.width = 7, fig.height = 6, fig.alt = "Heat map of the genetic correlations in RG, with the heritabilities in grey tiles on the diagonal. The three yield traits are strongly correlated with each other, and so are FSTC, NUMS and CI. The heritabilities of the disease and reproduction traits are at most 0.09, those of the milk traits 0.13 to 0.58."}
+x <- RG
+diag(x) <- ren_traits$heritability
+plot_matrix(x, diag_fill = "grey85")
+```
+
 ## Check the condition number
 
 A matrix can be PD and still be nearly singular, which makes it unstable to

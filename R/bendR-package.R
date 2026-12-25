@@ -32,6 +32,7 @@
 #' @importFrom Rdpack reprompt
 #' @importFrom rlang %||%
 #' @importFrom rlang .data
+#' @importFrom rlang .env
 #' @importFrom rlang abort
 #' @importFrom rlang caller_arg
 #' @importFrom rlang caller_env

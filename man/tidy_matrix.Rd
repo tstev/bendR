@@ -37,6 +37,7 @@ before and after bending.
 Other matrix tools:
 \code{\link[=cor2cov]{cor2cov()}},
 \code{\link[=correlation_bounds]{correlation_bounds()}},
-\code{\link[=is_pd]{is_pd()}}
+\code{\link[=is_pd]{is_pd()}},
+\code{\link[=plot_matrix]{plot_matrix()}}
 }
 \concept{matrix tools}

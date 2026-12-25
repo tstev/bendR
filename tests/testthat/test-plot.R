@@ -57,6 +57,17 @@ test_that("autoplot() outlines missing elements and correlations outside [-1, 1]
   expect_equal(p$layers[[3]]$data$value, 103 / sqrt(V[1, 1] * V[5, 5]))
 })
 
+test_that("autoplot() keeps the order of the traits when elements are missing", {
+  skip_if_not_installed("ggplot2")
+  # the second trait has one tile in its row, that of the missing element
+  mat <- V
+  mat[1, 2] <- mat[2, 1] <- NA
+  fit <- bend(mat, fill = fill_mean())
+  p <- ggplot2::autoplot(fit, type = "input")
+  y_axis <- ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y
+  expect_equal(y_axis$get_labels(), c("5", "4", "3", "2"))
+})
+
 test_that("autoplot() prints values in the tiles of at most 12 traits", {
   skip_if_not_installed("ggplot2")
   small <- ggplot2::autoplot(bend(V), type = "result")

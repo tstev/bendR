@@ -36,6 +36,7 @@ export(method_schaeffer)
 export(new_bend_method)
 export(new_fill_method)
 export(new_weight_method)
+export(plot_matrix)
 export(reconstruct)
 export(tidy)
 export(tidy_matrix)
@@ -47,6 +48,7 @@ importFrom(generics,tidy)
 importFrom(rlang,
   "%||%",
   .data,
+  .env,
   abort,
   caller_arg,
   caller_env,

@@ -93,6 +93,7 @@ c(bounds$lower["MAS", "MY305"], bounds$upper["MAS", "MY305"])
 Other matrix tools:
 \code{\link[=cor2cov]{cor2cov()}},
 \code{\link[=is_pd]{is_pd()}},
+\code{\link[=plot_matrix]{plot_matrix()}},
 \code{\link[=tidy_matrix]{tidy_matrix()}}
 }
 \concept{matrix tools}

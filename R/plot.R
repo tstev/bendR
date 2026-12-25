@@ -140,16 +140,15 @@ bend_plot <- function(object, type, call = caller_env()) {
   input <- if (type != "result") {
     plot_scale(object$input, covariance, what = "input", call = call)
   }
-  labels <- matrix_labels(object$result)
 
   data <- switch(
     type,
-    result = matrix_long(result, labels),
-    input = matrix_long(input, labels),
-    difference = matrix_long(result - input, labels),
+    result = matrix_long(result),
+    input = matrix_long(input),
+    difference = matrix_long(result - input),
     both = rbind(
-      cbind(matrix_long(input, labels), matrix = "Input"),
-      cbind(matrix_long(result, labels), matrix = "Result")
+      cbind(matrix_long(input), matrix = "Input"),
+      cbind(matrix_long(result), matrix = "Result")
     )
   )
   if (type == "both") {
@@ -168,10 +167,7 @@ bend_plot <- function(object, type, call = caller_env()) {
   }
 
   if (type == "difference") {
-    limit <- max(abs(data$value), na.rm = TRUE)
-    if (!is.finite(limit) || limit == 0) {
-      limit <- 1
-    }
+    limit <- colour_limit(data$value)
     limits <- c(-limit, limit)
     fill <- "Change"
   } else {
@@ -183,12 +179,12 @@ bend_plot <- function(object, type, call = caller_env()) {
     data,
     limits,
     show_values = nrow(result) <= plot_max_labelled,
-    outside = type != "difference"
+    outside = if (type != "difference") "Outside [-1, 1]"
   ) +
     ggplot2::labs(title = title, fill = fill)
   if (type == "both") {
     # the tilted x labels hang to the left, into the gap between the facets
-    spacing <- max(1, 0.5 * max(nchar(labels)))
+    spacing <- max(1, 0.5 * max(nchar(levels(data$row))))
     p <- p +
       ggplot2::facet_wrap(ggplot2::vars(.data$matrix)) +
       ggplot2::theme(panel.spacing = ggplot2::unit(spacing, "lines"))
@@ -223,26 +219,39 @@ matrix_labels <- function(mat) {
   make.unique(as.character(labels))
 }
 
-# the lower triangle of `mat`, without the diagonal, as a long data frame with
-# `row` and `col` as factors in matrix order
-matrix_long <- function(mat, labels) {
-  where <- which(lower.tri(mat), arr.ind = TRUE)
-  data.frame(
-    row = factor(labels[where[, 1]], levels = labels),
-    col = factor(labels[where[, 2]], levels = labels),
-    value = unname(mat[where])
-  )
+# the lower triangle of `mat` as a data frame like that of `tidy_matrix()`, which
+# has the pairs of the upper triangle
+matrix_long <- function(mat, diag = FALSE) {
+  pairs <- matrix_pairs(mat, diag)
+  data.frame(row = pairs$col, col = pairs$row, value = pairs$value)
 }
 
-# `outside` marks the tiles with values outside [-1, 1], which the fill
-# scale squishes to its ends
-plot_heatmap <- function(data, limits, show_values, outside) {
-  known <- data[!is.na(data$value), ]
+# the end of a colour scale around 0 that has all `values`
+colour_limit <- function(values) {
+  values <- values[!is.na(values)]
+  if (any(values != 0)) max(abs(values)) else 1
+}
+
+# `outside` is the label of the tiles with values outside `limits`, which the
+# fill scale squishes to its ends; NULL doesn't mark them. `format` gives the
+# text in the tiles. With a colour in `diag_fill` the diagonal isn't on the fill
+# scale
+plot_heatmap <- function(
+  data,
+  limits,
+  show_values,
+  outside = NULL,
+  format = \(x) sprintf("%.2f", round(x, 2) + 0),
+  diag_fill = NULL
+) {
+  own_fill <- !is.null(diag_fill) & data$row == data$col
+  known <- data[!is.na(data$value) & !own_fill, ]
+  diagonal <- data[!is.na(data$value) & own_fill, ]
   missing <- data[is.na(data$value), ]
-  beyond <- if (outside) {
-    known[abs(known$value) > 1 + sqrt(.Machine$double.eps), ]
-  } else {
+  beyond <- if (is.null(outside)) {
     known[0, ]
+  } else {
+    known[abs(known$value) > limits[2] * (1 + sqrt(.Machine$double.eps)), ]
   }
 
   p <- ggplot2::ggplot(
@@ -261,20 +270,29 @@ plot_heatmap <- function(data, limits, show_values, outside) {
       oob = scales::oob_squish,
       guide = ggplot2::guide_colourbar(order = 1)
     ) +
-    ggplot2::scale_x_discrete(position = "bottom") +
-    ggplot2::scale_y_discrete(limits = rev) +
+    # without `limits`, a trait without a tile in the first layer, because its
+    # elements are missing, would move to the end of the axis
+    ggplot2::scale_x_discrete(
+      limits = levels(droplevels(data$col)),
+      expand = c(0, 0)
+    ) +
+    ggplot2::scale_y_discrete(
+      limits = rev(levels(droplevels(data$row))),
+      expand = c(0, 0)
+    ) +
     ggplot2::coord_fixed() +
     ggplot2::labs(x = NULL, y = NULL) +
     ggplot2::theme_minimal() +
     ggplot2::theme(
       panel.grid = ggplot2::element_blank(),
-      # at 45 degrees, `vjust = 1 / sqrt(2)` puts the middle of the end of
-      # each label under the centre of its tile, just below the panel;
-      # `vjust = 1` would shift the labels half their height to the left
+      # keep the labels close to the tiles: at 45 degrees a lower `vjust` leaves
+      # a wide gap below them
+      axis.ticks.length = ggplot2::unit(0, "pt"),
       axis.text.x = ggplot2::element_text(
         angle = 45,
         hjust = 1,
-        vjust = 1 / sqrt(2)
+        vjust = 1,
+        margin = ggplot2::margin()
       ),
       text = ggplot2::element_text(colour = plot_colours$ink),
       axis.text = ggplot2::element_text(colour = plot_colours$ink)
@@ -293,7 +311,7 @@ plot_heatmap <- function(data, limits, show_values, outside) {
         height = 0.9
       ) +
       ggplot2::geom_tile(
-        ggplot2::aes(linetype = "Outside [-1, 1]"),
+        ggplot2::aes(linetype = .env$outside),
         data = beyond,
         fill = NA,
         colour = plot_colours$ink,
@@ -302,14 +320,27 @@ plot_heatmap <- function(data, limits, show_values, outside) {
         height = 0.9
       ) +
       ggplot2::scale_linetype_manual(
-        values = c(Missing = "22", "Outside [-1, 1]" = "solid"),
+        values = rlang::set_names(
+          c("22", "solid"),
+          c("Missing", outside %||% "Outside")
+        ),
         name = NULL,
         guide = ggplot2::guide_legend(order = 2)
       )
   }
 
-  if (show_values) {
-    known$label <- sprintf("%.2f", round(known$value, 2) + 0)
+  if (nrow(diagonal) > 0) {
+    p <- p +
+      ggplot2::geom_tile(
+        data = diagonal,
+        fill = diag_fill,
+        colour = plot_colours$paper,
+        linewidth = 0.5
+      )
+  }
+
+  if (show_values && nrow(known) > 0) {
+    known$label <- format(known$value)
     known$label_colour <- text_colour(known$value, limits)
     p <- p +
       ggplot2::geom_text(
@@ -319,6 +350,17 @@ plot_heatmap <- function(data, limits, show_values, outside) {
       ) +
       ggplot2::scale_colour_identity()
   }
+  if (show_values && nrow(diagonal) > 0) {
+    diagonal$label <- format(diagonal$value)
+    p <- p +
+      ggplot2::geom_text(
+        ggplot2::aes(label = .data$label),
+        data = diagonal,
+        colour = ink_or_paper(diag_fill),
+        fontface = "bold",
+        size = 3
+      )
+  }
   p
 }
 
@@ -326,7 +368,11 @@ plot_heatmap <- function(data, limits, show_values, outside) {
 text_colour <- function(value, limits) {
   palette <- scales::pal_gradient_n(plot_colours$fill)
   at <- scales::rescale(scales::oob_squish(value, limits), from = limits)
-  tile <- luminance(palette(at))
+  ink_or_paper(palette(at))
+}
+
+ink_or_paper <- function(background) {
+  tile <- luminance(background)
   on_ink <- (tile + 0.05) / (luminance(plot_colours$ink) + 0.05)
   on_paper <- (luminance(plot_colours$paper) + 0.05) / (tile + 0.05)
   ifelse(on_ink >= on_paper, plot_colours$ink, plot_colours$paper)

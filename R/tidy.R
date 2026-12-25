@@ -160,10 +160,16 @@ tidy_matrix <- function(x, diag = TRUE) {
   check_numeric(x, allow_na = TRUE)
   rlang::check_bool(diag)
 
-  where <- trait_pairs(x, diag)
+  matrix_pairs(x, diag)
+}
+
+# tidy_matrix() without the checks: rounding error can make the difference of two
+# symmetric matrices look asymmetric
+matrix_pairs <- function(mat, diag) {
+  where <- trait_pairs(mat, diag)
   data.frame(
-    pair_labels(x, where),
-    value = unname(x[where])
+    pair_labels(mat, where),
+    value = unname(mat[where])
   )
 }
 
