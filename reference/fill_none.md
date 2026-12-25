@@ -32,7 +32,7 @@ Other fill methods:
 ## Examples
 
 ``` r
-bend(V, fill = fill_none())
+bend(V, method_jorjani(), fill = fill_none())
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 1 iteration
 #>   Method                      method_jorjani()

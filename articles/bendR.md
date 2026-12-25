@@ -37,12 +37,16 @@ is_pd(V)
 ```
 
 [`bend()`](https://tstev.github.io/bendR/reference/bend.md) returns a PD
-matrix close to `V`. It detects that `V` is a (co)variance matrix, so
-you don’t need to give the `type`:
+matrix close to `V`, with the bend method you give it. There is no
+default method. The first examples use
+[`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md),
+and “Choose a method” compares it with the others.
+[`bend()`](https://tstev.github.io/bendR/reference/bend.md) detects that
+`V` is a (co)variance matrix, so you don’t need to give the `type`:
 
 ``` r
 
-fit_v <- bend(V)
+fit_v <- bend(V, method_jorjani())
 fit_v
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 1 iteration
@@ -83,7 +87,7 @@ W
 #> [3,]   20  500 1000   20   20
 #> [4,]   50    5   20 1000  200
 #> [5,]  200   50   20  200 1000
-fit_vw <- bend(V, weights = weights_hadamard(n = W))
+fit_vw <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
 round(as.matrix(fit_vw) - V, 2)
 #>       [,1]   [,2]   [,3]   [,4]  [,5]
 #> [1,]  0.16  -0.48   2.94   3.57 -0.82
@@ -136,7 +140,7 @@ that it is a correlation matrix, so that its diagonal stays 1:
 
 ``` r
 
-fit <- bend(RG, type = "R")
+fit <- bend(RG, method_jorjani(), type = "R")
 summary(fit)
 #> <summary.bend> 14x14 correlation matrix
 #> ✔ Positive-definite after 1 iteration
@@ -189,7 +193,12 @@ explains how to handle that. Compare the changes to the correlations of
 
 ``` r
 
-fit_w <- bend(RG, weights = weights_hadamard(se = RG_SE), type = "R")
+fit_w <- bend(
+  RG,
+  method = method_jorjani(),
+  weights = weights_hadamard(se = RG_SE),
+  type = "R"
+)
 #> 2 elements won't move, because their multiplier is 0.
 #> ℹ A small value instead of 0 is usually better, because the other elements now
 #>   take all the change.
@@ -412,15 +421,27 @@ explains why the condition number matters.
 
 ## Choose a method
 
-[`bend()`](https://tstev.github.io/bendR/reference/bend.md) uses
-[`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md)
-by default, the published method with a floor in the units of the
-matrix.
+[`bend()`](https://tstev.github.io/bendR/reference/bend.md) has no
+default method, because the methods differ in what they change and in
+what they can do:
+
+| Method | Negative and small eigenvalues | Weights | Variances of a covariance matrix |
+|----|----|----|----|
+| [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md) | raised to `eps`, in the units of the matrix | yes | can change |
+| [`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md) | raised to `eps` times the largest eigenvalue | yes | can change |
+| [`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md) | negative ones replaced by small positive values | rarely converges | can change |
+| [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md) | raised to `eps`, on the correlation scale | no | kept |
+
+The article [How the bend methods compare in a
+simulation](https://tstev.github.io/bendR/articles/simulation.html)
+shows how close they came to a known true matrix.
+
+The examples so far used
+[`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md).
 [`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md)
-has a floor relative to the largest eigenvalue, so the floor follows the
-scale of the matrix. All traits share that floor, so if you have a
-covariance matrix with very different variances, bend its correlation
-matrix instead, as in
+has a floor that follows the scale of the matrix. All traits share that
+floor, so if you have a covariance matrix with very different variances,
+bend its correlation matrix instead, as in
 [`vignette("covariance-or-correlation")`](https://tstev.github.io/bendR/articles/covariance-or-correlation.md).
 Here, an `eps` of `2e-3` gives a target with a condition number of 500,
 half of `max_condition`:
@@ -448,8 +469,7 @@ Both methods give a condition number below 1000, but here
 changes `RG` less, by 16% instead of 34%. Look at both for your own
 matrix.
 
-The third method,
-[`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md),
+[`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md)
 works well without weights but rarely converges with them, as on `V`:
 
 ``` r
@@ -472,8 +492,7 @@ for why. To weight the bending, use
 or
 [`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md).
 
-The fourth method,
-[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md),
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
 finds the nearest correlation matrix whose eigenvalues are at least
 `eps`, nearest in the Frobenius norm. It iterates until the matrix no
 longer changes, not just until it is PD, and can’t be weighted.
@@ -561,7 +580,7 @@ correlation of `RG` to see how it works:
 RG_gaps <- RG
 RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
 
-fit_filled <- bend(RG_gaps, fill = fill_trio(), type = "R")
+fit_filled <- bend(RG_gaps, method_jorjani(), fill = fill_trio(), type = "R")
 #> Filled 1 missing element with `fill_trio()`.
 summary(fit_filled)$filled
 #>   row   col    filled    result       lower     upper
@@ -598,6 +617,7 @@ middle of the interval that the known correlations allow:
 
 sens <- bend_sensitivity(
   RG_gaps,
+  method = method_jorjani(),
   fill = list(
     middle = fill_trio(),
     lower = fill_trio(at = "lower"),
@@ -824,8 +844,8 @@ itself, for [`summary()`](https://rdrr.io/r/base/summary.html) or
 ## Summary
 
 - [`bend()`](https://tstev.github.io/bendR/reference/bend.md) makes a
-  covariance or correlation matrix PD. Give `type = "R"` for a
-  correlation matrix, and check the change with
+  covariance or correlation matrix PD, with the bend method you choose.
+  Give `type = "R"` for a correlation matrix, and check the change with
   [`summary()`](https://rdrr.io/r/base/summary.html).
 - Weight the bending with `weights_hadamard(se = )` or `n =` so that
   reliable elements change less. Look at the standard errors first; see

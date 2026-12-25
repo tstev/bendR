@@ -36,13 +36,14 @@ pak::pak("tstev/bendR")
 `V` is a small covariance matrix that is not PD, from the example of
 Jorjani, Klei, and Emanuelson (2003).
 [`bend()`](https://tstev.github.io/bendR/reference/bend.md) returns a PD
-matrix close to it:
+matrix close to it. You choose the bend method, here the one of the same
+paper:
 
 ``` r
 
 library(bendR)
 
-fit <- bend(V)
+fit <- bend(V, method_jorjani())
 fit
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 1 iteration

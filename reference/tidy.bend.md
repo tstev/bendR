@@ -108,7 +108,7 @@ Other bending functions:
 ## Examples
 
 ``` r
-fit <- bend(RG, type = "R")
+fit <- bend(RG, method_jorjani(), type = "R")
 
 # The correlations that changed most
 changes <- tidy(fit)
@@ -122,7 +122,7 @@ head(changes[order(-abs(changes$change)), ])
 #> 63 FY305    CI  0.56  0.43581759 -0.1241824     NA
 
 # The variances of a covariance matrix
-tidy(bend(V), type = "variances")
+tidy(bend(V, method_jorjani()), type = "variances")
 #>   trait before    after   relative
 #> 1     1    100 103.1692 0.03169180
 #> 2     2    100 106.4973 0.06497343
@@ -133,6 +133,7 @@ tidy(bend(V), type = "variances")
 # The bent correlation of two traits in every bend
 sens <- bend_sensitivity(
   RG,
+  method = method_jorjani(),
   weights = list(none = weights_none(), se = weights_hadamard(se = RG_SE)),
   type = "R"
 )

@@ -46,6 +46,9 @@
     <li><a class="dropdown-item" href="../articles/covariance-or-correlation.html">Covariance or correlation matrix?</a></li>
     <li><a class="dropdown-item" href="../articles/weighting.html">Weighting with standard errors</a></li>
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="../articles/simulation.html">How the bend methods compare in a simulation</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -96,10 +99,10 @@ bends it as it is. The second removes the variances with
 original variances back with <code><a href="../reference/cor2cov.html">cor2cov()</a></code>:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 1. Bend the covariance matrix directly</span></span>
-<span><span class="va">fit_v</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">V</span><span class="op">)</span></span>
+<span><span class="va">fit_v</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 2. Bend its correlation matrix, then scale back with the original variances</span></span>
-<span><span class="va">fit_r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov2cor</a></span><span class="op">(</span><span class="va">V</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"R"</span><span class="op">)</span></span>
+<span><span class="va">fit_r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov2cor</a></span><span class="op">(</span><span class="va">V</span><span class="op">)</span>, <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"R"</span><span class="op">)</span></span>
 <span><span class="va">V_r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cor2cov.html">cor2cov</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit_r</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">V</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>direct <span class="op">=</span> <span class="fu"><a href="../reference/is_pd.html">is_pd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit_v</span><span class="op">)</span><span class="op">)</span>, via_correlation <span class="op">=</span> <span class="fu"><a href="../reference/is_pd.html">is_pd</a></span><span class="op">(</span><span class="va">V_r</span><span class="op">)</span><span class="op">)</span></span>
@@ -152,6 +155,27 @@ correlations. That need not hold for every matrix, so it is worth
 checking for yours.</p>
 </div>
 <div class="section level2">
+<h2 id="keep-the-variances-in-one-step">Keep the variances in one step<a class="anchor" aria-label="anchor" href="#keep-the-variances-in-one-step"></a>
+</h2>
+<p><code><a href="../reference/method_higham.html">method_higham()</a></code> takes the correlation route by itself.
+It bends a covariance matrix on its correlation scale and keeps the
+variances, so you don’t have to convert the matrix:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_h</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, method <span class="op">=</span> <span class="fu"><a href="../reference/method_higham.html">method_higham</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit_h</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 100 100 100 100 100</span></span>
+<span><span class="fu">changes</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_h</span><span class="op">)</span><span class="op">$</span><span class="va">correlation</span><span class="op">)</span></span>
+<span><span class="co">#&gt; mean_absolute       largest </span></span>
+<span><span class="co">#&gt;    0.04737324    0.08203949</span></span></code></pre></div>
+<p>The result differs from <code>V_r</code> above, because
+<code><a href="../reference/method_higham.html">method_higham()</a></code> looks for the nearest correlation matrix
+and <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code> raises the eigenvalues.
+<code><a href="../reference/method_higham.html">method_higham()</a></code> can’t use weights. For weighted bending,
+take the correlation route in two steps, or keep the variances with
+multipliers of 0 on the diagonal, as shown in “Things to consider”.</p>
+</div>
+<div class="section level2">
 <h2 id="when-the-variances-differ-greatly">When the variances differ greatly<a class="anchor" aria-label="anchor" href="#when-the-variances-differ-greatly"></a>
 </h2>
 <p>Variances often differ by orders of magnitude, for example between
@@ -173,7 +197,7 @@ is
 where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>G</mi></msub><annotation encoding="application/x-tex">r_G</annotation></semantics></math>
 is their genetic correlation:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">h2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ren_traits</span><span class="op">$</span><span class="va">heritability</span>, <span class="va">ren_traits</span><span class="op">$</span><span class="va">trait</span><span class="op">)</span></span>
 <span><span class="va">G</span> <span class="op">&lt;-</span> <span class="va">RG</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">h2</span>, <span class="va">h2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">G</span><span class="op">)</span><span class="op">)</span></span>
@@ -185,9 +209,9 @@ from separate two-trait models, which is also why it isn’t
 positive-definite. The heritabilities are rounded to two decimals, so
 0.01 can be anything from 0.005 to 0.015, but that doesn’t affect the
 comparison. The two routes now behave very differently:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">direct</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">G</span>, type <span class="op">=</span> <span class="st">"V"</span><span class="op">)</span></span>
-<span><span class="va">via</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">RG</span>, type <span class="op">=</span> <span class="st">"R"</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">direct</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">G</span>, <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"V"</span><span class="op">)</span></span>
+<span><span class="va">via</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">RG</span>, <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"R"</span><span class="op">)</span></span>
 <span><span class="va">G_via</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cor2cov.html">cor2cov</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">via</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">G</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">variance</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">after</span>, <span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
@@ -275,12 +299,12 @@ percentage changes by 0.4%. A correlation changes by up to 0.39, against
 every heritability exactly.</p>
 <p>Plot the changes in the variances to see which traits they belong
 to:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">direct</span>, type <span class="op">=</span> <span class="st">"variances"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="covariance-or-correlation_files/figure-html/wide-variances-plot-1.png" class="r-plt" alt="Bar chart of the change in the variance of each of the 14 traits on the direct route, as a percentage. The variance of CI rises by 87%, from 0.01 to 0.0187, those of NUMS and FSTC by 17% and 14%, and the others by less than 6%." width="672"></p>
 <p>The distance is in the units of the matrix, so the large variances
 dominate it:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">low</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">h2</span><span class="op">)</span><span class="op">[</span><span class="va">h2</span> <span class="op">&lt;=</span> <span class="fl">0.02</span><span class="op">]</span></span>
 <span><span class="va">share</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">change</span><span class="op">)</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">change</span><span class="op">[</span><span class="va">low</span>, <span class="op">]</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">change</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -300,14 +324,16 @@ and with variances like these it is not a guide to choosing a route.</p>
 <h2 id="things-to-consider">Things to consider<a class="anchor" aria-label="anchor" href="#things-to-consider"></a>
 </h2>
 <p><strong>What must stay fixed?</strong> If the variances are inputs
-you want to keep, the correlation route does that by construction. You
-can also keep them on the direct route, by giving the diagonal a
-multiplier of 0 with <code>weights_hadamard(multipliers = )</code>.
-Check <code>converged</code> when you do. Holding elements fixed needs
-more iterations, and bending may not converge:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+you want to keep, the correlation route does that by construction, and
+so does <code><a href="../reference/method_higham.html">method_higham()</a></code> without weights. You can also keep
+them on the direct route, by giving the diagonal a multiplier of 0 with
+<code>weights_hadamard(multipliers = )</code>. Check
+<code>converged</code> when you do. Holding elements fixed needs more
+iterations, and bending may not converge:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span></span>
 <span>  <span class="va">V</span>,</span>
+<span>  method <span class="op">=</span> <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  weights <span class="op">=</span> <span class="fu"><a href="../reference/weights_hadamard.html">weights_hadamard</a></span><span class="op">(</span>multipliers <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span>, scale <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">fit_f</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"converged"</span>, <span class="st">"iterations"</span><span class="op">)</span><span class="op">]</span></span>
@@ -324,7 +350,7 @@ multipliers, and the variances did not change.</p>
 as <code>eps</code> and <code>max_condition</code>, are in the units of
 the matrix. Take a well-conditioned covariance matrix and change the
 units of one trait, say from kilograms to grams:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">condition_number</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/eigen.html" class="external-link">eigen</a></span><span class="op">(</span><span class="va">x</span>, symmetric <span class="op">=</span> <span class="cn">TRUE</span>, only.values <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">values</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">ev</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">ev</span><span class="op">)</span></span>
@@ -363,7 +389,7 @@ fixed, because it is known exactly, so weights such as
 <p><strong>Size of the change.</strong> On the covariance scale, the
 correlation route moves the covariances further from the input than the
 direct route does:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  direct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_v</span><span class="op">)</span><span class="op">$</span><span class="va">distance</span><span class="op">[[</span><span class="st">"total"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>  via_correlation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">(</span><span class="va">V_r</span> <span class="op">-</span> <span class="va">V</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
@@ -378,7 +404,7 @@ route is therefore not a reason to prefer it.</p>
 <h2 id="reading-summary-to-compare-the-routes">Reading summary() to compare the routes<a class="anchor" aria-label="anchor" href="#reading-summary-to-compare-the-routes"></a>
 </h2>
 <p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> describes one route at a time:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_v</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">&lt;summary.bend&gt;</span> 5x5 (co)variance matrix</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Positive-definite after 1 iteration</span></span>
@@ -465,8 +491,9 @@ of each route and the choice stays with you.</p>
 and scale back with <code><a href="../reference/cor2cov.html">cor2cov()</a></code>. Both give a
 positive-definite matrix.</li>
 <li>The direct route may change the variances. The correlation route
-keeps them, and you can also keep them on the direct route with
-multipliers of 0 on the diagonal.</li>
+keeps them. You can also keep them on the direct route, with
+<code><a href="../reference/method_higham.html">method_higham()</a></code> or with multipliers of 0 on the
+diagonal.</li>
 <li>Tolerances and the condition number depend on the units of the
 matrix. The correlation scale is unit-free.</li>
 <li>Compare the routes on the correlation scale, check the variances

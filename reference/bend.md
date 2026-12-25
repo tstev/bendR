@@ -14,7 +14,7 @@ see how much the matrix changed.
 ``` r
 bend(
   mat,
-  method = method_jorjani(),
+  method,
   weights = weights_none(),
   fill = fill_none(),
   type = NULL,
@@ -32,8 +32,15 @@ bend(
 
 - method:
 
-  A bend method, created by a `method_*()` function or
+  A bend method, created by a `method_*()` function, such as
+  [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md)
+  or
+  [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md),
+  or by
   [`new_bend_method()`](https://tstev.github.io/bendR/reference/new_bend_method.md).
+  There is no default, because the methods suit different matrices.
+  [`vignette("bendR")`](https://tstev.github.io/bendR/articles/bendR.md)
+  compares them.
 
 - weights:
 
@@ -145,6 +152,14 @@ With `type = NULL`, a matrix with a unit diagonal and all values in
 \[-1, 1\] is treated as a correlation matrix and anything else as a
 (co)variance matrix. `bend()` says so when it detects a correlation
 matrix; pass `type` to skip the message.
+
+Bending a (co)variance matrix can change the variances as well as the
+correlations.
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+keeps the variances, and so does a multiplier of 0 on the diagonal in
+[`weights_hadamard()`](https://tstev.github.io/bendR/reference/weights_hadamard.md).
+[`vignette("covariance-or-correlation")`](https://tstev.github.io/bendR/articles/covariance-or-correlation.md)
+shows these and other ways to keep them.
 
 ## Missing elements
 
@@ -274,7 +289,7 @@ Other bending functions:
 
 ``` r
 # Unweighted bending
-bend(V)
+bend(V, method_jorjani())
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 1 iteration
 #>   Method                      method_jorjani()
@@ -293,7 +308,7 @@ bend(V)
 #> # `summary()` shows all changes, `plot()` draws them
 
 # Weighted bending with the number of records behind each element
-fit <- bend(V, weights = weights_hadamard(n = W))
+fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
 fit
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 428 iterations
@@ -364,7 +379,7 @@ bend(RG, method = method_schaeffer())
 #> # `summary()` shows all changes, `plot()` draws them
 
 # The iteration trace
-fit <- bend(V, weights = weights_hadamard(n = W))
+fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
 head(fit$trace)
 #>   iteration min_eigenvalue condition max_change  distance relative_distance
 #> 1         0     -18.523500        NA   0.000000  0.000000        0.00000000
@@ -384,7 +399,7 @@ head(fit$trace)
 # A matrix with a missing element: choose how to fill it
 RG_gaps <- RG
 RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
-fit <- bend(RG_gaps, fill = fill_mean())
+fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean())
 #> Detected a correlation matrix (`type = "R"`).
 #> ℹ Pass `type` to skip the detection and this message.
 #> Filled 1 missing element with `fill_mean()`.
@@ -395,7 +410,7 @@ fit$result["MAS", "MY305"]
 
 # Plot the input and the result side by side, and the change
 if (rlang::is_installed("ggplot2")) {
-  fit <- bend(V)
+  fit <- bend(V, method_jorjani())
   plot(fit)
   plot(fit, type = "difference")
 }

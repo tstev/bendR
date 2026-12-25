@@ -29,6 +29,9 @@ use it to look at the filled values before you bend."><meta property="og:image" 
     <li><a class="dropdown-item" href="../articles/covariance-or-correlation.html">Covariance or correlation matrix?</a></li>
     <li><a class="dropdown-item" href="../articles/weighting.html">Weighting with standard errors</a></li>
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="../articles/simulation.html">How the bend methods compare in a simulation</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -166,7 +169,7 @@ and treats all of its elements as estimates.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Bend the matrix with its missing elements, so that `bend()` knows which</span></span></span>
 <span class="r-in"><span><span class="co"># elements were filled</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">RG_gaps</span>, fill <span class="op">=</span> <span class="fu"><a href="fill_mean.html">fill_mean</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">RG_gaps</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, fill <span class="op">=</span> <span class="fu"><a href="fill_mean.html">fill_mean</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Detected a correlation matrix (`type = "R"`).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `type` to skip the detection and this message.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Filled 1 missing element with `fill_mean()`.</span>
@@ -177,7 +180,7 @@ and treats all of its elements as estimates.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Change a filled value by hand before bending</span></span></span>
 <span class="r-in"><span><span class="va">filled</span><span class="op">[</span><span class="st">"MAS"</span>, <span class="st">"MY305"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">filled</span><span class="op">[</span><span class="st">"MY305"</span>, <span class="st">"MAS"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0.1</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">RG_gaps</span>, fill <span class="op">=</span> <span class="fu"><a href="fill_value.html">fill_value</a></span><span class="op">(</span><span class="va">filled</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">RG_gaps</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, fill <span class="op">=</span> <span class="fu"><a href="fill_value.html">fill_value</a></span><span class="op">(</span><span class="va">filled</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Detected a correlation matrix (`type = "R"`).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `type` to skip the detection and this message.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Filled 1 missing element with `fill_value(filled)`.</span>
@@ -211,7 +214,7 @@ and treats all of its elements as estimates.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Filled 1 missing element with `fill_mean()`.</span>
 <span class="r-in"><span><span class="va">cors</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov2cor</a></span><span class="op">(</span><span class="va">filled_v</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cors</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">cors</span><span class="op">[</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0.2</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">V_gaps</span>, fill <span class="op">=</span> <span class="fu"><a href="fill_value.html">fill_value</a></span><span class="op">(</span><span class="va">cors</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"V"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">V_gaps</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, fill <span class="op">=</span> <span class="fu"><a href="fill_value.html">fill_value</a></span><span class="op">(</span><span class="va">cors</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"V"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Filled 1 missing element with `fill_value(cors)`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;bend&gt;</span> 5x5 (co)variance matrix</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Positive-definite after 1 iteration</span>

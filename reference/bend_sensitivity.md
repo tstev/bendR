@@ -11,7 +11,7 @@ outliers and a floor for the eigenvalues is a judgement.
 ``` r
 bend_sensitivity(
   mat,
-  method = method_jorjani(),
+  method,
   weights = weights_none(),
   fill = fill_none(),
   type = NULL,
@@ -31,7 +31,9 @@ bend_sensitivity(
 
 - method:
 
-  A bend method, or a list of bend methods to compare.
+  A bend method, or a list of bend methods to compare. As in
+  [`bend()`](https://tstev.github.io/bendR/reference/bend.md), there is
+  no default.
 
 - weights:
 
@@ -238,6 +240,7 @@ Other bending functions:
 # Does it matter whether the bending is weighted?
 sens <- bend_sensitivity(
   V,
+  method = method_jorjani(),
   weights = list(none = weights_none(), records = weights_hadamard(n = W))
 )
 sens
@@ -278,6 +281,7 @@ RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
 
 bend_sensitivity(
   RG_gaps,
+  method = method_jorjani(),
   fill = list(
     middle = fill_trio(),
     lower = fill_trio(at = "lower"),

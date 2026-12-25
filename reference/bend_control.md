@@ -221,6 +221,7 @@ Other bending functions:
 # Stop after at most 1000 iterations, without the iteration trace
 bend(
   V,
+  method = method_jorjani(),
   weights = weights_hadamard(n = W),
   control = bend_control(max_iter = 1000, trace = FALSE)
 )
@@ -268,7 +269,11 @@ fit
 #> # `summary()` shows all changes, `plot()` draws them
 
 # Cap correlations at 0.8 in absolute value
-fit <- bend(RG, control = bend_control(max_correlation = 0.8))
+fit <- bend(
+  RG,
+  method = method_jorjani(),
+  control = bend_control(max_correlation = 0.8)
+)
 #> Detected a correlation matrix (`type = "R"`).
 #> ℹ Pass `type` to skip the detection and this message.
 max(abs(fit$result[upper.tri(fit$result)]))

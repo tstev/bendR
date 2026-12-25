@@ -166,7 +166,7 @@ fit$iterations
 summary(fit)$distance
 #>     total  relative  spectral 
 #> 0.6599525 0.1053122 0.5352040 
-summary(bend(RG))$distance
+summary(bend(RG, method_jorjani()))$distance
 #> Detected a correlation matrix (`type = "R"`).
 #> ℹ Pass `type` to skip the detection and this message.
 #>     total  relative  spectral 

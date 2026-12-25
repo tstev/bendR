@@ -115,7 +115,7 @@ fill_missing(RG_gaps, fill = fill_upper())["MAS", "MY305"]
 #> Filled 1 missing element with `fill_trio(at = "upper")`.
 #> [1] 0.4684613
 
-bend(RG_gaps, fill = fill_trio())
+bend(RG_gaps, method_jorjani(), fill = fill_trio())
 #> Detected a correlation matrix (`type = "R"`).
 #> ℹ Pass `type` to skip the detection and this message.
 #> Filled 1 missing element with `fill_trio()`.

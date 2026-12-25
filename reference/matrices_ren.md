@@ -92,7 +92,12 @@ ren_traits[, c("trait", "name", "heritability")]
 #> 14      CI                                     Calving interval         0.01
 
 # Weighted bending moves the less precise correlations of `CI` the most
-fit <- bend(RG, weights = weights_hadamard(se = RG_SE), type = "R")
+fit <- bend(
+  RG,
+  method = method_jorjani(),
+  weights = weights_hadamard(se = RG_SE),
+  type = "R"
+)
 #> 2 elements won't move, because their multiplier is 0.
 #> ℹ A small value instead of 0 is usually better, because the other elements now
 #>   take all the change.

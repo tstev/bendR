@@ -73,7 +73,7 @@ filled <- fill_missing(RG_gaps, fill = fill_mean(groups = groups))
 filled["MAS", "MY305"]
 #> [1] 0.05625
 
-bend(RG_gaps, fill = fill_mean(groups = groups))
+bend(RG_gaps, method_jorjani(), fill = fill_mean(groups = groups))
 #> Detected a correlation matrix (`type = "R"`).
 #> ℹ Pass `type` to skip the detection and this message.
 #> Filled 1 missing element with `fill_mean(groups = groups)`.

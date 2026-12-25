@@ -166,7 +166,7 @@ Other bending functions:
 library(ggplot2)
 
 # The input and the result
-fit <- bend(RG, type = "R")
+fit <- bend(RG, method_jorjani(), type = "R")
 autoplot(fit)
 
 

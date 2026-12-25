@@ -41,8 +41,13 @@ off changes all the others. And small multipliers make bending slow:
 
 ``` r
 
-fit_none <- bend(RG, type = "R")
-fit_se <- bend(RG, weights = weights_hadamard(se = RG_SE), type = "R")
+fit_none <- bend(RG, method_jorjani(), type = "R")
+fit_se <- bend(
+  RG,
+  method = method_jorjani(),
+  weights = weights_hadamard(se = RG_SE),
+  type = "R"
+)
 #> 2 elements won't move, because their multiplier is 0.
 #> ℹ A small value instead of 0 is usually better, because the other elements now
 #>   take all the change.
@@ -100,6 +105,7 @@ become tiny. Bending hardly moves them, and doesn’t converge (here with
 
 fit_out <- bend(
   RG,
+  method = method_jorjani(),
   weights = weights_hadamard(se = se),
   type = "R",
   control = bend_control(max_iter = 1000)
@@ -108,7 +114,7 @@ fit_out <- bend(
 #> ℹ A small value instead of 0 is usually better, because the other elements now
 #>   take all the change.
 #> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
-#> Warning in bend(RG, weights = weights_hadamard(se = se), type = "R", control = bend_control(max_iter = 1000)): Bending with `method_jorjani()` and `weights_hadamard(se = se)` didn't converge
+#> Warning in bend(RG, method = method_jorjani(), weights = weights_hadamard(se = se), : Bending with `method_jorjani()` and `weights_hadamard(se = se)` didn't converge
 #> in 1000 iterations.
 #> ✖ The result isn't positive-definite: its smallest eigenvalue is -0.4919.
 #> ℹ Increase `max_iter` in `bend_control()`.
@@ -131,7 +137,12 @@ error just above the largest of the others:
 
 ``` r
 
-fit_cap <- bend(RG, weights = weights_hadamard(se = pmin(se, 0.3)), type = "R")
+fit_cap <- bend(
+  RG,
+  method = method_jorjani(),
+  weights = weights_hadamard(se = pmin(se, 0.3)),
+  type = "R"
+)
 #> 2 elements won't move, because their multiplier is 0.
 #> ℹ A small value instead of 0 is usually better, because the other elements now
 #>   take all the change.
@@ -169,10 +180,16 @@ with those of 0 floored at 0.005:
 ``` r
 
 fits <- list(
-  unweighted = bend(RP, type = "R"),
-  published = bend(RP, weights = weights_hadamard(se = RP_SE), type = "R"),
+  unweighted = bend(RP, method_jorjani(), type = "R"),
+  published = bend(
+    RP,
+    method = method_jorjani(),
+    weights = weights_hadamard(se = RP_SE),
+    type = "R"
+  ),
   floored = bend(
     RP,
+    method = method_jorjani(),
     weights = weights_hadamard(se = pmax(RP_SE, 0.005)),
     type = "R"
   )
@@ -218,6 +235,7 @@ on them:
 
 bend_sensitivity(
   RP,
+  method = method_jorjani(),
   weights = list(
     floored = weights_hadamard(se = pmax(RP_SE, 0.005)),
     published = weights_hadamard(se = RP_SE),

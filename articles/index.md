@@ -11,3 +11,8 @@
   errors](https://tstev.github.io/bendR/articles/weighting.md):
 - [Extending
   bendR](https://tstev.github.io/bendR/articles/extending-bendR.md):
+
+### Background
+
+- [How the bend methods compare in a
+  simulation](https://tstev.github.io/bendR/articles/simulation.md):

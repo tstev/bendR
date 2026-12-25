@@ -131,7 +131,7 @@ which(attr(filled, "missing"), arr.ind = TRUE)
 
 # Bend the matrix with its missing elements, so that `bend()` knows which
 # elements were filled
-fit <- bend(RG_gaps, fill = fill_mean())
+fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean())
 #> Detected a correlation matrix (`type = "R"`).
 #> ℹ Pass `type` to skip the detection and this message.
 #> Filled 1 missing element with `fill_mean()`.
@@ -142,7 +142,7 @@ fit$result["MAS", "MY305"]
 
 # Change a filled value by hand before bending
 filled["MAS", "MY305"] <- filled["MY305", "MAS"] <- 0.1
-bend(RG_gaps, fill = fill_value(filled))
+bend(RG_gaps, method_jorjani(), fill = fill_value(filled))
 #> Detected a correlation matrix (`type = "R"`).
 #> ℹ Pass `type` to skip the detection and this message.
 #> Filled 1 missing element with `fill_value(filled)`.
@@ -176,7 +176,7 @@ filled_v <- fill_missing(V_gaps, fill = fill_mean(), type = "V")
 #> Filled 1 missing element with `fill_mean()`.
 cors <- stats::cov2cor(filled_v)
 cors[1, 3] <- cors[3, 1] <- 0.2
-bend(V_gaps, fill = fill_value(cors), type = "V")
+bend(V_gaps, method_jorjani(), fill = fill_value(cors), type = "V")
 #> Filled 1 missing element with `fill_value(cors)`.
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 1 iteration

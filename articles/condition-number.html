@@ -46,6 +46,9 @@
     <li><a class="dropdown-item" href="../articles/covariance-or-correlation.html">Covariance or correlation matrix?</a></li>
     <li><a class="dropdown-item" href="../articles/weighting.html">Weighting with standard errors</a></li>
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="../articles/simulation.html">How the bend methods compare in a simulation</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -105,7 +108,7 @@ only defined for a positive-definite matrix. This article uses
 <code>V</code>, the small covariance matrix that <span class="citation">Jorjani et al. (2003)</span> use to illustrate
 bending:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">V</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">$</span><span class="va">condition</span></span>
 <span><span class="co">#&gt;  before   after </span></span>
 <span><span class="co">#&gt;      NA 3994760</span></span></code></pre></div>
@@ -314,7 +317,7 @@ larger <code>max_condition</code>.</p>
 <p>The largest eigenvalue of <code>V</code> is about 400, so a limit of
 1000 needs <code>eps</code> of about 0.8:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_default</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, weights <span class="op">=</span> <span class="fu"><a href="../reference/weights_hadamard.html">weights_hadamard</a></span><span class="op">(</span>n <span class="op">=</span> <span class="va">W</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fit_default</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, weights <span class="op">=</span> <span class="fu"><a href="../reference/weights_hadamard.html">weights_hadamard</a></span><span class="op">(</span>n <span class="op">=</span> <span class="va">W</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">fit_limit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span></span>
 <span>  <span class="va">V</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span>eps <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span>,</span>
@@ -362,7 +365,11 @@ Capping limits the correlations, but on its own it does not make the
 matrix well-conditioned. In <code>V</code>, whose largest correlation is
 0.95, a cap of 0.8 gives:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_cap</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, control <span class="op">=</span> <span class="fu"><a href="../reference/bend_control.html">bend_control</a></span><span class="op">(</span>max_correlation <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fit_cap</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span></span>
+<span>  <span class="va">V</span>,</span>
+<span>  method <span class="op">=</span> <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  control <span class="op">=</span> <span class="fu"><a href="../reference/bend_control.html">bend_control</a></span><span class="op">(</span>max_correlation <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_cap</span><span class="op">)</span><span class="op">$</span><span class="va">condition</span></span>
 <span><span class="co">#&gt;  before   after </span></span>
 <span><span class="co">#&gt;      NA 3744675</span></span></code></pre></div>

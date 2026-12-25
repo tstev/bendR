@@ -241,7 +241,7 @@ Other bending functions:
 ## Examples
 
 ``` r
-fit <- bend(V, weights = weights_hadamard(n = W))
+fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
 summary(fit)
 #> <summary.bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 428 iterations
@@ -281,7 +281,7 @@ summary(fit)$correlation
 #> 
 
 # Are the changes within the estimation error?
-fit_rg <- bend(RG, type = "R")
+fit_rg <- bend(RG, method_jorjani(), type = "R")
 summary(fit_rg, se = RG_SE)
 #> <summary.bend> 14x14 correlation matrix
 #> ✔ Positive-definite after 1 iteration

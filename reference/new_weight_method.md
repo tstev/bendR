@@ -72,7 +72,7 @@ weights_half <- function() {
   new_weight_method(init = \() 0.5)
 }
 
-bend(V, weights = weights_half())
+bend(V, method_jorjani(), weights = weights_half())
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 18 iterations
 #>   Method                      method_jorjani()

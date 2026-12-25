@@ -28,10 +28,10 @@ matrix, and puts the original variances back with
 ``` r
 
 # 1. Bend the covariance matrix directly
-fit_v <- bend(V)
+fit_v <- bend(V, method_jorjani())
 
 # 2. Bend its correlation matrix, then scale back with the original variances
-fit_r <- bend(stats::cov2cor(V), type = "R")
+fit_r <- bend(stats::cov2cor(V), method_jorjani(), type = "R")
 V_r <- cor2cov(as.matrix(fit_r), diag(V))
 
 c(direct = is_pd(as.matrix(fit_v)), via_correlation = is_pd(V_r))
@@ -90,6 +90,34 @@ So here keeping the variances fixed costs almost nothing in the
 correlations. That need not hold for every matrix, so it is worth
 checking for yours.
 
+## Keep the variances in one step
+
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+takes the correlation route by itself. It bends a covariance matrix on
+its correlation scale and keeps the variances, so you don’t have to
+convert the matrix:
+
+``` r
+
+fit_h <- bend(V, method = method_higham())
+
+round(diag(as.matrix(fit_h)), 2)
+#> [1] 100 100 100 100 100
+changes(summary(fit_h)$correlation)
+#> mean_absolute       largest 
+#>    0.04737324    0.08203949
+```
+
+The result differs from `V_r` above, because
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+looks for the nearest correlation matrix and
+[`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md)
+raises the eigenvalues.
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+can’t use weights. For weighted bending, take the correlation route in
+two steps, or keep the variances with multipliers of 0 on the diagonal,
+as shown in “Things to consider”.
+
 ## When the variances differ greatly
 
 Variances often differ by orders of magnitude, for example between
@@ -121,8 +149,8 @@ routes now behave very differently:
 
 ``` r
 
-direct <- bend(G, type = "V")
-via <- bend(RG, type = "R")
+direct <- bend(G, method_jorjani(), type = "V")
+via <- bend(RG, method_jorjani(), type = "R")
 G_via <- cor2cov(as.matrix(via), diag(G))
 
 variance <- function(after, i) {
@@ -210,16 +238,18 @@ and with variances like these it is not a guide to choosing a route.
 ## Things to consider
 
 **What must stay fixed?** If the variances are inputs you want to keep,
-the correlation route does that by construction. You can also keep them
-on the direct route, by giving the diagonal a multiplier of 0 with
-`weights_hadamard(multipliers = )`. Check `converged` when you do.
-Holding elements fixed needs more iterations, and bending may not
-converge:
+the correlation route does that by construction, and so does
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+without weights. You can also keep them on the direct route, by giving
+the diagonal a multiplier of 0 with `weights_hadamard(multipliers = )`.
+Check `converged` when you do. Holding elements fixed needs more
+iterations, and bending may not converge:
 
 ``` r
 
 fit_f <- bend(
   V,
+  method = method_jorjani(),
   weights = weights_hadamard(multipliers = 1 - diag(5), scale = FALSE)
 )
 fit_f[c("converged", "iterations")]
@@ -369,8 +399,9 @@ route and the choice stays with you.
   [`cor2cov()`](https://tstev.github.io/bendR/reference/cor2cov.md).
   Both give a positive-definite matrix.
 - The direct route may change the variances. The correlation route keeps
-  them, and you can also keep them on the direct route with multipliers
-  of 0 on the diagonal.
+  them. You can also keep them on the direct route, with
+  [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+  or with multipliers of 0 on the diagonal.
 - Tolerances and the condition number depend on the units of the matrix.
   The correlation scale is unit-free.
 - Compare the routes on the correlation scale, check the variances

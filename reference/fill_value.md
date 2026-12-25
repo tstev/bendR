@@ -57,7 +57,7 @@ RG_gaps <- RG
 RG_gaps[1, 3] <- RG_gaps[3, 1] <- NA
 
 # Missing correlations are 0
-bend(RG_gaps, fill = fill_value(0), type = "R")
+bend(RG_gaps, method_jorjani(), fill = fill_value(0), type = "R")
 #> Filled 1 missing element with `fill_value(0)`.
 #> <bend> 14x14 correlation matrix
 #> ✔ Positive-definite after 1 iteration
@@ -92,7 +92,7 @@ filled[1, 3]
 filled <- fill_missing(RG_gaps, fill = fill_mean(), type = "R")
 #> Filled 1 missing element with `fill_mean()`.
 filled[1, 3] <- filled[3, 1] <- 0.2
-bend(RG_gaps, fill = fill_value(filled), type = "R")
+bend(RG_gaps, method_jorjani(), fill = fill_value(filled), type = "R")
 #> Filled 1 missing element with `fill_value(filled)`.
 #> <bend> 14x14 correlation matrix
 #> ✔ Positive-definite after 1 iteration
@@ -123,7 +123,7 @@ V_gaps[1, 3] <- V_gaps[3, 1] <- NA
 cors <- stats::cov2cor(fill_missing(V_gaps, fill = fill_mean(), type = "V"))
 #> Filled 1 missing element with `fill_mean()`.
 cors[1, 3] <- cors[3, 1] <- 0.2
-bend(V_gaps, fill = fill_value(cors), type = "V")
+bend(V_gaps, method_jorjani(), fill = fill_value(cors), type = "V")
 #> Filled 1 missing element with `fill_value(cors)`.
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 1 iteration

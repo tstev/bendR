@@ -22,7 +22,7 @@ Other weight methods:
 ## Examples
 
 ``` r
-bend(V, weights = weights_none())
+bend(V, method_jorjani(), weights = weights_none())
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 1 iteration
 #>   Method                      method_jorjani()

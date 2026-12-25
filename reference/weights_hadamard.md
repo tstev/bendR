@@ -157,7 +157,7 @@ Other weight methods:
 ## Examples
 
 ``` r
-bend(V, weights = weights_hadamard(n = W))
+bend(V, method_jorjani(), weights = weights_hadamard(n = W))
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 428 iterations
 #>   Method                      method_jorjani()
@@ -176,7 +176,7 @@ bend(V, weights = weights_hadamard(n = W))
 #> # `summary()` shows all changes, `plot()` draws them
 
 # The same bending: 1 / W scaled to a maximum of 1
-bend(V, weights = weights_hadamard(multipliers = 1 / W))
+bend(V, method_jorjani(), weights = weights_hadamard(multipliers = 1 / W))
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 428 iterations
 #>   Method                      method_jorjani()
@@ -197,7 +197,7 @@ bend(V, weights = weights_hadamard(multipliers = 1 / W))
 # Cap an outlying standard error at a plausible maximum
 se <- RG_SE
 se["MAS", "MY305"] <- se["MY305", "MAS"] <- 24.1
-bend(RG, weights = weights_hadamard(se = pmin(se, 0.3)))
+bend(RG, method_jorjani(), weights = weights_hadamard(se = pmin(se, 0.3)))
 #> Detected a correlation matrix (`type = "R"`).
 #> ℹ Pass `type` to skip the detection and this message.
 #> 2 elements won't move, because their multiplier is 0.
@@ -227,7 +227,11 @@ bend(RG, weights = weights_hadamard(se = pmin(se, 0.3)))
 #> # `summary()` shows all changes, `plot()` draws them
 
 # Standard errors of 0 from rounding to two decimals: floor them at 0.005
-bend(RP, weights = weights_hadamard(se = pmax(RP_SE, 0.005)))
+bend(
+  RP,
+  method = method_jorjani(),
+  weights = weights_hadamard(se = pmax(RP_SE, 0.005))
+)
 #> Detected a correlation matrix (`type = "R"`).
 #> ℹ Pass `type` to skip the detection and this message.
 #> <bend> 14x14 correlation matrix
@@ -257,7 +261,7 @@ RG_SE_gaps <- RG_SE
 RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
 RG_SE_gaps["MAS", "MY305"] <- RG_SE_gaps["MY305", "MAS"] <- NA
 weights <- weights_hadamard(se = RG_SE_gaps)
-bend(RG_gaps, weights = weights, fill = fill_mean())
+bend(RG_gaps, method_jorjani(), weights = weights, fill = fill_mean())
 #> Detected a correlation matrix (`type = "R"`).
 #> ℹ Pass `type` to skip the detection and this message.
 #> Filled 1 missing element with `fill_mean()`.

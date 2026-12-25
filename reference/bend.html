@@ -31,6 +31,9 @@ much the matrix changed."><meta property="og:image" content="https://tstev.githu
     <li><a class="dropdown-item" href="../articles/covariance-or-correlation.html">Covariance or correlation matrix?</a></li>
     <li><a class="dropdown-item" href="../articles/weighting.html">Weighting with standard errors</a></li>
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="../articles/simulation.html">How the bend methods compare in a simulation</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -60,7 +63,7 @@ much the matrix changed.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">bend</span><span class="op">(</span></span>
 <span>  <span class="va">mat</span>,</span>
-<span>  method <span class="op">=</span> <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  <span class="va">method</span>,</span>
 <span>  weights <span class="op">=</span> <span class="fu"><a href="weights_none.html">weights_none</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  fill <span class="op">=</span> <span class="fu"><a href="fill_none.html">fill_none</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  type <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -79,8 +82,10 @@ method with <code>fill</code>.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
-<dd><p>A bend method, created by a <code>method_*()</code> function or
-<code><a href="new_bend_method.html">new_bend_method()</a></code>.</p></dd>
+<dd><p>A bend method, created by a <code>method_*()</code> function, such as
+<code><a href="method_jorjani.html">method_jorjani()</a></code> or <code><a href="method_higham.html">method_higham()</a></code>, or by <code><a href="new_bend_method.html">new_bend_method()</a></code>. There
+is no default, because the methods suit different matrices.
+<code><a href="../articles/bendR.html">vignette("bendR")</a></code> compares them.</p></dd>
 
 
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
@@ -157,6 +162,11 @@ undo a bend, so if you use the result with a limited number of digits, set
 [-1, 1] is treated as a correlation matrix and anything else as a
 (co)variance matrix. <code>bend()</code> says so when it detects a correlation matrix;
 pass <code>type</code> to skip the message.</p>
+<p>Bending a (co)variance matrix can change the variances as well as the
+correlations. <code><a href="method_higham.html">method_higham()</a></code> keeps the variances, and so does a multiplier
+of 0 on the diagonal in <code><a href="weights_hadamard.html">weights_hadamard()</a></code>.
+<code><a href="../articles/covariance-or-correlation.html">vignette("covariance-or-correlation")</a></code> shows these and other ways to keep
+them.</p>
     </div>
     <div class="section level2">
     <h2 id="missing-elements">Missing elements<a class="anchor" aria-label="anchor" href="#missing-elements"></a></h2>
@@ -263,7 +273,7 @@ elements, <code><a href="../articles/bendR.html">vignette("bendR")</a></code> fo
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Unweighted bending</span></span></span>
-<span class="r-in"><span><span class="fu">bend</span><span class="op">(</span><span class="va">V</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">bend</span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;bend&gt;</span> 5x5 (co)variance matrix</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Positive-definite after 1 iteration</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Method                      method_jorjani()</span>
@@ -282,7 +292,7 @@ elements, <code><a href="../articles/bendR.html">vignette("bendR")</a></code> fo
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #555555;"># `summary()` shows all changes, `plot()` draws them</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Weighted bending with the number of records behind each element</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">bend</span><span class="op">(</span><span class="va">V</span>, weights <span class="op">=</span> <span class="fu"><a href="weights_hadamard.html">weights_hadamard</a></span><span class="op">(</span>n <span class="op">=</span> <span class="va">W</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">bend</span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, weights <span class="op">=</span> <span class="fu"><a href="weights_hadamard.html">weights_hadamard</a></span><span class="op">(</span>n <span class="op">=</span> <span class="va">W</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;bend&gt;</span> 5x5 (co)variance matrix</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Positive-definite after 428 iterations</span>
@@ -353,7 +363,7 @@ elements, <code><a href="../articles/bendR.html">vignette("bendR")</a></code> fo
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #555555;"># `summary()` shows all changes, `plot()` draws them</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The iteration trace</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">bend</span><span class="op">(</span><span class="va">V</span>, weights <span class="op">=</span> <span class="fu"><a href="weights_hadamard.html">weights_hadamard</a></span><span class="op">(</span>n <span class="op">=</span> <span class="va">W</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">bend</span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, weights <span class="op">=</span> <span class="fu"><a href="weights_hadamard.html">weights_hadamard</a></span><span class="op">(</span>n <span class="op">=</span> <span class="va">W</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">trace</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   iteration min_eigenvalue condition max_change  distance relative_distance</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1         0     -18.523500        NA   0.000000  0.000000        0.00000000</span>
@@ -373,7 +383,7 @@ elements, <code><a href="../articles/bendR.html">vignette("bendR")</a></code> fo
 <span class="r-in"><span><span class="co"># A matrix with a missing element: choose how to fill it</span></span></span>
 <span class="r-in"><span><span class="va">RG_gaps</span> <span class="op">&lt;-</span> <span class="va">RG</span></span></span>
 <span class="r-in"><span><span class="va">RG_gaps</span><span class="op">[</span><span class="st">"MAS"</span>, <span class="st">"MY305"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">RG_gaps</span><span class="op">[</span><span class="st">"MY305"</span>, <span class="st">"MAS"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">bend</span><span class="op">(</span><span class="va">RG_gaps</span>, fill <span class="op">=</span> <span class="fu"><a href="fill_mean.html">fill_mean</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">bend</span><span class="op">(</span><span class="va">RG_gaps</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, fill <span class="op">=</span> <span class="fu"><a href="fill_mean.html">fill_mean</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Detected a correlation matrix (`type = "R"`).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `type` to skip the detection and this message.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Filled 1 missing element with `fill_mean()`.</span>
@@ -384,7 +394,7 @@ elements, <code><a href="../articles/bendR.html">vignette("bendR")</a></code> fo
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Plot the input and the result side by side, and the change</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu">rlang</span><span class="fu">::</span><span class="fu"><a href="https://rlang.r-lib.org/reference/is_installed.html" class="external-link">is_installed</a></span><span class="op">(</span><span class="st">"ggplot2"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">bend</span><span class="op">(</span><span class="va">V</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">bend</span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"difference"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>

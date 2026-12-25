@@ -55,6 +55,14 @@ result" in
 [`bend_control()`](https://tstev.github.io/bendR/reference/bend_control.md)
 explains how to choose `eps` and `digits` together.
 
+## Covariance matrices
+
+All traits of a (co)variance matrix share the floor `eps`, so bending
+can change the variances, and the result depends on the units of the
+traits.
+[`vignette("covariance-or-correlation")`](https://tstev.github.io/bendR/articles/covariance-or-correlation.md)
+shows how much this can matter and how to keep the variances.
+
 ## Algorithm
 
 The published algorithm, for readers who want the details.

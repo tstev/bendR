@@ -31,6 +31,9 @@ eigenvalues are rescaled to keep the trace."><meta property="og:image" content="
     <li><a class="dropdown-item" href="../articles/covariance-or-correlation.html">Covariance or correlation matrix?</a></li>
     <li><a class="dropdown-item" href="../articles/weighting.html">Weighting with standard errors</a></li>
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="../articles/simulation.html">How the bend methods compare in a simulation</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -101,6 +104,16 @@ positive-definite once its elements are rounded. With the default <code>eps</cod
 rounding to 3 decimals is often enough to undo the bend. "Rounding the
 result" in <code><a href="bend_control.html">bend_control()</a></code> explains how to choose <code>eps</code> and <code>digits</code>
 together.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="covariance-matrices">Covariance matrices<a class="anchor" aria-label="anchor" href="#covariance-matrices"></a></h2>
+
+
+
+<p>All traits of a (co)variance matrix share the floor <code>eps</code>, so bending can
+change the variances, and the result depends on the units of the traits.
+<code><a href="../articles/covariance-or-correlation.html">vignette("covariance-or-correlation")</a></code> shows how much this can matter and
+how to keep the variances.</p>
     </div>
     <div class="section level2">
     <h2 id="algorithm">Algorithm<a class="anchor" aria-label="anchor" href="#algorithm"></a></h2>

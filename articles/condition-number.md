@@ -32,7 +32,7 @@ illustrate bending:
 
 ``` r
 
-fit <- bend(V)
+fit <- bend(V, method_jorjani())
 summary(fit)$condition
 #>  before   after 
 #>      NA 3994760
@@ -238,7 +238,7 @@ The largest eigenvalue of `V` is about 400, so a limit of 1000 needs
 
 ``` r
 
-fit_default <- bend(V, weights = weights_hadamard(n = W))
+fit_default <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
 fit_limit <- bend(
   V,
   method = method_jorjani(eps = 0.8),
@@ -286,7 +286,11 @@ whose largest correlation is 0.95, a cap of 0.8 gives:
 
 ``` r
 
-fit_cap <- bend(V, control = bend_control(max_correlation = 0.8))
+fit_cap <- bend(
+  V,
+  method = method_jorjani(),
+  control = bend_control(max_correlation = 0.8)
+)
 summary(fit_cap)$condition
 #>  before   after 
 #>      NA 3744675

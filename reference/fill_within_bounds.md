@@ -98,7 +98,11 @@ RG_gaps["MAS", "ASCS"] <- RG_gaps["ASCS", "MAS"] <- NA
 RP["MAS", "ASCS"]
 #> [1] 0.22
 
-fit <- bend(RG_gaps, fill = fill_within_bounds(fill_value(RP)))
+fit <- bend(
+  RG_gaps,
+  method = method_jorjani(),
+  fill = fill_within_bounds(fill_value(RP))
+)
 #> Detected a correlation matrix (`type = "R"`).
 #> ℹ Pass `type` to skip the detection and this message.
 #> Filled 1 missing element with `fill_within_bounds(fill_value(RP))`.

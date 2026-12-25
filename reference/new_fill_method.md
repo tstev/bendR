@@ -104,7 +104,7 @@ fill_zero <- function() {
   )
 }
 
-bend(RG_gaps, fill = fill_zero(), type = "R")
+bend(RG_gaps, method_jorjani(), fill = fill_zero(), type = "R")
 #> Filled 1 missing element with `fill_zero()`.
 #> <bend> 14x14 correlation matrix
 #> ✔ Positive-definite after 1 iteration
