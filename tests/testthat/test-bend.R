@@ -1,6 +1,7 @@
 test_that("trace = TRUE keeps the iteration trace", {
   fit <- bend(
     V,
+    method = method_jorjani(),
     weights = weights_hadamard(n = W),
     control = bend_control(trace = TRUE)
   )
@@ -28,13 +29,18 @@ test_that("trace = TRUE keeps the iteration trace", {
   expect_all_true(h$max_change[-1] > 0)
 
   # PD input: only the input row
-  pd <- bend(pd_cov_matrix(), control = bend_control(trace = TRUE))
+  pd <- bend(
+    pd_cov_matrix(),
+    method_jorjani(),
+    control = bend_control(trace = TRUE)
+  )
   expect_equal(nrow(pd$trace), 1L)
 })
 
 test_that("the trace has the condition number", {
   fit <- bend(
     V,
+    method = method_jorjani(),
     weights = weights_hadamard(n = W),
     control = bend_control(trace = TRUE)
   )
@@ -48,13 +54,18 @@ test_that("the trace has the condition number", {
 
   pd_input <- pd_cov_matrix()
   ev <- eigen(pd_input, symmetric = TRUE, only.values = TRUE)$values
-  fit <- bend(pd_input, control = bend_control(trace = TRUE))
+  fit <- bend(pd_input, method_jorjani(), control = bend_control(trace = TRUE))
   expect_equal(fit$trace$condition, max(ev) / min(ev))
 })
 
 test_that("the trace has the relative distance", {
   control <- bend_control(trace = TRUE)
-  fit <- bend(V, weights = weights_hadamard(n = W), control = control)
+  fit <- bend(
+    V,
+    method_jorjani(),
+    weights = weights_hadamard(n = W),
+    control = control
+  )
   h <- fit$trace
   delta <- fit$result - V
 
@@ -68,7 +79,7 @@ test_that("the trace has the relative distance", {
 
 test_that("the eigenvalues before are those of the input, before capping", {
   control <- bend_control(max_correlation = 0.8, trace = FALSE)
-  fit <- bend(RG, control = control)
+  fit <- bend(RG, method_jorjani(), control = control)
   ev <- \(x) eigen(x, symmetric = TRUE, only.values = TRUE)$values
 
   expect_equal(fit$eigenvalues$before, ev(RG))
@@ -76,11 +87,12 @@ test_that("the eigenvalues before are those of the input, before capping", {
 })
 
 test_that("the trace has the weighted distance", {
-  unweighted <- bend(V, control = bend_control(trace = TRUE))
+  unweighted <- bend(V, method_jorjani(), control = bend_control(trace = TRUE))
   expect_equal(unweighted$trace$weighted_distance, unweighted$trace$distance)
 
   fit <- bend(
     V,
+    method = method_jorjani(),
     weights = weights_hadamard(n = W),
     control = bend_control(trace = TRUE)
   )
@@ -96,6 +108,7 @@ test_that("the trace has the weighted distance", {
   fixed[1, 2] <- fixed[2, 1] <- 0
   fit <- bend(
     V,
+    method = method_jorjani(),
     weights = weights_hadamard(multipliers = fixed),
     control = bend_control(trace = TRUE)
   )
@@ -111,13 +124,18 @@ test_that("the trace has the weighted distance", {
     init = \() NULL,
     update = \(mat, target) (mat + target) / 2
   )
-  fit <- bend(V, weights = custom, control = bend_control(trace = TRUE))
+  fit <- bend(
+    V,
+    method_jorjani(),
+    weights = custom,
+    control = bend_control(trace = TRUE)
+  )
   expect_all_true(is.na(fit$trace$weighted_distance))
 })
 
 test_that("the result keeps the input, the filled matrix and what was missing", {
   gaps <- with_gaps(V)
-  fit <- bend(gaps, fill = fill_value(0.5))
+  fit <- bend(gaps, method_jorjani(), fill = fill_value(0.5))
 
   expect_equal(fit$input, gaps)
   expect_equal(fit$missing, is.na(gaps))
@@ -129,7 +147,7 @@ test_that("the result keeps the input, the filled matrix and what was missing", 
     eigen(fit$filled, symmetric = TRUE, only.values = TRUE)$values
   )
 
-  complete <- bend(V)
+  complete <- bend(V, method_jorjani())
   expect_equal(complete$input, V)
   expect_null(complete$missing)
   expect_null(complete$filled)
@@ -138,7 +156,12 @@ test_that("the result keeps the input, the filled matrix and what was missing", 
 
 test_that("the distances of the trace leave out the filled elements", {
   gaps <- with_gaps(V)
-  fit <- bend(gaps, weights = weights_hadamard(n = W), fill = fill_zero())
+  fit <- bend(
+    gaps,
+    method_jorjani(),
+    weights = weights_hadamard(n = W),
+    fill = fill_zero()
+  )
   last <- fit$trace[nrow(fit$trace), ]
   known <- !fit$missing
   change <- (fit$result - fit$filled)[known]
@@ -156,6 +179,7 @@ test_that("the distances of the trace leave out the filled elements", {
 test_that("type is detected and correlation matrices keep a unit diagonal", {
   fit <- bend(
     RG,
+    method = method_jorjani(),
     weights = weights_hadamard(se = pmax(RG_SE, 0.1)),
     control = no_trace
   )
@@ -170,11 +194,17 @@ test_that("correlation matrices with names can be bent", {
   named <- unnamed
   dimnames(named) <- rep(list(paste0("t", seq_len(nrow(unnamed)))), 2)
 
-  fit <- bend(named, control = no_trace)
+  fit <- bend(named, method_jorjani(), control = no_trace)
   expect_equal(fit$type, "R")
   expect_equal(dimnames(fit$result), dimnames(named))
-  expect_equal(unname(fit$result), bend(unnamed, control = no_trace)$result)
-  expect_equal(bend(named, type = "R", control = no_trace)$result, fit$result)
+  expect_equal(
+    unname(fit$result),
+    bend(unnamed, method_jorjani(), control = no_trace)$result
+  )
+  expect_equal(
+    bend(named, method_jorjani(), type = "R", control = no_trace)$result,
+    fit$result
+  )
 })
 
 test_that("multipliers are matched to the matrix by name", {
@@ -184,7 +214,12 @@ test_that("multipliers are matched to the matrix by name", {
   n <- W
   dimnames(n) <- list(nm, nm)
   bend_with <- function(n) {
-    bend(named, weights = weights_hadamard(n = n), control = no_trace)$result
+    bend(
+      named,
+      method_jorjani(),
+      weights = weights_hadamard(n = n),
+      control = no_trace
+    )$result
   }
   expected <- bend_with(n)
 
@@ -205,7 +240,13 @@ test_that("elements with a multiplier of 0 stay fixed in correlation matrices", 
     w
   })
 
-  fit <- bend(x, weights = keep_12, type = "R", control = no_trace)
+  fit <- bend(
+    x,
+    method_jorjani(),
+    weights = keep_12,
+    type = "R",
+    control = no_trace
+  )
   expect_true(fit$converged)
   expect_equal(fit$result[1, 2], 0.9)
   expect_equal(diag(fit$result), rep(1, 3))
@@ -214,17 +255,22 @@ test_that("elements with a multiplier of 0 stay fixed in correlation matrices", 
   expect_identical(fit$fixed, fixed)
 
   # a single number moves the diagonal too, then rescales
-  expect_equal(bend(RG, type = "R", control = no_trace)$iterations, 1L)
+  expect_equal(
+    bend(RG, method_jorjani(), type = "R", control = no_trace)$iterations,
+    1L
+  )
 })
 
 test_that("no elements are fixed without multipliers of 0, or without multipliers", {
-  expect_null(bend(V, control = no_trace)$fixed)
+  expect_null(bend(V, method_jorjani(), control = no_trace)$fixed)
 
   custom <- new_weight_method(
     init = \() NULL,
     update = \(mat, target) (mat + target) / 2
   )
-  expect_null(bend(V, weights = custom, control = no_trace)$fixed)
+  expect_null(
+    bend(V, method_jorjani(), weights = custom, control = no_trace)$fixed
+  )
 })
 
 test_that("positive_definite and the status use the tolerance of bend()", {
@@ -256,6 +302,7 @@ test_that("non-convergence is reported", {
   expect_warning(
     fit <- bend(
       V,
+      method = method_jorjani(),
       weights = weights_hadamard(multipliers = W * 0, scale = FALSE),
       control = bend_control(max_iter = 5, trace = FALSE)
     ),
@@ -268,17 +315,26 @@ test_that("non-convergence is reported", {
   expect_snapshot(
     fit <- bend(
       V,
+      method = method_jorjani(),
       weights = weights_hadamard(n = W),
       control = bend_control(max_iter = 2, trace = FALSE)
     )
   )
   expect_false(fit$converged)
   expect_warning(
-    bend(V, control = bend_control(max_condition = 2, max_iter = 1)),
+    bend(
+      V,
+      method_jorjani(),
+      control = bend_control(max_condition = 2, max_iter = 1)
+    ),
     class = "bendR_warning_max_iter"
   )
   expect_warning(
-    bend(V, control = bend_control(max_condition = 2, max_iter = 1)),
+    bend(
+      V,
+      method_jorjani(),
+      control = bend_control(max_condition = 2, max_iter = 1)
+    ),
     class = "bendR_warning_not_converged"
   )
 })
@@ -289,6 +345,7 @@ test_that("the warning points to an outlying weight that dominates", {
   expect_snapshot(
     fit <- bend(
       RG,
+      method = method_jorjani(),
       weights = weights_hadamard(se = se),
       control = bend_control(max_iter = 20, trace = FALSE)
     )
@@ -332,7 +389,11 @@ test_that("max_condition keeps bending until the matrix is well-conditioned", {
 
   # input that already meets both conditions is returned unchanged
   pd <- pd_cov_matrix()
-  fit <- bend(pd, control = bend_control(max_condition = 100, trace = FALSE))
+  fit <- bend(
+    pd,
+    method_jorjani(),
+    control = bend_control(max_condition = 100, trace = FALSE)
+  )
   expect_equal(fit$iterations, 0L)
   expect_equal(fit$result, pd)
 })
@@ -342,12 +403,19 @@ test_that("digits gives a result that is positive-definite as rounded", {
   weights <- weights_hadamard(se = pmax(RP_SE, 0.005))
 
   # rounding undoes the bend at full precision
-  plain <- bend(RP, weights = weights, type = "R", control = no_trace)
+  plain <- bend(
+    RP,
+    method_jorjani(),
+    weights = weights,
+    type = "R",
+    control = no_trace
+  )
   expect_lt(smallest(round(plain$result, 4)), 0)
 
   expect_no_warning(
     fit <- bend(
       RP,
+      method = method_jorjani(),
       weights = weights,
       type = "R",
       control = bend_control(digits = 4)
@@ -385,12 +453,16 @@ test_that("digits are significant digits for a (co)variance matrix", {
 
   # input that needs no bending is rounded too
   pd <- pd_cov_matrix()
-  fit <- bend(pd, control = bend_control(digits = 3, trace = FALSE))
+  fit <- bend(
+    pd,
+    method_jorjani(),
+    control = bend_control(digits = 3, trace = FALSE)
+  )
   expect_equal(fit$iterations, 0L)
   expect_equal(fit$result, signif(pd, 3))
 
   expect_snapshot(error = TRUE, {
-    bend(V, control = bend_control(digits = 0))
+    bend(V, method_jorjani(), control = bend_control(digits = 0))
   })
 })
 
@@ -398,16 +470,21 @@ test_that("digits needs a bend method with a floor that fits", {
   # the default floor of 1e-4 is below what rounding changes
   decimals <- bend_control(digits = 2, rounding = "decimals", trace = FALSE)
   expect_snapshot({
-    fit_decimals <- bend(V, control = decimals)
+    fit_decimals <- bend(V, method_jorjani(), control = decimals)
     fit_significant <- bend(
       V,
+      method = method_jorjani(),
       control = bend_control(digits = 4, trace = FALSE)
     )
   })
   expect_lt(min(fit_decimals$eigenvalues$after), 0)
   expect_lt(min(fit_significant$eigenvalues$after), 0)
   expect_warning(
-    bend(V, control = bend_control(digits = 4, trace = FALSE)),
+    bend(
+      V,
+      method_jorjani(),
+      control = bend_control(digits = 4, trace = FALSE)
+    ),
     class = "bendR_warning_stalled"
   )
 
@@ -427,14 +504,19 @@ test_that("max_correlation caps absolute correlations", {
   control <- bend_control(max_correlation = 0.8, trace = FALSE)
 
   expect_gt(max(abs(off(RG))), 0.8)
-  fit <- bend(RG, control = control)
+  fit <- bend(RG, method_jorjani(), control = control)
   expect_true(fit$converged)
   expect_true(is_pd(fit$result))
   expect_lte(max(abs(off(fit$result))), 0.8 + 1e-8)
   expect_all_equal(diag(fit$result), 1)
   expect_equal(fit$control$max_correlation, 0.8)
 
-  fit <- bend(V, weights = weights_hadamard(n = W), control = control)
+  fit <- bend(
+    V,
+    method_jorjani(),
+    weights = weights_hadamard(n = W),
+    control = control
+  )
   expect_true(fit$converged)
   expect_lte(max(abs(off(stats::cov2cor(fit$result)))), 0.8 + 1e-8)
 
@@ -442,9 +524,10 @@ test_that("max_correlation caps absolute correlations", {
   expect_equal(
     bend(
       V,
+      method = method_jorjani(),
       control = bend_control(max_correlation = NULL, trace = FALSE)
     )$result,
-    bend(V, control = no_trace)$result
+    bend(V, method_jorjani(), control = no_trace)$result
   )
 })
 
@@ -452,7 +535,11 @@ test_that("max_correlation caps PD input, keeping signs and variances", {
   r <- matrix(c(1, 0.9, -0.5, 0.9, 1, -0.6, -0.5, -0.6, 1), nrow = 3)
   expect_true(is_pd(r))
 
-  fit <- bend(r, control = bend_control(max_correlation = 0.55, trace = FALSE))
+  fit <- bend(
+    r,
+    method_jorjani(),
+    control = bend_control(max_correlation = 0.55, trace = FALSE)
+  )
   expect_equal(fit$iterations, 0L)
   expect_true(fit$converged)
   expected <- r
@@ -462,7 +549,11 @@ test_that("max_correlation caps PD input, keeping signs and variances", {
 
   sd <- c(1, 10, 100)
   v <- r * outer(sd, sd)
-  fit <- bend(v, control = bend_control(max_correlation = 0.55, trace = FALSE))
+  fit <- bend(
+    v,
+    method_jorjani(),
+    control = bend_control(max_correlation = 0.55, trace = FALSE)
+  )
   expect_equal(fit$iterations, 0L)
   expect_equal(diag(fit$result), diag(v))
   expect_equal(stats::cov2cor(fit$result), expected)
@@ -495,18 +586,25 @@ test_that("max_correlation can't cap fixed elements", {
   control <- bend_control(max_correlation = 0.8)
 
   expect_snapshot(error = TRUE, {
-    bend(V, weights = weights_hadamard(multipliers = fixed), control = control)
+    bend(
+      V,
+      method_jorjani(),
+      weights = weights_hadamard(multipliers = fixed),
+      control = control
+    )
     bend(
       named,
+      method = method_jorjani(),
       weights = weights_hadamard(multipliers = 0 * W, scale = FALSE),
       control = control
     )
-    bend(-V, control = control)
+    bend(-V, method_jorjani(), control = control)
   })
 
   # a fixed element below the limit is fine
   fit <- bend(
     V,
+    method = method_jorjani(),
     weights = weights_hadamard(multipliers = fixed),
     control = bend_control(max_correlation = 0.96, trace = FALSE)
   )
@@ -520,6 +618,7 @@ test_that("capping leaves fixed elements unchanged", {
 
   fit <- bend(
     r,
+    method = method_jorjani(),
     weights = weights_hadamard(multipliers = w),
     control = bend_control(max_correlation = 0.8, trace = FALSE)
   )
@@ -584,18 +683,18 @@ test_that("fixed elements can't go over the limit during bending", {
 
 test_that("the symmetry check ignores attributes other than the names", {
   noted <- structure(V, note = "from three analyses")
-  fit <- bend(noted, control = no_trace)
+  fit <- bend(noted, method_jorjani(), control = no_trace)
 
   expect_equal(fit$input, noted)
   expect_equal(
     fit$result,
-    bend(V, control = no_trace)$result,
+    bend(V, method_jorjani(), control = no_trace)$result,
     ignore_attr = "note"
   )
 
   other_names <- V
   dimnames(other_names) <- list(letters[1:5], LETTERS[1:5])
-  expect_snapshot(error = TRUE, bend(other_names))
+  expect_snapshot(error = TRUE, bend(other_names, method_jorjani()))
 })
 
 test_that("helpful errors for invalid input", {
@@ -604,14 +703,14 @@ test_that("helpful errors for invalid input", {
   }
 
   expect_snapshot(error = TRUE, {
-    bend(V[, 1:2])
-    bend(non_symmetric_matrix())
-    bend(V + upper.tri(V) * 1e-10)
+    bend(V[, 1:2], method_jorjani())
+    bend(non_symmetric_matrix(), method_jorjani())
+    bend(V + upper.tri(V) * 1e-10, method_jorjani())
     bend(V, method = "jorjani")
-    bend(V, weights = W)
-    bend(V, control = list(max_iter = 10))
+    bend(V, method_jorjani(), weights = W)
+    bend(V, method_jorjani(), control = list(max_iter = 10))
     bend(RG, method = method_only_v())
-    bend(V, type = "R")
+    bend(V, method_jorjani(), type = "R")
   })
 })
 
@@ -619,9 +718,11 @@ test_that("type = \"R\" bends correlations outside [-1, 1] into range", {
   out_of_range <- RG
   out_of_range[1, 2] <- out_of_range[2, 1] <- 1.05
 
-  expect_snapshot(fit <- bend(out_of_range, type = "R", control = no_trace))
+  expect_snapshot(
+    fit <- bend(out_of_range, method_jorjani(), type = "R", control = no_trace)
+  )
   expect_warning(
-    bend(out_of_range, type = "R", control = no_trace),
+    bend(out_of_range, method_jorjani(), type = "R", control = no_trace),
     class = "bendR_warning_out_of_range"
   )
 
@@ -631,14 +732,20 @@ test_that("type = \"R\" bends correlations outside [-1, 1] into range", {
 })
 
 test_that("type is a single string or NULL", {
-  expect_equal(bend(V, type = NULL, control = no_trace)$type, "V")
-  expect_equal(bend(RG, type = "R", control = no_trace)$type, "R")
+  expect_equal(
+    bend(V, method_jorjani(), type = NULL, control = no_trace)$type,
+    "V"
+  )
+  expect_equal(
+    bend(RG, method_jorjani(), type = "R", control = no_trace)$type,
+    "R"
+  )
 
   expect_snapshot(error = TRUE, {
-    bend(V, type = c("V", "R"))
-    bend(V, type = c("R", "V"))
-    bend(V, type = "C")
-    bend(V, type = "auto")
+    bend(V, method_jorjani(), type = c("V", "R"))
+    bend(V, method_jorjani(), type = c("R", "V"))
+    bend(V, method_jorjani(), type = "C")
+    bend(V, method_jorjani(), type = "auto")
   })
 })
 
@@ -657,9 +764,13 @@ test_that("results of user-supplied functions are checked", {
     bend(V, method = step_returning(list(target = V * NA, state = NULL)))
     bend(V, method = step_returning(list(target = "V", state = NULL)))
     bend(V, method = step_returning(V[1:2, 1:2]))
-    bend(V, weights = weights_returning(init = W[1:2, 1:2]))
-    bend(V, weights = weights_returning(init = -1))
-    bend(V, weights = weights_returning(update = \(mat, target) mat[1, ]))
+    bend(V, method_jorjani(), weights = weights_returning(init = W[1:2, 1:2]))
+    bend(V, method_jorjani(), weights = weights_returning(init = -1))
+    bend(
+      V,
+      method_jorjani(),
+      weights = weights_returning(update = \(mat, target) mat[1, ])
+    )
   })
 })
 
@@ -694,7 +805,11 @@ test_that("bend() refuses updates that could diverge", {
   se <- matrix(2, nrow = 5, ncol = 5)
 
   expect_snapshot(error = TRUE, {
-    bend(V, weights = weights_hadamard(se = se, scale = FALSE))
+    bend(
+      V,
+      method_jorjani(),
+      weights = weights_hadamard(se = se, scale = FALSE)
+    )
     bend(RG, method = method_negative(), type = "R")
   })
 })
@@ -731,11 +846,17 @@ test_that("the labels for error messages are only built when an error occurs", {
   local_mocked_bindings(plugin_labels = function() stop("labels were built"))
 
   expect_no_error(
-    bend(V, weights = weights_hadamard(n = W), control = no_trace)
+    bend(
+      V,
+      method_jorjani(),
+      weights = weights_hadamard(n = W),
+      control = no_trace
+    )
   )
   expect_no_error(
     bend(
       RG,
+      method = method_jorjani(),
       weights = weights_hadamard(se = pmax(RG_SE, 0.1)),
       control = no_trace
     )
@@ -745,11 +866,14 @@ test_that("the labels for error messages are only built when an error occurs", {
 test_that("bend() says when it detected a correlation matrix", {
   withr::local_options(rlib_message_verbosity = "default")
 
-  expect_snapshot(fit <- bend(RG, control = no_trace))
-  expect_message(bend(RG, control = no_trace), class = "bendR_message_type")
-  expect_no_message(bend(RG, type = "R", control = no_trace))
-  expect_no_message(bend(V, control = no_trace))
-  expect_no_message(bend(V, type = "V", control = no_trace))
+  expect_snapshot(fit <- bend(RG, method_jorjani(), control = no_trace))
+  expect_message(
+    bend(RG, method_jorjani(), control = no_trace),
+    class = "bendR_message_type"
+  )
+  expect_no_message(bend(RG, method_jorjani(), type = "R", control = no_trace))
+  expect_no_message(bend(V, method_jorjani(), control = no_trace))
+  expect_no_message(bend(V, method_jorjani(), type = "V", control = no_trace))
 })
 
 test_that("bend() says when elements won't move", {
@@ -759,11 +883,27 @@ test_that("bend() says when elements won't move", {
   weights <- weights_hadamard(multipliers = one_fixed)
 
   expect_snapshot(cnd_class = TRUE, {
-    fit <- bend(RP, weights = weights_hadamard(se = RP_SE), type = "R")
-    fit <- bend(V, weights = weights)
+    fit <- bend(
+      RP,
+      method_jorjani(),
+      weights = weights_hadamard(se = RP_SE),
+      type = "R"
+    )
+    fit <- bend(V, method_jorjani(), weights = weights)
   })
 
   # nothing to say when the matrix needs no bending or every element moves
-  expect_no_message(bend(pd_cov_matrix(), weights = weights))
-  expect_no_message(bend(V, weights = weights_hadamard(n = W)))
+  expect_no_message(bend(pd_cov_matrix(), method_jorjani(), weights = weights))
+  expect_no_message(bend(
+    V,
+    method_jorjani(),
+    weights = weights_hadamard(n = W)
+  ))
+})
+
+test_that("bend() and bend_sensitivity() ask for a method, as there is no default", {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
+    bend(V)
+    bend_sensitivity(V, weights = list(weights_none(), weights_hadamard(n = W)))
+  })
 })

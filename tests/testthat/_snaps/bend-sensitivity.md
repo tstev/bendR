@@ -1,14 +1,15 @@
 # fill_mix = TRUE says when there is nothing to mix
 
     Code
-      sens <- bend_sensitivity(with_gaps(V), fill = trio_places(), fill_mix = TRUE)
+      sens <- bend_sensitivity(with_gaps(V), method = method_jorjani(), fill = trio_places(),
+      fill_mix = TRUE)
     Message
       Filled 1 missing element with each of 3 fill methods.
       `fill_mix = TRUE` has nothing to mix.
       i `mat` has one missing element.
     Code
-      sens <- bend_sensitivity(with_gaps(V, rbind(c(1, 3), c(2, 5))), weights = two_weights(),
-      fill = fill_trio(), fill_mix = TRUE)
+      sens <- bend_sensitivity(with_gaps(V, rbind(c(1, 3), c(2, 5))), method = method_jorjani(),
+      weights = two_weights(), fill = fill_trio(), fill_mix = TRUE)
     Message
       Filled 2 missing elements with `fill_trio()`.
       `fill_mix = TRUE` has nothing to mix.
@@ -27,55 +28,58 @@
 # bend_sensitivity() checks what it is asked to compare
 
     Code
-      bend_sensitivity(V)
+      bend_sensitivity(V, method_jorjani())
     Condition
       Error in `bend_sensitivity()`:
       ! There is nothing to compare: all arguments are held constant.
       i Give `method`, `weights`, `fill` or `control` a list of two or more, e.g. `weights = list(weights_none(), weights_hadamard(n = n))`.
       i A list in `fill` is only varied when `mat` has missing elements.
     Code
-      bend_sensitivity(V, fill = trio_places())
+      bend_sensitivity(V, method_jorjani(), fill = trio_places())
     Condition
       Error in `bend_sensitivity()`:
       ! There is nothing to compare: all arguments are held constant.
       i Give `method`, `weights`, `fill` or `control` a list of two or more, e.g. `weights = list(weights_none(), weights_hadamard(n = n))`.
       i A list in `fill` is only varied when `mat` has missing elements.
     Code
-      bend_sensitivity(V, weights = "none")
+      bend_sensitivity(V, method_jorjani(), weights = "none")
     Condition
       Error in `bend_sensitivity()`:
       ! `weights` must be a weight method or a list of them, not the string "none".
     Code
-      bend_sensitivity(V, weights = list())
+      bend_sensitivity(V, method_jorjani(), weights = list())
     Condition
       Error in `bend_sensitivity()`:
       ! `weights` must be a weight method or a list of them, not an empty list.
     Code
-      bend_sensitivity(V, weights = list(weights_none(), method_jorjani()))
+      bend_sensitivity(V, method_jorjani(), weights = list(weights_none(),
+      method_jorjani()))
     Condition
       Error in `bend_sensitivity()`:
       ! `weights[[2]]` must be a weight method, not a bend method.
       i Every element of the list must be a weight method.
     Code
-      bend_sensitivity(with_gaps(V), weights = two_weights())
+      bend_sensitivity(with_gaps(V), method_jorjani(), weights = two_weights())
     Condition
       Error in `bend_sensitivity()`:
       ! `mat` can't contain NA values.
       i Use `fill` to fill missing elements, e.g. `fill = fill_trio()`; see `fill_missing()`.
     Code
-      bend_sensitivity(V, weights = two_weights(), max_bends = 1)
+      bend_sensitivity(V, method_jorjani(), weights = two_weights(), max_bends = 1)
     Condition
       Error in `bend_sensitivity()`:
       ! `max_bends` must be a whole number larger than or equal to 2, not the number 1.
     Code
-      bend_sensitivity(V, weights = rep(two_weights(), 3), max_bends = 5)
+      bend_sensitivity(V, method_jorjani(), weights = rep(two_weights(), 3),
+      max_bends = 5)
     Condition
       Error in `bend_sensitivity()`:
       ! The lists ask for 6 bends, more than `max_bends = 5`.
       x 6 weights.
       i Shorten a list or increase `max_bends`.
     Code
-      bend_sensitivity(gaps, fill = trio_places(), fill_mix = TRUE, max_bends = 5)
+      bend_sensitivity(gaps, method_jorjani(), fill = trio_places(), fill_mix = TRUE,
+      max_bends = 5)
     Condition
       Error in `bend_sensitivity()`:
       ! `max_bends` is too small to mix the fills.
@@ -91,7 +95,7 @@
 # print() shows what was varied and the largest ranges
 
     Code
-      bend_sensitivity(V, weights = two_weights())
+      bend_sensitivity(V, method_jorjani(), weights = two_weights())
     Output
       <bend_sensitivity> 5x5 (co)variance matrix
       v 2 of 2 bends converged
@@ -138,7 +142,7 @@
       # 86 more in `$range`
       # `summary()` compares the bends, `plot()` draws the ranges
     Code
-      bend_sensitivity(V, weights = list(weights_none(), stalled))
+      bend_sensitivity(V, method_jorjani(), weights = list(weights_none(), stalled))
     Output
       <bend_sensitivity> 5x5 (co)variance matrix
       x 1 of 2 bends didn't converge

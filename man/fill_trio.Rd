@@ -81,7 +81,7 @@ filled["MAS", "MY305"]
 fill_missing(RG_gaps, fill = fill_trio(at = "lower"))["MAS", "MY305"]
 fill_missing(RG_gaps, fill = fill_upper())["MAS", "MY305"]
 
-bend(RG_gaps, fill = fill_trio())
+bend(RG_gaps, method_jorjani(), fill = fill_trio())
 
 }
 \seealso{

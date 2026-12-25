@@ -168,14 +168,14 @@
 #' @family bending functions
 #'
 #' @examples
-#' fit <- bend(V, weights = weights_hadamard(n = W))
+#' fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
 #' summary(fit)
 #'
 #' # The statistics as a list
 #' summary(fit)$correlation
 #'
 #' # Are the changes within the estimation error?
-#' fit_rg <- bend(RG, type = "R")
+#' fit_rg <- bend(RG, method_jorjani(), type = "R")
 #' summary(fit_rg, se = RG_SE)
 #'
 #' @export

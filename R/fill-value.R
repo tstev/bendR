@@ -29,7 +29,7 @@
 #' RG_gaps[1, 3] <- RG_gaps[3, 1] <- NA
 #'
 #' # Missing correlations are 0
-#' bend(RG_gaps, fill = fill_value(0), type = "R")
+#' bend(RG_gaps, method_jorjani(), fill = fill_value(0), type = "R")
 #'
 #' # A value for each missing element; here, the phenotypic correlation
 #' prior <- RP
@@ -39,14 +39,14 @@
 #' # Change a filled value by hand, then bend with it
 #' filled <- fill_missing(RG_gaps, fill = fill_mean(), type = "R")
 #' filled[1, 3] <- filled[3, 1] <- 0.2
-#' bend(RG_gaps, fill = fill_value(filled), type = "R")
+#' bend(RG_gaps, method_jorjani(), fill = fill_value(filled), type = "R")
 #'
 #' # For a (co)variance matrix, edit correlations of its filled result
 #' V_gaps <- V
 #' V_gaps[1, 3] <- V_gaps[3, 1] <- NA
 #' cors <- stats::cov2cor(fill_missing(V_gaps, fill = fill_mean(), type = "V"))
 #' cors[1, 3] <- cors[3, 1] <- 0.2
-#' bend(V_gaps, fill = fill_value(cors), type = "V")
+#' bend(V_gaps, method_jorjani(), fill = fill_value(cors), type = "V")
 #'
 #' @export
 fill_value <- function(value = 0) {

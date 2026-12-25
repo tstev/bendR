@@ -129,7 +129,7 @@ itself, not of its correlation matrix.
 library(ggplot2)
 
 # The input and the result
-fit <- bend(RG, type = "R")
+fit <- bend(RG, method_jorjani(), type = "R")
 autoplot(fit)
 
 # Another type, here the changes against the standard errors

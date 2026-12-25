@@ -46,7 +46,7 @@ weights_half <- function() {
   new_weight_method(init = \() 0.5)
 }
 
-bend(V, weights = weights_half())
+bend(V, method_jorjani(), weights = weights_half())
 
 # A custom `update()` computes the next matrix itself; see
 # vignette("extending-bendR") for an example

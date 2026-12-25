@@ -46,7 +46,7 @@ test_that("write_matrix() chooses 6 digits when none are given", {
 
 test_that("write_matrix() warns when rounding undoes the bend", {
   file <- withr::local_tempfile()
-  fit <- bend(V, control = no_trace)
+  fit <- bend(V, method_jorjani(), control = no_trace)
 
   expect_snapshot(write_matrix(fit, file, digits = 4))
   expect_warning(

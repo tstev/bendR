@@ -71,18 +71,19 @@ variance that isn't positive, the correlations of that trait are \code{NA}.
 }
 
 \examples{
-fit <- bend(RG, type = "R")
+fit <- bend(RG, method_jorjani(), type = "R")
 
 # The correlations that changed most
 changes <- tidy(fit)
 head(changes[order(-abs(changes$change)), ])
 
 # The variances of a covariance matrix
-tidy(bend(V), type = "variances")
+tidy(bend(V, method_jorjani()), type = "variances")
 
 # The bent correlation of two traits in every bend
 sens <- bend_sensitivity(
   RG,
+  method = method_jorjani(),
   weights = list(none = weights_none(), se = weights_hadamard(se = RG_SE)),
   type = "R"
 )

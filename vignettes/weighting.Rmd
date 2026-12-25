@@ -49,8 +49,13 @@ ratios between standard errors matter, so one value that is far off changes
 all the others. And small multipliers make bending slow:
 
 ```{r iterations}
-fit_none <- bend(RG, type = "R")
-fit_se <- bend(RG, weights = weights_hadamard(se = RG_SE), type = "R")
+fit_none <- bend(RG, method_jorjani(), type = "R")
+fit_se <- bend(
+  RG,
+  method = method_jorjani(),
+  weights = weights_hadamard(se = RG_SE),
+  type = "R"
+)
 c(unweighted = fit_none$iterations, weighted = fit_se$iterations)
 ```
 
@@ -89,6 +94,7 @@ either):
 ```{r outlier-bend}
 fit_out <- bend(
   RG,
+  method = method_jorjani(),
   weights = weights_hadamard(se = se),
   type = "R",
   control = bend_control(max_iter = 1000)
@@ -104,7 +110,12 @@ Suppose the estimate comes from very little data, and cap its standard error
 just above the largest of the others:
 
 ```{r outlier-cap}
-fit_cap <- bend(RG, weights = weights_hadamard(se = pmin(se, 0.3)), type = "R")
+fit_cap <- bend(
+  RG,
+  method = method_jorjani(),
+  weights = weights_hadamard(se = pmin(se, 0.3)),
+  type = "R"
+)
 fit_cap$iterations
 ```
 
@@ -131,10 +142,16 @@ with those of 0 floored at 0.005:
 
 ```{r zeros-bend}
 fits <- list(
-  unweighted = bend(RP, type = "R"),
-  published = bend(RP, weights = weights_hadamard(se = RP_SE), type = "R"),
+  unweighted = bend(RP, method_jorjani(), type = "R"),
+  published = bend(
+    RP,
+    method = method_jorjani(),
+    weights = weights_hadamard(se = RP_SE),
+    type = "R"
+  ),
   floored = bend(
     RP,
+    method = method_jorjani(),
     weights = weights_hadamard(se = pmax(RP_SE, 0.005)),
     type = "R"
   )
@@ -169,6 +186,7 @@ once for each choice and shows how much each correlation depends on them:
 ```{r sensitivity}
 bend_sensitivity(
   RP,
+  method = method_jorjani(),
   weights = list(
     floored = weights_hadamard(se = pmax(RP_SE, 0.005)),
     published = weights_hadamard(se = RP_SE),

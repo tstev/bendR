@@ -38,7 +38,7 @@
 #' filled <- fill_missing(RG_gaps, fill = fill_mean(groups = groups))
 #' filled["MAS", "MY305"]
 #'
-#' bend(RG_gaps, fill = fill_mean(groups = groups))
+#' bend(RG_gaps, method_jorjani(), fill = fill_mean(groups = groups))
 #'
 #' @export
 fill_mean <- function(groups = NULL) {

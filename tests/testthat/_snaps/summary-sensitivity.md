@@ -16,7 +16,8 @@
 # print() of the comparison shows the bends and marks the best
 
     Code
-      sens <- bend_sensitivity(RG, weights = two_se_weights(), type = "R")
+      sens <- bend_sensitivity(RG, method_jorjani(), weights = two_se_weights(),
+      type = "R")
       summary(sens, se = RG_SE)
     Output
       <summary.bend_sensitivity> 14x14 correlation matrix
@@ -30,7 +31,8 @@
         2 se       32.7%    0.536    1.41*     15    4.14* 11,200,000 
       # `plot(bend = )` draws one of the bends
     Code
-      print(summary(bend_sensitivity(V, weights = two_weights(), control = few)), n = 1)
+      print(summary(bend_sensitivity(V, method_jorjani(), weights = two_weights(),
+      control = few)), n = 1)
     Output
       <summary.bend_sensitivity> 5x5 (co)variance matrix
       x 1 of 2 bends didn't converge

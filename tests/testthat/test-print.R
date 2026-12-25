@@ -3,6 +3,7 @@ test_that("print() summarises the result", {
   unchanged <- suppressWarnings(
     bend(
       V,
+      method = method_jorjani(),
       weights = weights_hadamard(multipliers = W * 0, scale = FALSE),
       control = no_trace
     )
@@ -17,14 +18,23 @@ test_that("print() summarises the result", {
 
   expect_snapshot({
     print(
-      bend(V, weights = weights_hadamard(n = W), control = no_trace),
+      bend(
+        V,
+        method_jorjani(),
+        weights = weights_hadamard(n = W),
+        control = no_trace
+      ),
       digits = 3
     )
-    print(bend(V, control = bend_control(trace = TRUE)), digits = 3)
+    print(
+      bend(V, method_jorjani(), control = bend_control(trace = TRUE)),
+      digits = 3
+    )
     print(unchanged, digits = 3)
     print(
       bend(
         V,
+        method = method_jorjani(),
         weights = weights_hadamard(multipliers = one_fixed),
         control = no_trace
       ),
@@ -32,11 +42,20 @@ test_that("print() summarises the result", {
     )
     print(ill_conditioned, digits = 3)
     print(
-      bend(V, control = bend_control(max_correlation = 0.8, trace = FALSE)),
+      bend(
+        V,
+        method_jorjani(),
+        control = bend_control(max_correlation = 0.8, trace = FALSE)
+      ),
       digits = 3
     )
     print(
-      bend(with_gaps(V), fill = fill_trio(), control = no_trace),
+      bend(
+        with_gaps(V),
+        method_jorjani(),
+        fill = fill_trio(),
+        control = no_trace
+      ),
       digits = 3
     )
     print(
@@ -48,7 +67,7 @@ test_that("print() summarises the result", {
       digits = 3
     )
     # wider than the console, and a correlation matrix has no variances
-    print(bend(RG, type = "R", control = no_trace))
+    print(bend(RG, method_jorjani(), type = "R", control = no_trace))
   })
 })
 
@@ -82,8 +101,8 @@ test_that("the rounding is labelled in the singular and the plural", {
 })
 
 test_that("print() returns its input invisibly", {
-  fit <- bend(V, control = no_trace)
-  sens <- bend_sensitivity(V, weights = two_weights())
+  fit <- bend(V, method_jorjani(), control = no_trace)
+  sens <- bend_sensitivity(V, method_jorjani(), weights = two_weights())
   objects <- list(
     fit,
     summary(fit),
@@ -117,7 +136,7 @@ test_that("the functions in the footers link to their help pages", {
   }
 
   expect_equal(
-    topics(bend(RG, type = "R", control = no_trace)),
+    topics(bend(RG, method_jorjani(), type = "R", control = no_trace)),
     c("bend", "summary.bend", "autoplot.bend")
   )
   expect_equal(topics(method_jorjani()), "bend")

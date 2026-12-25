@@ -1,6 +1,11 @@
 test_that("weighted bending iterates and moves reliable elements less", {
-  weighted <- bend(V, weights = weights_hadamard(n = W), control = no_trace)
-  unweighted <- bend(V, control = no_trace)
+  weighted <- bend(
+    V,
+    method_jorjani(),
+    weights = weights_hadamard(n = W),
+    control = no_trace
+  )
+  unweighted <- bend(V, method_jorjani(), control = no_trace)
 
   expect_gt(weighted$iterations, 1L)
   expect_true(weighted$converged)
@@ -39,21 +44,36 @@ test_that("weights_hadamard() converts and scales weights", {
   # multipliers give the same bending as the counts they come from
   from_multipliers <- weights_hadamard(multipliers = 1 / W)
   expect_equal(
-    bend(V, weights = from_multipliers, control = no_trace)$result,
-    bend(V, weights = weights_hadamard(n = W), control = no_trace)$result
+    bend(
+      V,
+      method_jorjani(),
+      weights = from_multipliers,
+      control = no_trace
+    )$result,
+    bend(
+      V,
+      method_jorjani(),
+      weights = weights_hadamard(n = W),
+      control = no_trace
+    )$result
   )
 })
 
 test_that("the diagonal of n is only needed for covariance matrices", {
   n <- matrix(100, nrow(RG), ncol(RG))
   diag(n) <- 0
-  fit <- bend(RG, weights = weights_hadamard(n = n), control = no_trace)
+  fit <- bend(
+    RG,
+    method_jorjani(),
+    weights = weights_hadamard(n = n),
+    control = no_trace
+  )
   expect_true(fit$converged)
 
   n_v <- W
   diag(n_v) <- 0
   expect_snapshot(
-    bend(V, weights = weights_hadamard(n = n_v), type = "V"),
+    bend(V, method_jorjani(), weights = weights_hadamard(n = n_v), type = "V"),
     error = TRUE
   )
 })
@@ -71,7 +91,12 @@ test_that("filled elements get the fill multiplier", {
   expect_all_equal(w$init(V, "V", missing)[missing], 0.5)
 
   fixed <- weights_hadamard(n = n, fill_multiplier = 0)
-  fit <- bend(with_gaps(V), weights = fixed, fill = fill_zero())
+  fit <- bend(
+    with_gaps(V),
+    method_jorjani(),
+    weights = fixed,
+    fill = fill_zero()
+  )
   expect_equal(fit$result[1, 3], 0)
 })
 
@@ -80,9 +105,15 @@ test_that("the filled elements are matched to the weights by name", {
   shuffled <- rev(rownames(RG))
   se <- with_gaps(RG_SE, cbind(1, 4))[shuffled, shuffled]
 
-  fit <- bend(gaps, weights = weights_hadamard(se = se), fill = fill_zero())
+  fit <- bend(
+    gaps,
+    method_jorjani(),
+    weights = weights_hadamard(se = se),
+    fill = fill_zero()
+  )
   same <- bend(
     gaps,
+    method = method_jorjani(),
     weights = weights_hadamard(se = with_gaps(RG_SE, cbind(1, 4))),
     fill = fill_zero()
   )
@@ -93,6 +124,7 @@ test_that("weights can only be missing at the filled elements", {
   expect_snapshot(error = TRUE, {
     bend(
       with_gaps(V),
+      method = method_jorjani(),
       weights = weights_hadamard(n = with_gaps(W, cbind(2, 5))),
       fill = fill_zero()
     )
@@ -105,9 +137,9 @@ test_that("weights_hadamard() checks its input", {
     weights_hadamard(multipliers = W, n = W)
     weights_hadamard(n = -W)
     weights_hadamard(n = W, fill_multiplier = 2)
-    bend(V, weights = weights_hadamard(n = W * 0))
+    bend(V, method_jorjani(), weights = weights_hadamard(n = W * 0))
     weights_hadamard(n = W, scale = "yes")
-    bend(V, weights = weights_hadamard(n = W[1:2, 1:2]))
-    bend(V, weights = weights_hadamard(multipliers = W * 0))
+    bend(V, method_jorjani(), weights = weights_hadamard(n = W[1:2, 1:2]))
+    bend(V, method_jorjani(), weights = weights_hadamard(multipliers = W * 0))
   })
 })

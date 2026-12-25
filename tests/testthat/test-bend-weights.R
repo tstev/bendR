@@ -7,7 +7,7 @@ test_that("user-supplied functions are checked when weight methods are created",
 
 test_that("custom weight methods work with the default and a custom update", {
   halfway <- new_weight_method(init = \() 0.5)
-  fit <- bend(V, weights = halfway, control = no_trace)
+  fit <- bend(V, method_jorjani(), weights = halfway, control = no_trace)
   expect_true(fit$converged)
   expect_gt(fit$iterations, 1L)
 
@@ -15,7 +15,10 @@ test_that("custom weight methods work with the default and a custom update", {
     init = \() 0.5,
     update = \(mat, target, state) mat - (mat - target) * state
   )
-  expect_equal(bend(V, weights = same, control = no_trace)$result, fit$result)
+  expect_equal(
+    bend(V, method_jorjani(), weights = same, control = no_trace)$result,
+    fit$result
+  )
 })
 
 test_that("init() of a weight method is told which elements were filled", {
@@ -27,11 +30,17 @@ test_that("init() of a weight method is told which elements were filled", {
     }
   )
 
-  bend(V, weights = spy, control = no_trace)
+  bend(V, method_jorjani(), weights = spy, control = no_trace)
   expect_equal(seen, is.na(V))
 
   gaps <- with_gaps(V)
-  bend(gaps, weights = spy, fill = fill_zero(), control = no_trace)
+  bend(
+    gaps,
+    method_jorjani(),
+    weights = spy,
+    fill = fill_zero(),
+    control = no_trace
+  )
   expect_equal(seen, is.na(gaps))
 })
 

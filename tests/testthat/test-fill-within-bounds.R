@@ -38,9 +38,14 @@ test_that("fill_within_bounds() checks its fill method and what it returns", {
   expect_snapshot(error = TRUE, {
     fill_within_bounds("mean")
     fill_within_bounds(fill_none())
-    bend(with_gaps(V), fill = fill_within_bounds(fill_returning(\(mat) mat)))
     bend(
       with_gaps(V),
+      method_jorjani(),
+      fill = fill_within_bounds(fill_returning(\(mat) mat))
+    )
+    bend(
+      with_gaps(V),
+      method = method_jorjani(),
       fill = fill_within_bounds(fill_returning(\(mat) stop("Not today.")))
     )
   })

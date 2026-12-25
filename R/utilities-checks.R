@@ -355,6 +355,22 @@ check_inherits <- function(
   rlang::stop_input_type(x, what, arg = arg, call = call)
 }
 
+# `bend()` has no default method, so the error says which ones there are. They
+# are the exported `method_*()` functions, so a new one is listed by itself.
+abort_no_method <- function(call = rlang::caller_env()) {
+  methods <- grep("^method_", getNamespaceExports("bendR"), value = TRUE)
+  methods <- sort(methods, method = "radix")
+  links <- vapply(methods, fn_link, character(1))
+  cli::cli_abort(
+    c(
+      "{.arg method} must be supplied.",
+      "i" = "Choose {.or {links}}.",
+      "i" = "{.code vignette(\"bendR\")} compares them."
+    ),
+    call = call
+  )
+}
+
 # check that `x` is a function that `bend()` can call: it has the `required`
 # arguments (or `...`), and it doesn't require arguments other than
 # `required` and `optional`

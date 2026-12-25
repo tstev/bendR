@@ -1,6 +1,6 @@
 test_that("autoplot() shows the widest ranges of bend_sensitivity() first", {
   skip_if_not_installed("ggplot2")
-  sens <- bend_sensitivity(V, weights = two_weights())
+  sens <- bend_sensitivity(V, method_jorjani(), weights = two_weights())
   p <- ggplot2::autoplot(sens, n = 3)
 
   range <- sort(sens$range$all[upper.tri(V)], decreasing = TRUE)
@@ -24,6 +24,7 @@ test_that("autoplot() has no input marker for a filled correlation", {
   skip_if_not_installed("ggplot2")
   sens <- bend_sensitivity(
     with_gaps(RG, cbind(1, 4)),
+    method = method_jorjani(),
     fill = trio_places(),
     type = "R"
   )
@@ -38,7 +39,12 @@ test_that("autoplot() has no input marker for a filled correlation", {
 
 test_that("autoplot() with `bend` draws one of the bends", {
   skip_if_not_installed("ggplot2")
-  sens <- bend_sensitivity(RG, weights = two_se_weights(), type = "R")
+  sens <- bend_sensitivity(
+    RG,
+    method_jorjani(),
+    weights = two_se_weights(),
+    type = "R"
+  )
   p <- ggplot2::autoplot(sens, bend = 2, type = "se", se = RG_SE)
   alone <- ggplot2::autoplot(sens$results[[2]], type = "se", se = RG_SE)
   expect_equal(p$data, alone$data)
@@ -47,7 +53,7 @@ test_that("autoplot() with `bend` draws one of the bends", {
 
 test_that("autoplot() of bend_sensitivity() checks its arguments", {
   skip_if_not_installed("ggplot2")
-  sens <- bend_sensitivity(V, weights = two_weights())
+  sens <- bend_sensitivity(V, method_jorjani(), weights = two_weights())
   one_trait <- bend_sensitivity(
     matrix(-1),
     method = list(method_jorjani(), method_jorjani(eps = 1)),
@@ -68,7 +74,7 @@ test_that("autoplot() of bend_sensitivity() checks its arguments", {
 test_that("plot() draws the ranges and returns its input invisibly", {
   skip_if_not_installed("ggplot2")
   withr::local_pdf(NULL)
-  sens <- bend_sensitivity(V, weights = two_weights())
+  sens <- bend_sensitivity(V, method_jorjani(), weights = two_weights())
   expect_identical(expect_invisible(plot(sens)), sens)
   expect_identical(expect_invisible(plot(sens, bend = 2)), sens)
 })

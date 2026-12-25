@@ -1,6 +1,6 @@
 test_that("autoplot() shows a covariance matrix on the correlation scale", {
   skip_if_not_installed("ggplot2")
-  fit <- bend(V)
+  fit <- bend(V, method_jorjani())
   p <- ggplot2::autoplot(fit, type = "result")
   expected <- stats::cov2cor(fit$result)
   expect_equal(p$data$value, expected[lower.tri(expected)])
@@ -8,7 +8,7 @@ test_that("autoplot() shows a covariance matrix on the correlation scale", {
 
 test_that("autoplot() draws the lower triangle without the diagonal", {
   skip_if_not_installed("ggplot2")
-  p <- ggplot2::autoplot(bend(V), type = "input")
+  p <- ggplot2::autoplot(bend(V, method_jorjani()), type = "input")
   tiles <- ggplot2::get_layer_data(p)
   expect_equal(nrow(tiles), 5 * 4 / 2)
   expect_all_true(as.integer(p$data$row) > as.integer(p$data$col))
@@ -19,7 +19,7 @@ test_that("autoplot() shows the change from the input, without filled elements",
   mat <- RG
   mat["MAS", "MY305"] <- mat["MY305", "MAS"] <- NA
   fit <- suppressMessages(
-    bend(mat, fill = fill_mean(), type = "R"),
+    bend(mat, method_jorjani(), fill = fill_mean(), type = "R"),
     classes = "bendR_message_filled"
   )
   p <- ggplot2::autoplot(fit, type = "difference")
@@ -29,7 +29,7 @@ test_that("autoplot() shows the change from the input, without filled elements",
 
 test_that("autoplot() shows the input and the result in two facets", {
   skip_if_not_installed("ggplot2")
-  fit <- bend(V)
+  fit <- bend(V, method_jorjani())
   p <- ggplot2::autoplot(fit)
   tiles <- ggplot2::get_layer_data(p)
   expect_equal(nlevels(tiles$PANEL), 2)
@@ -48,7 +48,7 @@ test_that("autoplot() outlines missing elements and correlations outside [-1, 1]
   mat[4, 2] <- mat[2, 4] <- NA
   mat[5, 1] <- mat[1, 5] <- 103
   fit <- suppressMessages(
-    bend(mat, fill = fill_mean()),
+    bend(mat, method_jorjani(), fill = fill_mean()),
     classes = "bendR_message_filled"
   )
   p <- ggplot2::autoplot(fit, type = "input")
@@ -62,7 +62,7 @@ test_that("autoplot() keeps the order of the traits when elements are missing", 
   # the second trait has one tile in its row, that of the missing element
   mat <- V
   mat[1, 2] <- mat[2, 1] <- NA
-  fit <- bend(mat, fill = fill_mean())
+  fit <- bend(mat, method_jorjani(), fill = fill_mean())
   p <- ggplot2::autoplot(fit, type = "input")
   y_axis <- ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y
   expect_equal(y_axis$get_labels(), c("5", "4", "3", "2"))
@@ -70,8 +70,11 @@ test_that("autoplot() keeps the order of the traits when elements are missing", 
 
 test_that("autoplot() prints values in the tiles of at most 12 traits", {
   skip_if_not_installed("ggplot2")
-  small <- ggplot2::autoplot(bend(V), type = "result")
-  large <- ggplot2::autoplot(bend(RG, type = "R"), type = "result")
+  small <- ggplot2::autoplot(bend(V, method_jorjani()), type = "result")
+  large <- ggplot2::autoplot(
+    bend(RG, method_jorjani(), type = "R"),
+    type = "result"
+  )
   expect_equal(ggplot2::get_layer_data(small, 2)$label[1], "0.87")
   expect_length(large$layers, 1)
 })
@@ -85,7 +88,7 @@ test_that("text_colour() picks the text colour with the higher contrast", {
 
 test_that("autoplot() shows the eigenvalues before and after bending", {
   skip_if_not_installed("ggplot2")
-  fit <- bend(V)
+  fit <- bend(V, method_jorjani())
   p <- ggplot2::autoplot(fit, type = "eigen")
   points <- ggplot2::get_layer_data(p, 3)
   expect_equal(nrow(points), 2 * 5)
@@ -97,7 +100,7 @@ test_that("autoplot() shows the eigenvalues before and after bending", {
 
 test_that("autoplot() shows the changes against the standard errors", {
   skip_if_not_installed("ggplot2")
-  fit <- bend(RG, type = "R", control = no_trace)
+  fit <- bend(RG, method_jorjani(), type = "R", control = no_trace)
   p <- ggplot2::autoplot(fit, type = "se", se = RG_SE)
   u <- upper.tri(RG)
   expect_equal(p$data$se, RG_SE[u])
@@ -122,7 +125,7 @@ test_that("autoplot() shows the changes against the standard errors", {
 
 test_that("autoplot() standardises (co)variances and their standard errors", {
   skip_if_not_installed("ggplot2")
-  fit <- bend(V, control = no_trace)
+  fit <- bend(V, method_jorjani(), control = no_trace)
   p <- ggplot2::autoplot(fit, type = "se", se = matrix(2, 5, 5))
   size <- sqrt(outer(diag(V), diag(V)))
   u <- upper.tri(V, diag = TRUE)
@@ -133,14 +136,20 @@ test_that("autoplot() standardises (co)variances and their standard errors", {
 
 test_that("autoplot() leaves the filled elements out of the changes", {
   skip_if_not_installed("ggplot2")
-  fit <- bend(with_gaps(RG), fill = fill_zero(), type = "R", control = no_trace)
+  fit <- bend(
+    with_gaps(RG),
+    method_jorjani(),
+    fill = fill_zero(),
+    type = "R",
+    control = no_trace
+  )
   p <- ggplot2::autoplot(fit, type = "se", se = RG_SE)
   expect_equal(nrow(p$data), sum(!fit$missing & upper.tri(RG)))
 })
 
 test_that("autoplot() shows the standard errors when nothing changed", {
   skip_if_not_installed("ggplot2")
-  fit <- bend(pd_cov_matrix(), type = "V", control = no_trace)
+  fit <- bend(pd_cov_matrix(), method_jorjani(), type = "V", control = no_trace)
   n <- nrow(fit$result)
   p <- ggplot2::autoplot(fit, type = "se", se = matrix(0.1, n, n))
   expect_all_equal(as.character(p$data$group), "Within 2 SE")
@@ -153,7 +162,7 @@ test_that("autoplot() shows the changes in the variances, the largest first", {
   withr::local_pdf(NULL)
   mat <- diag(c(10, 20, 30, 40))
   dimnames(mat) <- list(letters[1:4], letters[1:4])
-  fit <- bend(mat, type = "V", control = no_trace)
+  fit <- bend(mat, method_jorjani(), type = "V", control = no_trace)
   # the methods of bendR don't lower a variance, but others can
   diag(fit$result) <- c(12, 20, 27, 44)
   p <- ggplot2::autoplot(fit, type = "variances")
@@ -180,7 +189,10 @@ test_that("autoplot() has no bar for a variance that wasn't positive", {
   skip_if_not_installed("ggplot2")
   mat <- V
   mat[1, 1] <- -5
-  p <- ggplot2::autoplot(bend(mat, control = no_trace), type = "variances")
+  p <- ggplot2::autoplot(
+    bend(mat, method_jorjani(), control = no_trace),
+    type = "variances"
+  )
   expect_equal(nrow(ggplot2::get_layer_data(p, 1)), 4)
   top <- p$data[nrow(p$data), ]
   expect_equal(as.character(top$trait), "1")
@@ -190,7 +202,7 @@ test_that("autoplot() has no bar for a variance that wasn't positive", {
 test_that("autoplot() prints the variances of at most 30 traits", {
   skip_if_not_installed("ggplot2")
   layers <- function(n) {
-    fit <- bend(diag(n), type = "V", control = no_trace)
+    fit <- bend(diag(n), method_jorjani(), type = "V", control = no_trace)
     length(ggplot2::autoplot(fit, type = "variances")$layers)
   }
   expect_equal(layers(30) - layers(31), 1)
@@ -198,10 +210,10 @@ test_that("autoplot() prints the variances of at most 30 traits", {
 
 test_that("autoplot() checks its arguments and the variances", {
   skip_if_not_installed("ggplot2")
-  fit <- bend(V)
+  fit <- bend(V, method_jorjani())
   mat <- V
   mat[1, 1] <- -5
-  negative <- bend(mat)
+  negative <- bend(mat, method_jorjani())
   expect_snapshot(error = TRUE, cnd_class = TRUE, {
     ggplot2::autoplot(fit, type = "trace")
     ggplot2::autoplot(negative)
@@ -209,7 +221,10 @@ test_that("autoplot() checks its arguments and the variances", {
     ggplot2::autoplot(fit, type = "se", se = matrix(0, 5, 5))
     ggplot2::autoplot(fit, type = "se", se = matrix(1, 2, 2))
     ggplot2::autoplot(fit, type = "eigen", se = matrix(1, 5, 5))
-    ggplot2::autoplot(bend(RG, type = "R"), type = "variances")
+    ggplot2::autoplot(
+      bend(RG, method_jorjani(), type = "R"),
+      type = "variances"
+    )
   })
   expect_error(
     ggplot2::autoplot(fit, "result", NULL, 1),
@@ -220,6 +235,6 @@ test_that("autoplot() checks its arguments and the variances", {
 test_that("plot() draws the plot and returns its input invisibly", {
   skip_if_not_installed("ggplot2")
   withr::local_pdf(NULL)
-  fit <- bend(V)
+  fit <- bend(V, method_jorjani())
   expect_identical(expect_invisible(plot(fit, type = "eigen")), fit)
 })

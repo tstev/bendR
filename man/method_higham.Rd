@@ -139,7 +139,7 @@ fit$iterations
 
 # Higham's method changes the matrix less than Jorjani's
 summary(fit)$distance
-summary(bend(RG))$distance
+summary(bend(RG, method_jorjani()))$distance
 
 # A covariance matrix keeps its variances
 fit <- bend(V, method = method_higham())

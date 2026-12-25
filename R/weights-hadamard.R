@@ -99,18 +99,22 @@
 #' @family weight methods
 #'
 #' @examples
-#' bend(V, weights = weights_hadamard(n = W))
+#' bend(V, method_jorjani(), weights = weights_hadamard(n = W))
 #'
 #' # The same bending: 1 / W scaled to a maximum of 1
-#' bend(V, weights = weights_hadamard(multipliers = 1 / W))
+#' bend(V, method_jorjani(), weights = weights_hadamard(multipliers = 1 / W))
 #'
 #' # Cap an outlying standard error at a plausible maximum
 #' se <- RG_SE
 #' se["MAS", "MY305"] <- se["MY305", "MAS"] <- 24.1
-#' bend(RG, weights = weights_hadamard(se = pmin(se, 0.3)))
+#' bend(RG, method_jorjani(), weights = weights_hadamard(se = pmin(se, 0.3)))
 #'
 #' # Standard errors of 0 from rounding to two decimals: floor them at 0.005
-#' bend(RP, weights = weights_hadamard(se = pmax(RP_SE, 0.005)))
+#' bend(
+#'   RP,
+#'   method = method_jorjani(),
+#'   weights = weights_hadamard(se = pmax(RP_SE, 0.005))
+#' )
 #'
 #' # A missing correlation has no standard error. It is filled, and moves
 #' # fully to the target
@@ -119,7 +123,7 @@
 #' RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
 #' RG_SE_gaps["MAS", "MY305"] <- RG_SE_gaps["MY305", "MAS"] <- NA
 #' weights <- weights_hadamard(se = RG_SE_gaps)
-#' bend(RG_gaps, weights = weights, fill = fill_mean())
+#' bend(RG_gaps, method_jorjani(), weights = weights, fill = fill_mean())
 #'
 #' @export
 weights_hadamard <- function(

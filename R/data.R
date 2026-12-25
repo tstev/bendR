@@ -63,7 +63,12 @@ NULL
 #' ren_traits[, c("trait", "name", "heritability")]
 #'
 #' # Weighted bending moves the less precise correlations of `CI` the most
-#' fit <- bend(RG, weights = weights_hadamard(se = RG_SE), type = "R")
+#' fit <- bend(
+#'   RG,
+#'   method = method_jorjani(),
+#'   weights = weights_hadamard(se = RG_SE),
+#'   type = "R"
+#' )
 #' fit$iterations
 #' round(as.matrix(fit)["CI", ] - RG["CI", ], 2)
 #'

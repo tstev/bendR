@@ -41,6 +41,7 @@
 #'
 #' sens <- bend_sensitivity(
 #'   RG,
+#'   method = method_jorjani(),
 #'   weights = list(none = weights_none(), se = weights_hadamard(se = RG_SE)),
 #'   type = "R"
 #' )

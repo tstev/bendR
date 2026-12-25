@@ -1,7 +1,7 @@
 # the diagonal of n is only needed for covariance matrices
 
     Code
-      bend(V, weights = weights_hadamard(n = n_v), type = "V")
+      bend(V, method_jorjani(), weights = weights_hadamard(n = n_v), type = "V")
     Condition
       Error in `weights_hadamard()`:
       ! Can't set up the weights.
@@ -11,8 +11,8 @@
 # weights can only be missing at the filled elements
 
     Code
-      bend(with_gaps(V), weights = weights_hadamard(n = with_gaps(W, cbind(2, 5))),
-      fill = fill_zero())
+      bend(with_gaps(V), method = method_jorjani(), weights = weights_hadamard(n = with_gaps(
+        W, cbind(2, 5))), fill = fill_zero())
     Condition
       Error in `weights_hadamard()`:
       ! Can't set up the weights.
@@ -44,7 +44,7 @@
       Error in `weights_hadamard()`:
       ! `fill_multiplier` must be a number between 0 and 1, not the number 2.
     Code
-      bend(V, weights = weights_hadamard(n = W * 0))
+      bend(V, method_jorjani(), weights = weights_hadamard(n = W * 0))
     Condition
       Error in `weights_hadamard()`:
       ! Can't set up the weights.
@@ -56,7 +56,7 @@
       Error in `weights_hadamard()`:
       ! `scale` must be `TRUE` or `FALSE`, not the string "yes".
     Code
-      bend(V, weights = weights_hadamard(n = W[1:2, 1:2]))
+      bend(V, method_jorjani(), weights = weights_hadamard(n = W[1:2, 1:2]))
     Condition
       Error in `weights_hadamard()`:
       ! Can't set up the weights.
@@ -65,7 +65,7 @@
       i `n` is a 2x2 matrix.
       x `mat` is a 5x5 matrix.
     Code
-      bend(V, weights = weights_hadamard(multipliers = W * 0))
+      bend(V, method_jorjani(), weights = weights_hadamard(multipliers = W * 0))
     Condition
       Error in `weights_hadamard()`:
       ! Can't set up the weights.

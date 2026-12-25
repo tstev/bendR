@@ -1,5 +1,10 @@
 test_that("summary() has the changes of each bend of bend_sensitivity()", {
-  sens <- bend_sensitivity(RG, weights = two_se_weights(), type = "R")
+  sens <- bend_sensitivity(
+    RG,
+    method_jorjani(),
+    weights = two_se_weights(),
+    type = "R"
+  )
   bends <- summary(sens, se = RG_SE)$bends
   second <- summary(sens$results[[2]], se = RG_SE)
 
@@ -18,7 +23,7 @@ test_that("summary() has the changes of each bend of bend_sensitivity()", {
 })
 
 test_that("summary() compares the bends of a (co)variance matrix", {
-  sens <- bend_sensitivity(V, weights = two_weights())
+  sens <- bend_sensitivity(V, method_jorjani(), weights = two_weights())
   bends <- summary(sens)$bends
   first <- summary(sens$results[[1]])
   expect_equal(bends$max_change[1], first$correlation$max_change)
@@ -30,7 +35,11 @@ test_that("summary() compares the bends of a (co)variance matrix", {
   # no correlations or percentages for a variance that isn't positive
   mat <- V
   mat[1, 1] <- -5
-  negative <- summary(bend_sensitivity(mat, weights = two_weights()))$bends
+  negative <- summary(bend_sensitivity(
+    mat,
+    method_jorjani(),
+    weights = two_weights()
+  ))$bends
   expect_all_true(is.na(negative$max_change))
   expect_all_true(is.na(negative$max_variance_change))
 })
@@ -55,7 +64,7 @@ test_that("best_bends() marks the lowest printed value that converged", {
 })
 
 test_that("summary() of bend_sensitivity() checks its arguments", {
-  sens <- bend_sensitivity(V, weights = two_weights())
+  sens <- bend_sensitivity(V, method_jorjani(), weights = two_weights())
   expect_snapshot(error = TRUE, cnd_class = TRUE, {
     summary(sens, se = matrix(1, 2, 2))
     print(summary(sens), n = "all")
@@ -66,11 +75,21 @@ test_that("print() of the comparison shows the bends and marks the best", {
   withr::local_options(width = 80)
   few <- bend_control(max_iter = 20)
   expect_snapshot({
-    sens <- bend_sensitivity(RG, weights = two_se_weights(), type = "R")
+    sens <- bend_sensitivity(
+      RG,
+      method_jorjani(),
+      weights = two_se_weights(),
+      type = "R"
+    )
     summary(sens, se = RG_SE)
     # with a bend that didn't converge, and one row
     print(
-      summary(bend_sensitivity(V, weights = two_weights(), control = few)),
+      summary(bend_sensitivity(
+        V,
+        method_jorjani(),
+        weights = two_weights(),
+        control = few
+      )),
       n = 1
     )
     # with a constant fill method

@@ -1,5 +1,10 @@
 test_that("summary() compares the result to the input", {
-  fit <- bend(V, weights = weights_hadamard(n = W), control = no_trace)
+  fit <- bend(
+    V,
+    method_jorjani(),
+    weights = weights_hadamard(n = W),
+    control = no_trace
+  )
   s <- summary(fit)
 
   expect_s3_class(s, "summary.bend")
@@ -44,23 +49,28 @@ test_that("summary() compares the result to the input", {
   # locations use dimnames when present
   named <- V
   dimnames(named) <- list(paste0("t", 1:5), paste0("t", 1:5))
-  s <- summary(bend(named, control = no_trace))
+  s <- summary(bend(named, method_jorjani(), control = no_trace))
   expect_equal(c(s$deviation$row, s$deviation$col), c("t2", "t2"))
   expect_equal(c(s$correlation$row, s$correlation$col), c("t2", "t4"))
   expect_equal(
-    summary(bend(V, control = no_trace))$deviation[c("row", "col")],
+    summary(bend(V, method_jorjani(), control = no_trace))$deviation[c(
+      "row",
+      "col"
+    )],
     list(row = 2L, col = 2L)
   )
 
   # no correlation scale without positive variances
   negative <- V
   diag(negative)[1] <- -1
-  expect_null(summary(bend(negative, control = no_trace))$correlation)
+  expect_null(
+    summary(bend(negative, method_jorjani(), control = no_trace))$correlation
+  )
 })
 
 test_that("summary() leaves out the filled elements", {
   gaps <- with_gaps(V)
-  fit <- bend(gaps, fill = fill_zero())
+  fit <- bend(gaps, method_jorjani(), fill = fill_zero())
   s <- summary(fit)
 
   delta <- fit$result - fit$filled
@@ -79,7 +89,7 @@ test_that("summary() leaves out the filled elements", {
 
 test_that("summary() reports the filled elements as correlations", {
   gaps <- with_gaps(V)
-  fit <- bend(gaps, fill = fill_value(0.5))
+  fit <- bend(gaps, method_jorjani(), fill = fill_value(0.5))
   bounds <- correlation_bounds(cov2cor(gaps))
 
   expect_equal(
@@ -93,11 +103,16 @@ test_that("summary() reports the filled elements as correlations", {
       upper = bounds$upper[1, 3]
     )
   )
-  expect_null(summary(bend(V))$filled)
+  expect_null(summary(bend(V, method_jorjani()))$filled)
 })
 
 test_that("summary() reports the change in the variances", {
-  fit <- bend(V, weights = weights_hadamard(n = W), control = no_trace)
+  fit <- bend(
+    V,
+    method_jorjani(),
+    weights = weights_hadamard(n = W),
+    control = no_trace
+  )
   after <- diag(fit$result)
 
   expect_equal(
@@ -113,7 +128,9 @@ test_that("summary() reports the change in the variances", {
   named <- V
   dimnames(named) <- list(paste0("t", 1:5), paste0("t", 1:5))
   expect_equal(
-    rownames(summary(bend(named, control = no_trace))$variances),
+    rownames(
+      summary(bend(named, method_jorjani(), control = no_trace))$variances
+    ),
     paste0("t", 1:5)
   )
 
@@ -127,7 +144,9 @@ test_that("summary() reports the change in the variances", {
   # nor is there a relative change without positive variances
   negative <- V
   diag(negative)[1] <- -1
-  expect_null(summary(bend(negative, control = no_trace))$variances)
+  expect_null(
+    summary(bend(negative, method_jorjani(), control = no_trace))$variances
+  )
 })
 
 test_that("summary() counts the fixed elements once per pair of traits", {
@@ -135,16 +154,17 @@ test_that("summary() counts the fixed elements once per pair of traits", {
   w[1, 2] <- w[2, 1] <- 0
   fit <- bend(
     V,
+    method = method_jorjani(),
     weights = weights_hadamard(multipliers = w),
     control = no_trace
   )
 
   expect_equal(summary(fit)$fixed, 1L)
-  expect_equal(summary(bend(V, control = no_trace))$fixed, 0L)
+  expect_equal(summary(bend(V, method_jorjani(), control = no_trace))$fixed, 0L)
 })
 
 test_that("summary() compares the changes with the standard errors", {
-  fit <- bend(RG, type = "R", control = no_trace)
+  fit <- bend(RG, method_jorjani(), type = "R", control = no_trace)
   s <- summary(fit, se = RG_SE)$se
 
   positive <- upper.tri(RG) & RG_SE > 0
@@ -164,7 +184,7 @@ test_that("summary() compares the changes with the standard errors", {
 })
 
 test_that("summary() compares (co)variances with their standard errors", {
-  fit <- bend(V, control = no_trace)
+  fit <- bend(V, method_jorjani(), control = no_trace)
   se <- matrix(2, 5, 5)
   se[1, 1] <- 0.1
   s <- summary(fit, se = se)$se
@@ -176,7 +196,7 @@ test_that("summary() compares (co)variances with their standard errors", {
 })
 
 test_that("summary() matches the standard errors by name", {
-  fit <- bend(RG, type = "R", control = no_trace)
+  fit <- bend(RG, method_jorjani(), type = "R", control = no_trace)
   reverse <- rev(rownames(RG))
 
   expect_equal(
@@ -191,7 +211,13 @@ test_that("summary() matches the standard errors by name", {
 
 test_that("summary() ignores standard errors that it doesn't need", {
   gaps <- with_gaps(RG)
-  fit <- bend(gaps, fill = fill_zero(), type = "R", control = no_trace)
+  fit <- bend(
+    gaps,
+    method_jorjani(),
+    fill = fill_zero(),
+    type = "R",
+    control = no_trace
+  )
   expected <- summary(fit, se = RG_SE)$se
   expect_equal(expected$n + expected$n_zero, sum(!is.na(gaps[upper.tri(gaps)])))
 
@@ -214,7 +240,7 @@ test_that("a change of exactly 2 standard errors isn't more than 2", {
 })
 
 test_that("summary() checks the standard errors", {
-  fit <- bend(RG, type = "R", control = no_trace)
+  fit <- bend(RG, method_jorjani(), type = "R", control = no_trace)
   missing <- negative <- renamed <- RG_SE
   missing[1, 2] <- missing[2, 1] <- NA
   negative[1, 2] <- negative[2, 1] <- -0.1
@@ -234,11 +260,17 @@ test_that("print() of summary() describes the changes in standard errors", {
   only_zero <- matrix(0, 14, 14)
 
   expect_snapshot({
-    fit <- bend(RG, type = "R", control = no_trace)
+    fit <- bend(RG, method_jorjani(), type = "R", control = no_trace)
     summary(fit, se = RG_SE)
     # the summary itself is tested above
     print_se(summary(fit, se = only_zero)$se, digits = 3)
-    fit_w <- bend(RG, weights = weighted, type = "R", control = no_trace)
+    fit_w <- bend(
+      RG,
+      method_jorjani(),
+      weights = weighted,
+      type = "R",
+      control = no_trace
+    )
     print_se(summary(fit_w, se = RG_SE)$se, digits = 3)
   })
 })
@@ -250,22 +282,36 @@ test_that("print() of summary() describes the changes", {
   fixed[1, 2] <- fixed[2, 1] <- fixed[1, 3] <- fixed[3, 1] <- 0
 
   expect_snapshot({
-    summary(bend(V, weights = weights_hadamard(n = W), control = no_trace))
+    summary(bend(
+      V,
+      method_jorjani(),
+      weights = weights_hadamard(n = W),
+      control = no_trace
+    ))
     summary(
       bend(
         V,
+        method = method_jorjani(),
         weights = weights_hadamard(multipliers = fixed),
         control = no_trace
       )
     )
     summary(bend(RG, method = method_schaeffer(), control = no_trace))
-    print(summary(bend(named, control = no_trace)), digits = 3)
+    print(
+      summary(bend(named, method_jorjani(), control = no_trace)),
+      digits = 3
+    )
     summary(
-      bend(RG, control = bend_control(max_correlation = 0.8, trace = FALSE))
+      bend(
+        RG,
+        method_jorjani(),
+        control = bend_control(max_correlation = 0.8, trace = FALSE)
+      )
     )
     print(
       summary(bend(
         with_gaps(RG, rbind(c(1, 4), c(2, 9))),
+        method = method_jorjani(),
         fill = fill_trio(),
         control = no_trace
       )),

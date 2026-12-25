@@ -41,11 +41,13 @@ round(eigen(V)$values, 2)
 is_pd(V)
 ```
 
-`bend()` returns a PD matrix close to `V`. It detects that `V` is a
+`bend()` returns a PD matrix close to `V`, with the bend method you give it.
+There is no default method. The first examples use `method_jorjani()`, and
+"Choose a method" compares it with the others. `bend()` detects that `V` is a
 (co)variance matrix, so you don't need to give the `type`:
 
 ```{r unweighted-v}
-fit_v <- bend(V)
+fit_v <- bend(V, method_jorjani())
 fit_v
 ```
 
@@ -63,7 +65,7 @@ Pass it with `weights_hadamard()`:
 
 ```{r weighted-v}
 W
-fit_vw <- bend(V, weights = weights_hadamard(n = W))
+fit_vw <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
 round(as.matrix(fit_vw) - V, 2)
 ```
 
@@ -98,7 +100,7 @@ round(eigen(RG)$values, 3)
 that it is a correlation matrix, so that its diagonal stays 1:
 
 ```{r unweighted}
-fit <- bend(RG, type = "R")
+fit <- bend(RG, method_jorjani(), type = "R")
 summary(fit)
 ```
 
@@ -124,7 +126,12 @@ errors are rounded to 0.00, and those correlations won't change at all;
 the correlations of `CI` without and with weights:
 
 ```{r weighted}
-fit_w <- bend(RG, weights = weights_hadamard(se = RG_SE), type = "R")
+fit_w <- bend(
+  RG,
+  method = method_jorjani(),
+  weights = weights_hadamard(se = RG_SE),
+  type = "R"
+)
 changes <- rbind(
   unweighted = as.matrix(fit)["CI", ] - RG["CI", ],
   weighted = as.matrix(fit_w)["CI", ] - RG["CI", ]
@@ -262,11 +269,20 @@ while the relative change from `RG` only goes from
 
 ## Choose a method
 
-`bend()` uses `method_jorjani()` by default, the published method with a
-floor in the units of the matrix. `method_scaled_clip()` has a floor relative
-to the largest eigenvalue, so the floor follows the scale of the matrix. All
-traits share that floor, so if you have a covariance matrix with very different
-variances, bend its correlation matrix instead, as in
+`bend()` has no default method, because the methods differ in what they
+change and in what they can do:
+
+| Method | Negative and small eigenvalues | Weights | Variances of a covariance matrix |
+|---|---|---|---|
+| `method_jorjani()` | raised to `eps`, in the units of the matrix | yes | can change |
+| `method_scaled_clip()` | raised to `eps` times the largest eigenvalue | yes | can change |
+| `method_schaeffer()` | negative ones replaced by small positive values | rarely converges | can change |
+| `method_higham()` | raised to `eps`, on the correlation scale | no | kept |
+
+The examples so far used `method_jorjani()`. `method_scaled_clip()` has a floor
+that follows the scale of the matrix. All traits share that floor, so if you
+have a covariance matrix with very different variances, bend its correlation
+matrix instead, as in
 `vignette("covariance-or-correlation")`. Here, an `eps` of `2e-3` gives a target
 with a condition number of 500, half of `max_condition`:
 
@@ -287,7 +303,7 @@ Both methods give a condition number below 1000, but here
 `r round(100 * summary(fit_c)$distance[["relative"]])`%. Look at both for
 your own matrix.
 
-The third method, `method_schaeffer()`, works well without weights but
+`method_schaeffer()` works well without weights but
 rarely converges with them, as on `V`:
 
 ```{r schaeffer-weighted}
@@ -302,7 +318,7 @@ fit_sw <- bend(
 `?method_schaeffer` for why. To weight the bending, use `method_jorjani()` or
 `method_scaled_clip()`.
 
-The fourth method, `method_higham()`, finds the nearest correlation matrix
+`method_higham()` finds the nearest correlation matrix
 whose eigenvalues are at least `eps`, nearest in the Frobenius norm. It
 iterates until the matrix no longer changes, not just until it is PD, and
 can't be weighted.
@@ -314,7 +330,7 @@ fit_h$iterations
 
 Unweighted, it changes `RG` by
 `r round(100 * summary(fit_h)$distance[["relative"]], 1)`%, against
-`r round(100 * summary(bend(RG, type = "R"))$distance[["relative"]], 1)`%
+`r round(100 * summary(fit)$distance[["relative"]], 1)`%
 for unweighted `method_jorjani()`. A (co)variance matrix keeps its variances;
 see `?method_higham`.
 
@@ -371,7 +387,7 @@ one. Remove one correlation of `RG` to see how it works:
 RG_gaps <- RG
 RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
 
-fit_filled <- bend(RG_gaps, fill = fill_trio(), type = "R")
+fit_filled <- bend(RG_gaps, method_jorjani(), fill = fill_trio(), type = "R")
 summary(fit_filled)$filled
 ```
 
@@ -398,6 +414,7 @@ of the interval that the known correlations allow:
 ```{r sensitivity-fill}
 sens <- bend_sensitivity(
   RG_gaps,
+  method = method_jorjani(),
   fill = list(
     middle = fill_trio(),
     lower = fill_trio(at = "lower"),
@@ -533,8 +550,9 @@ plot(sens_w, bend = 4, type = "difference")
 
 ## Summary
 
-- `bend()` makes a covariance or correlation matrix PD. Give `type = "R"`
-  for a correlation matrix, and check the change with `summary()`.
+- `bend()` makes a covariance or correlation matrix PD, with the bend method
+  you choose. Give `type = "R"` for a correlation matrix, and check the change
+  with `summary()`.
 - Weight the bending with `weights_hadamard(se = )` or `n = ` so that
   reliable elements change less. Look at the standard errors first; see
   `vignette("weighting")`.

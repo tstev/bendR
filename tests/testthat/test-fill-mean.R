@@ -46,8 +46,8 @@ test_that("fill_mean() checks its groups", {
   expect_snapshot(error = TRUE, {
     fill_mean(groups = list(1, 2))
     fill_mean(groups = c("a", NA))
-    bend(gaps, fill = fill_mean(groups = 1:3))
-    bend(gaps, fill = fill_mean(groups = other_names))
-    bend(all_missing, fill = fill_mean(), type = "R")
+    bend(gaps, method_jorjani(), fill = fill_mean(groups = 1:3))
+    bend(gaps, method_jorjani(), fill = fill_mean(groups = other_names))
+    bend(all_missing, method_jorjani(), fill = fill_mean(), type = "R")
   })
 })

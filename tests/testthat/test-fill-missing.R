@@ -10,7 +10,7 @@ test_that("fill_missing() returns the filled matrix and marks what it filled", {
 test_that("fill_missing() returns the matrix that bend() starts from", {
   gaps <- with_gaps(V)
   filled <- fill_missing(gaps, fill = fill_mean())
-  fit <- bend(gaps, fill = fill_mean(), control = no_trace)
+  fit <- bend(gaps, method_jorjani(), fill = fill_mean(), control = no_trace)
 
   expect_equal(fit$filled, filled, ignore_attr = "missing")
   expect_equal(fit$missing, attr(filled, "missing"))

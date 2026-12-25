@@ -10,10 +10,10 @@ test_that("a list is one bend per entry, and lists are crossed", {
       weights = rep(c("none", "records"), each = 2)
     )
   )
-  expect_equal(sens$results[[1]]$result, bend(V)$result)
+  expect_equal(sens$results[[1]]$result, bend(V, method_jorjani())$result)
   expect_equal(
     sens$results[[3]]$result,
-    bend(V, weights = weights_hadamard(n = W))$result
+    bend(V, method_jorjani(), weights = weights_hadamard(n = W))$result
   )
   expect_equal(sens$bends$iterations[1], 1L)
 })
@@ -22,10 +22,17 @@ test_that("the results are those of bend(), with the fill method", {
   gaps <- with_gaps(RG)
   sens <- bend_sensitivity(
     gaps,
+    method = method_jorjani(),
     fill = list(zero = fill_zero(), mean = fill_mean()),
     type = "R"
   )
-  fit <- bend(gaps, fill = fill_mean(), type = "R", control = no_trace)
+  fit <- bend(
+    gaps,
+    method_jorjani(),
+    fill = fill_mean(),
+    type = "R",
+    control = no_trace
+  )
   second <- sens$results[[2]]
 
   expect_s3_class(second, "bend")
@@ -72,6 +79,7 @@ test_that("the variances of a (co)variance matrix are compared", {
 
   correlations <- bend_sensitivity(
     with_gaps(RG, cbind(1, 4)),
+    method = method_jorjani(),
     fill = trio_places()
   )
   expect_null(correlations$variances)
@@ -88,7 +96,7 @@ test_that("the bends of a 1x1 matrix are compared", {
 test_that("missing elements are filled by each fill method", {
   gaps <- with_gaps(RG, cbind(1, 4))
   bounds <- correlation_bounds(gaps)
-  sens <- bend_sensitivity(gaps, fill = trio_places())
+  sens <- bend_sensitivity(gaps, method_jorjani(), fill = trio_places())
 
   expect_equal(sens$bends$fill, c("middle", "lower", "upper"))
   expect_equal(sens$missing, is.na(gaps))
@@ -103,24 +111,39 @@ test_that("missing elements are filled by each fill method", {
   )
   expect_equal(
     sens$results[[2]]$result,
-    bend(gaps, fill = fill_trio(at = "lower"))$result
+    bend(gaps, method_jorjani(), fill = fill_trio(at = "lower"))$result
   )
 })
 
 test_that("a single fill method is held constant", {
   gaps <- with_gaps(V)
-  sens <- bend_sensitivity(gaps, weights = two_weights(), fill = fill_trio())
+  sens <- bend_sensitivity(
+    gaps,
+    method_jorjani(),
+    weights = two_weights(),
+    fill = fill_trio()
+  )
 
   expect_equal(sens$varied, "weights")
   expect_equal(
     sens$results[[2]]$result,
-    bend(gaps, weights = weights_hadamard(n = W), fill = fill_trio())$result
+    bend(
+      gaps,
+      method_jorjani(),
+      weights = weights_hadamard(n = W),
+      fill = fill_trio()
+    )$result
   )
 })
 
 test_that("fill_mix = TRUE bends every combination of fills", {
   gaps <- with_gaps(RG, rbind(c(1, 4), c(2, 9)))
-  sens <- bend_sensitivity(gaps, fill = trio_places(), fill_mix = TRUE)
+  sens <- bend_sensitivity(
+    gaps,
+    method_jorjani(),
+    fill = trio_places(),
+    fill_mix = TRUE
+  )
 
   expect_equal(nrow(sens$bends), 9L)
   expect_equal(sens$mix$combinations, 9)
@@ -136,7 +159,7 @@ test_that("fill_mix = TRUE bends every combination of fills", {
   prior[2, 9] <- prior[9, 2] <- sens$fills$fill[2, "upper"]
   expect_equal(
     sens$results[[mixed]]$result,
-    bend(gaps, fill = fill_value(prior))$result
+    bend(gaps, method_jorjani(), fill = fill_value(prior))$result
   )
 })
 
@@ -146,6 +169,7 @@ test_that("fill_mix = TRUE samples when there are too many combinations", {
     1,
     bend_sensitivity(
       gaps,
+      method = method_jorjani(),
       fill = trio_places(),
       fill_mix = TRUE,
       max_bends = 12
@@ -166,11 +190,13 @@ test_that("fill_mix = TRUE says when there is nothing to mix", {
   expect_snapshot({
     sens <- bend_sensitivity(
       with_gaps(V),
+      method = method_jorjani(),
       fill = trio_places(),
       fill_mix = TRUE
     )
     sens <- bend_sensitivity(
       with_gaps(V, rbind(c(1, 3), c(2, 5))),
+      method = method_jorjani(),
       weights = two_weights(),
       fill = fill_trio(),
       fill_mix = TRUE
@@ -184,7 +210,7 @@ test_that("bend_sensitivity() reports the elements it filled", {
   gaps <- with_gaps(RG, cbind(1, 4))
 
   expect_message(
-    bend_sensitivity(gaps, fill = trio_places()),
+    bend_sensitivity(gaps, method_jorjani(), fill = trio_places()),
     "Filled 1 missing element with each of 3 fill methods",
     class = "bendR_message_filled"
   )
@@ -220,6 +246,7 @@ test_that("bend_sensitivity() says once for which weights elements won't move", 
 test_that("a list of controls is labelled by its calls", {
   sens <- bend_sensitivity(
     V,
+    method = method_jorjani(),
     control = list(
       bend_control(max_condition = 100, trace = FALSE),
       no_trace
@@ -237,6 +264,7 @@ test_that("a list of controls is labelled by its calls", {
 test_that("names given in a list are kept next to generated labels", {
   sens <- bend_sensitivity(
     V,
+    method = method_jorjani(),
     weights = list(none = weights_none(), weights_hadamard(n = W))
   )
   expect_equal(sens$bends$weights, c("none", "weights_hadamard(n = W)"))
@@ -247,15 +275,35 @@ test_that("bend_sensitivity() checks what it is asked to compare", {
   failing <- new_bend_method(step = \(mat) stop("Not today."))
 
   expect_snapshot(error = TRUE, {
-    bend_sensitivity(V)
-    bend_sensitivity(V, fill = trio_places())
-    bend_sensitivity(V, weights = "none")
-    bend_sensitivity(V, weights = list())
-    bend_sensitivity(V, weights = list(weights_none(), method_jorjani()))
-    bend_sensitivity(with_gaps(V), weights = two_weights())
-    bend_sensitivity(V, weights = two_weights(), max_bends = 1)
-    bend_sensitivity(V, weights = rep(two_weights(), 3), max_bends = 5)
-    bend_sensitivity(gaps, fill = trio_places(), fill_mix = TRUE, max_bends = 5)
+    bend_sensitivity(V, method_jorjani())
+    bend_sensitivity(V, method_jorjani(), fill = trio_places())
+    bend_sensitivity(V, method_jorjani(), weights = "none")
+    bend_sensitivity(V, method_jorjani(), weights = list())
+    bend_sensitivity(
+      V,
+      method_jorjani(),
+      weights = list(weights_none(), method_jorjani())
+    )
+    bend_sensitivity(with_gaps(V), method_jorjani(), weights = two_weights())
+    bend_sensitivity(
+      V,
+      method_jorjani(),
+      weights = two_weights(),
+      max_bends = 1
+    )
+    bend_sensitivity(
+      V,
+      method_jorjani(),
+      weights = rep(two_weights(), 3),
+      max_bends = 5
+    )
+    bend_sensitivity(
+      gaps,
+      method_jorjani(),
+      fill = trio_places(),
+      fill_mix = TRUE,
+      max_bends = 5
+    )
     bend_sensitivity(V, method = list(method_jorjani(), failing))
   })
 })
@@ -265,7 +313,7 @@ test_that("print() shows what was varied and the largest ranges", {
   stalled <- weights_hadamard(multipliers = W * 0, scale = FALSE)
 
   expect_snapshot({
-    bend_sensitivity(V, weights = two_weights())
+    bend_sensitivity(V, method_jorjani(), weights = two_weights())
     print(
       bend_sensitivity(
         gaps,
@@ -275,7 +323,11 @@ test_that("print() shows what was varied and the largest ranges", {
       ),
       n = 3
     )
-    bend_sensitivity(V, weights = list(weights_none(), stalled))
+    bend_sensitivity(
+      V,
+      method_jorjani(),
+      weights = list(weights_none(), stalled)
+    )
     bend_sensitivity(
       matrix(2),
       method = list(method_jorjani(), method_schaeffer())
@@ -284,7 +336,7 @@ test_that("print() shows what was varied and the largest ranges", {
 })
 
 test_that("the bends run on the workers of mirai when there are any", {
-  serial <- bend_sensitivity(V, weights = two_weights())
+  serial <- bend_sensitivity(V, method_jorjani(), weights = two_weights())
 
   used <- 0L
   local_mocked_bindings(
@@ -294,7 +346,10 @@ test_that("the bends run on the workers of mirai when there are any", {
       lapply(x, \(job) do.call(f, c(list(job), args)))
     }
   )
-  expect_equal(bend_sensitivity(V, weights = two_weights()), serial)
+  expect_equal(
+    bend_sensitivity(V, method_jorjani(), weights = two_weights()),
+    serial
+  )
   expect_equal(used, 2L)
 })
 
@@ -304,10 +359,13 @@ test_that("the bends give the same result on real workers", {
   # the workers need bendR installed, as in R CMD check
   skip_if_not(testthat::is_checking())
 
-  serial <- bend_sensitivity(V, weights = two_weights())
+  serial <- bend_sensitivity(V, method_jorjani(), weights = two_weights())
   mirai::daemons(2)
   withr::defer(mirai::daemons(0))
-  expect_equal(bend_sensitivity(V, weights = two_weights()), serial)
+  expect_equal(
+    bend_sensitivity(V, method_jorjani(), weights = two_weights()),
+    serial
+  )
 })
 
 test_that("a method of your own works on the workers of mirai", {

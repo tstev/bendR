@@ -34,7 +34,7 @@
 # print() of summary() describes the changes in standard errors
 
     Code
-      fit <- bend(RG, type = "R", control = no_trace)
+      fit <- bend(RG, method_jorjani(), type = "R", control = no_trace)
       summary(fit, se = RG_SE)
     Output
       <summary.bend> 14x14 correlation matrix
@@ -67,7 +67,7 @@
       Changes relative to the standard errors
         SE of 0  91 of 91 elements moved, by at most 0.197
     Code
-      fit_w <- bend(RG, weights = weighted, type = "R", control = no_trace)
+      fit_w <- bend(RG, method_jorjani(), weights = weighted, type = "R", control = no_trace)
       print_se(summary(fit_w, se = RG_SE)$se, digits = 3)
     Output
       
@@ -81,7 +81,7 @@
 # print() of summary() describes the changes
 
     Code
-      summary(bend(V, weights = weights_hadamard(n = W), control = no_trace))
+      summary(bend(V, method_jorjani(), weights = weights_hadamard(n = W), control = no_trace))
     Output
       <summary.bend> 5x5 (co)variance matrix
       v Positive-definite after 428 iterations
@@ -102,7 +102,8 @@
         Frobenius norm  34.9, 8.5% of the input
         Spectral norm   23, the largest for a trait combination
     Code
-      summary(bend(V, weights = weights_hadamard(multipliers = fixed), control = no_trace))
+      summary(bend(V, method = method_jorjani(), weights = weights_hadamard(
+        multipliers = fixed), control = no_trace))
     Output
       <summary.bend> 5x5 (co)variance matrix
       v Positive-definite after 813 iterations
@@ -142,7 +143,7 @@
         Frobenius norm  0.717, 11.4% of the input
         Spectral norm   0.53, the largest for a trait combination
     Code
-      print(summary(bend(named, control = no_trace)), digits = 3)
+      print(summary(bend(named, method_jorjani(), control = no_trace)), digits = 3)
     Output
       <summary.bend> 5x5 (co)variance matrix
       v Positive-definite after 1 iteration
@@ -163,7 +164,8 @@
         Frobenius norm  18.8, 4.6% of the input
         Spectral norm   18.5, the largest for a trait combination
     Code
-      summary(bend(RG, control = bend_control(max_correlation = 0.8, trace = FALSE)))
+      summary(bend(RG, method_jorjani(), control = bend_control(max_correlation = 0.8,
+        trace = FALSE)))
     Output
       <summary.bend> 14x14 correlation matrix
       v Positive-definite after 1 iteration
@@ -183,8 +185,8 @@
         Frobenius norm  0.815, 13.0% of the input
         Spectral norm   0.534, the largest for a trait combination
     Code
-      print(summary(bend(with_gaps(RG, rbind(c(1, 4), c(2, 9))), fill = fill_trio(),
-      control = no_trace)), digits = 3)
+      print(summary(bend(with_gaps(RG, rbind(c(1, 4), c(2, 9))), method = method_jorjani(),
+      fill = fill_trio(), control = no_trace)), digits = 3)
     Output
       <summary.bend> 14x14 correlation matrix
       v Positive-definite after 1 iteration

@@ -54,12 +54,13 @@ pak::pak("tstev/bendR")
 ## Usage
 
 `V` is a small covariance matrix that is not PD, from the example of
-@jorjani2003. `bend()` returns a PD matrix close to it:
+@jorjani2003. `bend()` returns a PD matrix close to it. You choose the bend
+method, here the one of the same paper:
 
 ```{r usage}
 library(bendR)
 
-fit <- bend(V)
+fit <- bend(V, method_jorjani())
 fit
 ```
 

@@ -55,7 +55,11 @@
 #' RG_gaps["MAS", "ASCS"] <- RG_gaps["ASCS", "MAS"] <- NA
 #' RP["MAS", "ASCS"]
 #'
-#' fit <- bend(RG_gaps, fill = fill_within_bounds(fill_value(RP)))
+#' fit <- bend(
+#'   RG_gaps,
+#'   method = method_jorjani(),
+#'   fill = fill_within_bounds(fill_value(RP))
+#' )
 #' summary(fit)$filled
 #'
 #' @export

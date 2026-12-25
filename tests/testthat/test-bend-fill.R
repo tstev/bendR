@@ -45,7 +45,7 @@ test_that("a (co)variance matrix is filled on the correlation scale", {
 
 test_that("the default, fill_none(), doesn't accept missing elements", {
   expect_snapshot(error = TRUE, {
-    bend(with_gaps(V))
+    bend(with_gaps(V), method_jorjani())
     fill_missing(with_gaps(V), fill = fill_none())
   })
 })
@@ -59,46 +59,74 @@ test_that("the pattern of missing elements is checked", {
   not_positive[2, 2] <- 0
 
   expect_snapshot(error = TRUE, {
-    bend(one_sided, fill = fill_zero())
-    bend(diagonal, fill = fill_zero())
-    bend(not_positive, fill = fill_zero())
+    bend(one_sided, method_jorjani(), fill = fill_zero())
+    bend(diagonal, method_jorjani(), fill = fill_zero())
+    bend(not_positive, method_jorjani(), fill = fill_zero())
   })
 })
 
 test_that("the result of fill() is checked", {
   gaps <- with_gaps(V)
   expect_snapshot(error = TRUE, {
-    bend(gaps, fill = fill_returning(\(mat) mat))
-    bend(gaps, fill = fill_returning(\(mat) "a"))
-    bend(gaps, fill = fill_returning(\(mat) mat[-1, -1]))
-    bend(gaps, fill = fill_returning(\(mat) replace(mat, TRUE, 0.5)))
-    bend(gaps, fill = fill_returning(\(mat) replace(mat, c(2, 3, 11), 0)))
-    bend(gaps, fill = fill_returning(\(mat) replace(mat, is.na(mat), 2)))
-    bend(gaps, fill = fill_returning(\(mat) replace(mat, is.na(mat), Inf)))
-    bend(gaps, fill = fill_returning(\(mat) replace(mat, is.na(mat), 0:1)))
-    bend(gaps, fill = fill_returning(\(mat) stop("Not today.")))
+    bend(gaps, method_jorjani(), fill = fill_returning(\(mat) mat))
+    bend(gaps, method_jorjani(), fill = fill_returning(\(mat) "a"))
+    bend(gaps, method_jorjani(), fill = fill_returning(\(mat) mat[-1, -1]))
+    bend(
+      gaps,
+      method_jorjani(),
+      fill = fill_returning(\(mat) replace(mat, TRUE, 0.5))
+    )
+    bend(
+      gaps,
+      method_jorjani(),
+      fill = fill_returning(\(mat) replace(mat, c(2, 3, 11), 0))
+    )
+    bend(
+      gaps,
+      method_jorjani(),
+      fill = fill_returning(\(mat) replace(mat, is.na(mat), 2))
+    )
+    bend(
+      gaps,
+      method_jorjani(),
+      fill = fill_returning(\(mat) replace(mat, is.na(mat), Inf))
+    )
+    bend(
+      gaps,
+      method_jorjani(),
+      fill = fill_returning(\(mat) replace(mat, is.na(mat), 0:1))
+    )
+    bend(
+      gaps,
+      method_jorjani(),
+      fill = fill_returning(\(mat) stop("Not today."))
+    )
   })
 })
 
 test_that("a matrix without missing elements isn't filled", {
   never <- fill_returning(\(mat) stop("Not called."))
-  fit <- bend(V, fill = never, control = no_trace)
+  fit <- bend(V, method_jorjani(), fill = never, control = no_trace)
 
   expect_null(fit$missing)
   expect_null(fit$filled)
   expect_equal(fit$fill, quote(fill_returning(\(mat) stop("Not called."))))
-  expect_equal(fit$result, bend(V, control = no_trace)$result)
+  expect_equal(fit$result, bend(V, method_jorjani(), control = no_trace)$result)
 })
 
 test_that("bend() says that it filled, with a classed message", {
   withr::local_options(rlib_message_verbosity = "default")
 
   expect_snapshot({
-    fit <- bend(with_gaps(V), fill = fill_zero())
-    fit <- bend(with_gaps(V, rbind(c(1, 3), c(2, 5))), fill = fill_zero())
+    fit <- bend(with_gaps(V), method_jorjani(), fill = fill_zero())
+    fit <- bend(
+      with_gaps(V, rbind(c(1, 3), c(2, 5))),
+      method_jorjani(),
+      fill = fill_zero()
+    )
   })
   expect_message(
-    bend(with_gaps(V), fill = fill_zero()),
+    bend(with_gaps(V), method_jorjani(), fill = fill_zero()),
     class = "bendR_message_filled"
   )
 })

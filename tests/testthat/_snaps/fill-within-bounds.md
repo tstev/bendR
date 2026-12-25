@@ -12,7 +12,8 @@
       ! `fill` must be a fill method that fills missing elements.
       x `fill_none()` doesn't fill them.
     Code
-      bend(with_gaps(V), fill = fill_within_bounds(fill_returning(function(mat) mat)))
+      bend(with_gaps(V), method_jorjani(), fill = fill_within_bounds(fill_returning(
+        function(mat) mat)))
     Condition
       Error in `fill_within_bounds()`:
       ! Can't fill the missing elements.
@@ -20,8 +21,8 @@
       ! The matrix returned by `fill()` of the fill method can't contain NA values.
       x 1 missing element wasn't filled.
     Code
-      bend(with_gaps(V), fill = fill_within_bounds(fill_returning(function(mat) stop(
-        "Not today."))))
+      bend(with_gaps(V), method = method_jorjani(), fill = fill_within_bounds(
+        fill_returning(function(mat) stop("Not today."))))
     Condition
       Error in `fill_within_bounds()`:
       ! Can't fill the missing elements.

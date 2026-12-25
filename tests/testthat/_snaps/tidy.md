@@ -28,7 +28,7 @@
       x `x[1, 2]` and `x[2, 1]` differ by 1.
       i If that is rounding error, use `(x + t(x)) / 2`.
     Code
-      tidy_matrix(bend(V))
+      tidy_matrix(bend(V, method_jorjani()))
     Condition <rlang_error>
       Error in `tidy_matrix()`:
       ! `x` must be a matrix, not a <bend> object.

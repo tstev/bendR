@@ -46,7 +46,7 @@ groups <- stats::setNames(ren_traits$group, ren_traits$trait)
 filled <- fill_missing(RG_gaps, fill = fill_mean(groups = groups))
 filled["MAS", "MY305"]
 
-bend(RG_gaps, fill = fill_mean(groups = groups))
+bend(RG_gaps, method_jorjani(), fill = fill_mean(groups = groups))
 
 }
 \seealso{

@@ -36,7 +36,7 @@
       Error in `ggplot2::autoplot()`:
       ! `se` can only be used with `type = "se"`.
     Code
-      ggplot2::autoplot(bend(RG, type = "R"), type = "variances")
+      ggplot2::autoplot(bend(RG, method_jorjani(), type = "R"), type = "variances")
     Condition <rlang_error>
       Error in `ggplot2::autoplot()`:
       ! A correlation matrix has no variances to plot.

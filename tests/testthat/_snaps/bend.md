@@ -11,8 +11,8 @@
 # non-convergence is reported
 
     Code
-      fit <- bend(V, weights = weights_hadamard(n = W), control = bend_control(
-        max_iter = 2, trace = FALSE))
+      fit <- bend(V, method = method_jorjani(), weights = weights_hadamard(n = W),
+      control = bend_control(max_iter = 2, trace = FALSE))
     Condition
       Warning in `bend()`:
       Bending with `method_jorjani()` and `weights_hadamard(n = W)` didn't converge in 2 iterations.
@@ -22,8 +22,8 @@
 # the warning points to an outlying weight that dominates
 
     Code
-      fit <- bend(RG, weights = weights_hadamard(se = se), control = bend_control(
-        max_iter = 20, trace = FALSE))
+      fit <- bend(RG, method = method_jorjani(), weights = weights_hadamard(se = se),
+      control = bend_control(max_iter = 20, trace = FALSE))
     Condition
       Warning in `bend()`:
       Bending with `method_jorjani()` and `weights_hadamard(se = se)` didn't converge in 20 iterations.
@@ -45,7 +45,7 @@
 # digits are significant digits for a (co)variance matrix
 
     Code
-      bend(V, control = bend_control(digits = 0))
+      bend(V, method_jorjani(), control = bend_control(digits = 0))
     Condition
       Error in `bend()`:
       ! `digits` must be at least 1 to round to significant digits, not 0.
@@ -54,14 +54,15 @@
 # digits needs a bend method with a floor that fits
 
     Code
-      fit_decimals <- bend(V, control = decimals)
+      fit_decimals <- bend(V, method_jorjani(), control = decimals)
     Condition
       Warning in `bend()`:
       Bending with `method_jorjani()` and `weights_none()` stalled at iteration 2 before converging.
       x The matrix is positive-definite, but not when rounded to 2 decimals: its smallest eigenvalue is then -0.001936, and 1e-04 before rounding.
       i Increase `digits` in `bend_control()`, or use a bend method with a higher floor for the eigenvalues: about 0.01 or more for 2 decimals.
     Code
-      fit_significant <- bend(V, control = bend_control(digits = 4, trace = FALSE))
+      fit_significant <- bend(V, method = method_jorjani(), control = bend_control(
+        digits = 4, trace = FALSE))
     Condition
       Warning in `bend()`:
       Bending with `method_jorjani()` and `weights_none()` stalled at iteration 2 before converging.
@@ -71,22 +72,23 @@
 # max_correlation can't cap fixed elements
 
     Code
-      bend(V, weights = weights_hadamard(multipliers = fixed), control = control)
+      bend(V, method_jorjani(), weights = weights_hadamard(multipliers = fixed),
+      control = control)
     Condition
       Error in `bend()`:
       ! Can't cap fixed elements at `max_correlation = 0.8`.
       x Element [1, 2] has a multiplier of 0 and an absolute correlation above 0.8 in the input.
       i Increase `max_correlation` in `bend_control()`, or give this element a positive multiplier.
     Code
-      bend(named, weights = weights_hadamard(multipliers = 0 * W, scale = FALSE),
-      control = control)
+      bend(named, method = method_jorjani(), weights = weights_hadamard(multipliers = 0 *
+        W, scale = FALSE), control = control)
     Condition
       Error in `bend()`:
       ! Can't cap fixed elements at `max_correlation = 0.8`.
       x Elements [t1, t2], [t2, t3], [t3, t4], and [t4, t5] have a multiplier of 0 and an absolute correlation above 0.8 in the input.
       i Increase `max_correlation` in `bend_control()`, or give these elements a positive multiplier.
     Code
-      bend(-V, control = control)
+      bend(-V, method_jorjani(), control = control)
     Condition
       Error in `bend()`:
       ! Can't cap correlations with `max_correlation` when a variance isn't positive.
@@ -106,7 +108,7 @@
 # the symmetry check ignores attributes other than the names
 
     Code
-      bend(other_names)
+      bend(other_names, method_jorjani())
     Condition
       Error in `bend()`:
       ! `mat` must be a symmetric matrix.
@@ -115,19 +117,19 @@
 # helpful errors for invalid input
 
     Code
-      bend(V[, 1:2])
+      bend(V[, 1:2], method_jorjani())
     Condition
       Error in `bend()`:
       ! `mat` must be a square matrix, not a 5x2 matrix.
     Code
-      bend(non_symmetric_matrix())
+      bend(non_symmetric_matrix(), method_jorjani())
     Condition
       Error in `bend()`:
       ! `mat` must be a symmetric matrix.
       x `mat[2, 3]` and `mat[3, 2]` differ by 2.38.
       i If that is rounding error, use `(mat + t(mat)) / 2`.
     Code
-      bend(V + upper.tri(V) * 1e-10)
+      bend(V + upper.tri(V) * 1e-10, method_jorjani())
     Condition
       Error in `bend()`:
       ! `mat` must be a symmetric matrix.
@@ -139,12 +141,12 @@
       Error in `bend()`:
       ! `method` must be a bend method, not the string "jorjani".
     Code
-      bend(V, weights = W)
+      bend(V, method_jorjani(), weights = W)
     Condition
       Error in `bend()`:
       ! `weights` must be a weight method, not a double matrix.
     Code
-      bend(V, control = list(max_iter = 10))
+      bend(V, method_jorjani(), control = list(max_iter = 10))
     Condition
       Error in `bend()`:
       ! `control` must be a `bend_control()` object, not a list.
@@ -155,7 +157,7 @@
       ! `method`, `method_only_v()`, doesn't support matrix type "R".
       i Supported types: "V".
     Code
-      bend(V, type = "R")
+      bend(V, method_jorjani(), type = "R")
     Condition
       Error in `bend()`:
       ! `mat` must be a correlation matrix.
@@ -164,7 +166,7 @@
 # type = "R" bends correlations outside [-1, 1] into range
 
     Code
-      fit <- bend(out_of_range, type = "R", control = no_trace)
+      fit <- bend(out_of_range, method_jorjani(), type = "R", control = no_trace)
     Condition
       Warning in `bend()`:
       `mat` has 1 correlation outside [-1, 1]: [MAS, MET] = 1.05.
@@ -173,22 +175,22 @@
 # type is a single string or NULL
 
     Code
-      bend(V, type = c("V", "R"))
+      bend(V, method_jorjani(), type = c("V", "R"))
     Condition
       Error in `bend()`:
       ! `type` must be a single string or `NULL`, not a character vector.
     Code
-      bend(V, type = c("R", "V"))
+      bend(V, method_jorjani(), type = c("R", "V"))
     Condition
       Error in `bend()`:
       ! `type` must be a single string or `NULL`, not a character vector.
     Code
-      bend(V, type = "C")
+      bend(V, method_jorjani(), type = "C")
     Condition
       Error in `bend()`:
       ! `type` must be one of "R" or "V", not "C".
     Code
-      bend(V, type = "auto")
+      bend(V, method_jorjani(), type = "auto")
     Condition
       Error in `bend()`:
       ! `type` must be one of "R" or "V", not "auto".
@@ -231,19 +233,20 @@
       Error in `step_returning()`:
       ! The target returned by `step()` of the bend method must be a 5x5 matrix, not a 2x2 matrix.
     Code
-      bend(V, weights = weights_returning(init = W[1:2, 1:2]))
+      bend(V, method_jorjani(), weights = weights_returning(init = W[1:2, 1:2]))
     Condition
       Error in `weights_returning()`:
       ! `init()` of the weight method must return a single number or a 5x5 matrix of finite, non-negative multipliers.
       x It returned a 2x2 matrix.
     Code
-      bend(V, weights = weights_returning(init = -1))
+      bend(V, method_jorjani(), weights = weights_returning(init = -1))
     Condition
       Error in `weights_returning()`:
       ! `init()` of the weight method must return a single number or a 5x5 matrix of finite, non-negative multipliers.
       x It returned the number -1.
     Code
-      bend(V, weights = weights_returning(update = function(mat, target) mat[1, ]))
+      bend(V, method_jorjani(), weights = weights_returning(update = function(mat,
+        target) mat[1, ]))
     Condition
       Error in `weights_returning()`:
       ! The matrix returned by `update()` of the weight method must be a numeric matrix, not a double vector.
@@ -261,7 +264,7 @@
 # bend() refuses updates that could diverge
 
     Code
-      bend(V, weights = weights_hadamard(se = se, scale = FALSE))
+      bend(V, method_jorjani(), weights = weights_hadamard(se = se, scale = FALSE))
     Condition
       Error in `weights_hadamard()`:
       ! The multipliers of `weights_hadamard(se = se, scale = FALSE)` must be at most 1.
@@ -298,7 +301,7 @@
 # bend() says when it detected a correlation matrix
 
     Code
-      fit <- bend(RG, control = no_trace)
+      fit <- bend(RG, method_jorjani(), control = no_trace)
     Message
       Detected a correlation matrix (`type = "R"`).
       i Pass `type` to skip the detection and this message.
@@ -306,15 +309,32 @@
 # bend() says when elements won't move
 
     Code
-      fit <- bend(RP, weights = weights_hadamard(se = RP_SE), type = "R")
+      fit <- bend(RP, method_jorjani(), weights = weights_hadamard(se = RP_SE), type = "R")
     Message <bendR_message_fixed>
       30 elements won't move, because their multiplier is 0.
       i A small value instead of 0 is usually better, because the other elements now take all the change.
       i For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
     Code
-      fit <- bend(V, weights = weights)
+      fit <- bend(V, method_jorjani(), weights = weights)
     Message <bendR_message_fixed>
       1 element won't move, because its multiplier is 0.
       i A small value instead of 0 is usually better, because the other elements now take all the change.
       i For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+
+# bend() and bend_sensitivity() ask for a method, as there is no default
+
+    Code
+      bend(V)
+    Condition <rlang_error>
+      Error in `bend()`:
+      ! `method` must be supplied.
+      i Choose `method_higham()`, `method_jorjani()`, `method_scaled_clip()`, or `method_schaeffer()`.
+      i `vignette("bendR")` compares them.
+    Code
+      bend_sensitivity(V, weights = list(weights_none(), weights_hadamard(n = W)))
+    Condition <rlang_error>
+      Error in `bend_sensitivity()`:
+      ! `method` must be supplied.
+      i Choose `method_higham()`, `method_jorjani()`, `method_scaled_clip()`, or `method_schaeffer()`.
+      i `vignette("bendR")` compares them.
 

@@ -71,7 +71,7 @@ fill_zero <- function() {
   )
 }
 
-bend(RG_gaps, fill = fill_zero(), type = "R")
+bend(RG_gaps, method_jorjani(), fill = fill_zero(), type = "R")
 
 # The `missing` argument lets a method use only the known elements; see
 # vignette("extending-bendR") for an example

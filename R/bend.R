@@ -27,8 +27,10 @@
 #' @param mat A symmetric numeric matrix (covariance or correlation). It
 #'   can have `NA` at missing off-diagonal elements if you choose a fill
 #'   method with `fill`.
-#' @param method A bend method, created by a `method_*()` function or
-#'   [new_bend_method()].
+#' @param method A bend method, created by a `method_*()` function, such as
+#'   [method_jorjani()] or [method_higham()], or by [new_bend_method()]. There
+#'   is no default, because the methods suit different matrices.
+#'   `vignette("bendR")` compares them.
 #' @param weights A weight method that decides how far each element moves
 #'   towards the target in each iteration: [weights_none()] (the default,
 #'   unweighted bending), [weights_hadamard()] or one created by
@@ -168,10 +170,10 @@
 #'
 #' @examples
 #' # Unweighted bending
-#' bend(V)
+#' bend(V, method_jorjani())
 #'
 #' # Weighted bending with the number of records behind each element
-#' fit <- bend(V, weights = weights_hadamard(n = W))
+#' fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
 #' fit
 #' as.matrix(fit)
 #' summary(fit)
@@ -180,19 +182,19 @@
 #' bend(RG, method = method_schaeffer())
 #'
 #' # The iteration trace
-#' fit <- bend(V, weights = weights_hadamard(n = W))
+#' fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
 #' head(fit$trace)
 #'
 #' # A matrix with a missing element: choose how to fill it
 #' RG_gaps <- RG
 #' RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
-#' fit <- bend(RG_gaps, fill = fill_mean())
+#' fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean())
 #' fit$filled["MAS", "MY305"]
 #' fit$result["MAS", "MY305"]
 #'
 #' # Plot the input and the result side by side, and the change
 #' if (rlang::is_installed("ggplot2")) {
-#'   fit <- bend(V)
+#'   fit <- bend(V, method_jorjani())
 #'   plot(fit)
 #'   plot(fit, type = "difference")
 #' }
@@ -200,7 +202,7 @@
 #' @export
 bend <- function(
   mat,
-  method = method_jorjani(),
+  method,
   weights = weights_none(),
   fill = fill_none(),
   type = NULL,
@@ -208,6 +210,9 @@ bend <- function(
 ) {
   input <- mat
   check_partial_matrix(mat)
+  if (missing(method)) {
+    abort_no_method()
+  }
   check_inherits(method, "bendR_method", "a bend method")
   check_inherits(weights, "bendR_weights", "a weight method")
   check_inherits(fill, "bendR_fill", "a fill method")

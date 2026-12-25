@@ -33,6 +33,7 @@ test_that("fill_value() accepts an edited result of fill_missing()", {
 
   fit <- bend(
     gaps,
+    method = method_jorjani(),
     fill = fill_value(edited),
     type = "R",
     control = no_trace
@@ -51,10 +52,15 @@ test_that("fill_value() checks its value", {
     fill_value(2)
     fill_value("a")
     fill_value(non_symmetric_matrix())
-    bend(gaps, fill = fill_value(one_sided_na), type = "R")
-    bend(gaps, fill = fill_value(RG[1:5, 1:5]), type = "R")
-    bend(gaps, fill = fill_value(gaps), type = "R")
-    bend(gaps, fill = fill_value(other_names), type = "R")
-    bend(gaps, fill = fill_value(replace(RG, TRUE, 1.5)), type = "R")
+    bend(gaps, method_jorjani(), fill = fill_value(one_sided_na), type = "R")
+    bend(gaps, method_jorjani(), fill = fill_value(RG[1:5, 1:5]), type = "R")
+    bend(gaps, method_jorjani(), fill = fill_value(gaps), type = "R")
+    bend(gaps, method_jorjani(), fill = fill_value(other_names), type = "R")
+    bend(
+      gaps,
+      method_jorjani(),
+      fill = fill_value(replace(RG, TRUE, 1.5)),
+      type = "R"
+    )
   })
 })

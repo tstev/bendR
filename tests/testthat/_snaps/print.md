@@ -1,7 +1,8 @@
 # print() summarises the result
 
     Code
-      print(bend(V, weights = weights_hadamard(n = W), control = no_trace), digits = 3)
+      print(bend(V, method_jorjani(), weights = weights_hadamard(n = W), control = no_trace),
+      digits = 3)
     Output
       <bend> 5x5 (co)variance matrix
       v Positive-definite after 428 iterations
@@ -20,7 +21,7 @@
       [5,]  39.2  45.8  73.1  94.2 100.2
       # `summary()` shows all changes, `plot()` draws them
     Code
-      print(bend(V, control = bend_control(trace = TRUE)), digits = 3)
+      print(bend(V, method_jorjani(), control = bend_control(trace = TRUE)), digits = 3)
     Output
       <bend> 5x5 (co)variance matrix
       v Positive-definite after 1 iteration
@@ -56,8 +57,8 @@
       [5,]   40   40   80   95  100
       # `summary()` shows all changes, `plot()` draws them
     Code
-      print(bend(V, weights = weights_hadamard(multipliers = one_fixed), control = no_trace),
-      digits = 3)
+      print(bend(V, method = method_jorjani(), weights = weights_hadamard(
+        multipliers = one_fixed), control = no_trace), digits = 3)
     Output
       <bend> 5x5 (co)variance matrix
       v Positive-definite after 439 iterations
@@ -95,8 +96,8 @@
       [5,]  37.1  44.6  79.4  90.8 103.2
       # `summary()` shows all changes, `plot()` draws them
     Code
-      print(bend(V, control = bend_control(max_correlation = 0.8, trace = FALSE)),
-      digits = 3)
+      print(bend(V, method_jorjani(), control = bend_control(max_correlation = 0.8,
+        trace = FALSE)), digits = 3)
     Output
       <bend> 5x5 (co)variance matrix
       v Positive-definite after 1 iteration
@@ -116,7 +117,8 @@
       [5,]  39.3  41.1   80  78.9 100.7
       # `summary()` shows all changes, `plot()` draws them
     Code
-      print(bend(with_gaps(V), fill = fill_trio(), control = no_trace), digits = 3)
+      print(bend(with_gaps(V), method_jorjani(), fill = fill_trio(), control = no_trace),
+      digits = 3)
     Output
       <bend> 5x5 (co)variance matrix
       v Positive-definite after 1 iteration
@@ -157,7 +159,7 @@
       [5,]  37.0  44.6  79.4  90.8 103.3
       # `summary()` shows all changes, `plot()` draws them
     Code
-      print(bend(RG, type = "R", control = no_trace))
+      print(bend(RG, method_jorjani(), type = "R", control = no_trace))
     Output
       <bend> 14x14 correlation matrix
       v Positive-definite after 1 iteration

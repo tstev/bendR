@@ -97,7 +97,8 @@
 #' errors" in [bendR-extending].
 #'
 #' @inheritParams bend
-#' @param method A bend method, or a list of bend methods to compare.
+#' @param method A bend method, or a list of bend methods to compare. As in
+#'   [bend()], there is no default.
 #' @param weights A weight method, or a list of weight methods to compare.
 #' @param fill A fill method, or a list of fill methods to compare. It is
 #'   only used when `mat` has missing elements.
@@ -141,6 +142,7 @@
 #' # Does it matter whether the bending is weighted?
 #' sens <- bend_sensitivity(
 #'   V,
+#'   method = method_jorjani(),
 #'   weights = list(none = weights_none(), records = weights_hadamard(n = W))
 #' )
 #' sens
@@ -153,6 +155,7 @@
 #'
 #' bend_sensitivity(
 #'   RG_gaps,
+#'   method = method_jorjani(),
 #'   fill = list(
 #'     middle = fill_trio(),
 #'     lower = fill_trio(at = "lower"),
@@ -170,7 +173,7 @@
 #' @export
 bend_sensitivity <- function(
   mat,
-  method = method_jorjani(),
+  method,
   weights = weights_none(),
   fill = fill_none(),
   type = NULL,
@@ -179,6 +182,9 @@ bend_sensitivity <- function(
   max_bends = 250
 ) {
   check_partial_matrix(mat)
+  if (missing(method)) {
+    abort_no_method()
+  }
   choices <- list(
     method = as_choices(method, "bendR_method", "a bend method"),
     weights = as_choices(weights, "bendR_weights", "a weight method"),

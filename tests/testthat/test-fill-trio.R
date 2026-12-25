@@ -16,7 +16,7 @@ test_that("fill_trio() fills with the midpoint of the bounds", {
 test_that("fill_trio() fills between intervals that don't overlap", {
   gaps <- with_gaps(V)
   bounds <- correlation_bounds(cov2cor(gaps))
-  fit <- bend(gaps, fill = fill_trio(), control = no_trace)
+  fit <- bend(gaps, method_jorjani(), fill = fill_trio(), control = no_trace)
 
   filled <- cov2cor(fit$filled)[1, 3]
   expect_lt(filled, bounds$lower[1, 3])

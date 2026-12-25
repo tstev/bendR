@@ -35,10 +35,10 @@ original variances back with `cor2cov()`:
 
 ```{r routes}
 # 1. Bend the covariance matrix directly
-fit_v <- bend(V)
+fit_v <- bend(V, method_jorjani())
 
 # 2. Bend its correlation matrix, then scale back with the original variances
-fit_r <- bend(stats::cov2cor(V), type = "R")
+fit_r <- bend(stats::cov2cor(V), method_jorjani(), type = "R")
 V_r <- cor2cov(as.matrix(fit_r), diag(V))
 
 c(direct = is_pd(as.matrix(fit_v)), via_correlation = is_pd(V_r))
@@ -98,8 +98,7 @@ changes(summary(fit_h)$correlation)
 ```
 
 The result differs from `V_r` above, because `method_higham()` looks for the
-nearest correlation matrix and the default, `method_jorjani()`, raises the
-eigenvalues. `method_higham()` can't use weights. For weighted bending, take the
+nearest correlation matrix and `method_jorjani()` raises the eigenvalues. `method_higham()` can't use weights. For weighted bending, take the
 correlation route in two steps, or keep the variances with multipliers of 0 on
 the diagonal, as shown in "Things to consider".
 
@@ -128,8 +127,8 @@ to two decimals, so 0.01 can be anything from 0.005 to 0.015, but that doesn't
 affect the comparison. The two routes now behave very differently:
 
 ```{r wide}
-direct <- bend(G, type = "V")
-via <- bend(RG, type = "R")
+direct <- bend(G, method_jorjani(), type = "V")
+via <- bend(RG, method_jorjani(), type = "R")
 G_via <- cor2cov(as.matrix(via), diag(G))
 
 variance <- function(after, i) {
@@ -210,6 +209,7 @@ elements fixed needs more iterations, and bending may not converge:
 ```{r fixed-diagonal}
 fit_f <- bend(
   V,
+  method = method_jorjani(),
   weights = weights_hadamard(multipliers = 1 - diag(5), scale = FALSE)
 )
 fit_f[c("converged", "iterations")]

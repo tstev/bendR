@@ -6,7 +6,7 @@
 \usage{
 bend(
   mat,
-  method = method_jorjani(),
+  method,
   weights = weights_none(),
   fill = fill_none(),
   type = NULL,
@@ -18,8 +18,10 @@ bend(
 can have \code{NA} at missing off-diagonal elements if you choose a fill
 method with \code{fill}.}
 
-\item{method}{A bend method, created by a \verb{method_*()} function or
-\code{\link[=new_bend_method]{new_bend_method()}}.}
+\item{method}{A bend method, created by a \verb{method_*()} function, such as
+\code{\link[=method_jorjani]{method_jorjani()}} or \code{\link[=method_higham]{method_higham()}}, or by \code{\link[=new_bend_method]{new_bend_method()}}. There
+is no default, because the methods suit different matrices.
+\code{vignette("bendR")} compares them.}
 
 \item{weights}{A weight method that decides how far each element moves
 towards the target in each iteration: \code{\link[=weights_none]{weights_none()}} (the default,
@@ -195,10 +197,10 @@ longer changes the matrix or \code{bendR_warning_max_iter} when it reached
 
 \examples{
 # Unweighted bending
-bend(V)
+bend(V, method_jorjani())
 
 # Weighted bending with the number of records behind each element
-fit <- bend(V, weights = weights_hadamard(n = W))
+fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
 fit
 as.matrix(fit)
 summary(fit)
@@ -207,19 +209,19 @@ summary(fit)
 bend(RG, method = method_schaeffer())
 
 # The iteration trace
-fit <- bend(V, weights = weights_hadamard(n = W))
+fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
 head(fit$trace)
 
 # A matrix with a missing element: choose how to fill it
 RG_gaps <- RG
 RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
-fit <- bend(RG_gaps, fill = fill_mean())
+fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean())
 fit$filled["MAS", "MY305"]
 fit$result["MAS", "MY305"]
 
 # Plot the input and the result side by side, and the change
 if (rlang::is_installed("ggplot2")) {
-  fit <- bend(V)
+  fit <- bend(V, method_jorjani())
   plot(fit)
   plot(fit, type = "difference")
 }

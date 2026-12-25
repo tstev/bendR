@@ -6,7 +6,7 @@
 \usage{
 bend_sensitivity(
   mat,
-  method = method_jorjani(),
+  method,
   weights = weights_none(),
   fill = fill_none(),
   type = NULL,
@@ -20,7 +20,8 @@ bend_sensitivity(
 can have \code{NA} at missing off-diagonal elements if you choose a fill
 method with \code{fill}.}
 
-\item{method}{A bend method, or a list of bend methods to compare.}
+\item{method}{A bend method, or a list of bend methods to compare. As in
+\code{\link[=bend]{bend()}}, there is no default.}
 
 \item{weights}{A weight method, or a list of weight methods to compare.}
 
@@ -181,6 +182,7 @@ errors" in \link{bendR-extending}.
 # Does it matter whether the bending is weighted?
 sens <- bend_sensitivity(
   V,
+  method = method_jorjani(),
   weights = list(none = weights_none(), records = weights_hadamard(n = W))
 )
 sens
@@ -193,6 +195,7 @@ RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
 
 bend_sensitivity(
   RG_gaps,
+  method = method_jorjani(),
   fill = list(
     middle = fill_trio(),
     lower = fill_trio(at = "lower"),
