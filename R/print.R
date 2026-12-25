@@ -96,15 +96,19 @@ print.bendR_control <- function(x, ...) {
 }
 
 # the choices behind a result, for `print()` of a bend result and its summary.
-# `n_filled` and `n_fixed` count the filled elements and those that the weights
-# kept fixed, e.g. by standard errors of 0
+# `n_filled` and `n_fixed` count the filled elements and those that were kept
+# fixed, e.g. by standard errors of 0. `weights_none()` keeps nothing fixed, so
+# with it the method did, as method_weighted_nearest() can
 choice_fields <- function(x, n_filled, n_fixed) {
-  fixed <- cli::format_inline(", {n_fixed} element{?s} fixed")
+  fixed <- if (n_fixed > 0L) {
+    cli::format_inline(", {n_fixed} element{?s} fixed")
+  }
+  by_method <- rlang::is_call(x$weights, "weights_none")
   filled <- cli::format_inline(", {n_filled} element{?s} filled")
 
   list(
-    "Method" = call_link(x$method),
-    "Weights" = paste0(call_link(x$weights), if (n_fixed > 0L) fixed),
+    "Method" = paste0(call_link(x$method), if (by_method) fixed),
+    "Weights" = paste0(call_link(x$weights), if (!by_method) fixed),
     "Fill" = if (n_filled > 0L) paste0(call_link(x$fill), filled)
   )
 }

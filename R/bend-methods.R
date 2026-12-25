@@ -6,8 +6,8 @@
 #' moves the matrix towards it with the weight method. A correlation matrix is
 #' then rescaled to a unit diagonal by [bend()] itself, so one method works for
 #' both matrix types. The built-in methods, [method_jorjani()],
-#' [method_scaled_clip()], [method_schaeffer()] and [method_higham()], are
-#' built the same way.
+#' [method_scaled_clip()], [method_schaeffer()], [method_higham()] and
+#' [method_weighted_nearest()], are built the same way.
 #'
 #' [bendR-extending] has the full contract for `step()` and `init()`, and
 #' `vignette("extending-bendR")` writes methods step by step.
@@ -30,7 +30,8 @@
 #'   default) or `"none"`. With `"none"`, [bend()] stops with an error unless
 #'   the weights move every element fully to the target, as
 #'   [weights_none()] does. Use it for a method that weights the change
-#'   itself, or whose algorithm needs full steps, as [method_higham()] does.
+#'   itself, as [method_weighted_nearest()] does, or whose algorithm needs full
+#'   steps, as [method_higham()] does.
 #' @param call The call shown in messages about the method and stored in the
 #'   result of [bend()]. The default, the call that created the method, such as
 #'   `method_clip(floor = 0.001)`, rarely needs changing.

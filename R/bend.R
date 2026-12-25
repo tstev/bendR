@@ -20,7 +20,8 @@
 #'
 #' Bending a (co)variance matrix can change the variances as well as the
 #' correlations. [method_higham()] keeps the variances, and so does a multiplier
-#' of 0 on the diagonal in [weights_hadamard()].
+#' of 0 on the diagonal in [weights_hadamard()], or a standard error of 0 there
+#' in [method_weighted_nearest()].
 #' `vignette("covariance-or-correlation")` shows these and other ways to keep
 #' them.
 #'
@@ -54,7 +55,8 @@
 #'   * `missing`: a logical matrix that is `TRUE` at the missing elements of
 #'     `mat`, or `NULL` when it has none.
 #'   * `fixed`: a logical matrix that is `TRUE` at the off-diagonal elements
-#'     with a multiplier of 0, which bending didn't change. `NULL` when there
+#'     that bending didn't change, because they have a multiplier of 0, or a
+#'     standard error of 0 in [method_weighted_nearest()]. `NULL` when there
 #'     are none, or when the multipliers are unknown (with a custom
 #'     `update()`).
 #'   * `filled`: `mat` with its missing elements filled by the fill method,
@@ -153,7 +155,7 @@
 #' * a message of class `bendR_message_filled` when it fills missing
 #'   elements;
 #' * a message of class `bendR_message_fixed` when elements won't move because
-#'   their multiplier is 0;
+#'   their multiplier or standard error is 0;
 #' * a warning of class `bendR_warning_out_of_range` when a correlation
 #'   matrix has estimates outside \[-1, 1\];
 #' * a warning of class `bendR_warning_not_converged` when it hasn't
@@ -262,13 +264,20 @@ bend <- function(
   check_method_weights(method, weights, mat, multipliers, call)
 
   max_correlation <- control$max_correlation
-  # reported in the result, and never capped
-  fixed <- fixed_elements(mat, multipliers)
   if (!is.null(max_correlation)) {
     check_positive_variances(mat, type, call)
   }
 
   state <- call_init(method, mat, type, was_missing, labels, method$call)
+
+  # the elements that won't move, by their multipliers or by the method itself.
+  # They are reported in the result, and never capped
+  fixed_by <- if (is.null(method$fixed)) "multiplier" else "standard error"
+  fixed <- if (is.null(method$fixed)) {
+    fixed_elements(multipliers == 0, mat)
+  } else {
+    fixed_elements(method$fixed(state), mat)
+  }
 
   eigenvalues <- function(x) {
     eigen(x, symmetric = TRUE, only.values = TRUE)$values
@@ -322,7 +331,15 @@ bend <- function(
   # the input is capped before the first iteration, so the result always
   # satisfies the limit, even without iterating
   current <- cap_correlation(mat, max_correlation, fixed)
-  check_fixed_correlation(current, fixed, max_correlation, mat, 0L, call)
+  check_fixed_correlation(
+    current,
+    fixed,
+    fixed_by,
+    max_correlation,
+    mat,
+    0L,
+    call
+  )
   iterations <- 0L
   stalled <- FALSE
   result <- rounded(current)
@@ -350,7 +367,7 @@ bend <- function(
   method_done <- TRUE
 
   if (!bend_done(ev, control, method_done)) {
-    inform_fixed(count_missing(fixed))
+    inform_fixed(count_missing(fixed), fixed_by)
   }
 
   # the stopping rule: see bend_done() and bend_stalled()
@@ -369,7 +386,15 @@ bend <- function(
     nxt <- cap_correlation(nxt, max_correlation, fixed)
 
     iterations <- iterations + 1L
-    check_fixed_correlation(nxt, fixed, max_correlation, mat, iterations, call)
+    check_fixed_correlation(
+      nxt,
+      fixed,
+      fixed_by,
+      max_correlation,
+      mat,
+      iterations,
+      call
+    )
     max_change <- max(abs(nxt - current))
     current <- nxt
     result <- rounded(current)
@@ -542,14 +567,15 @@ check_method_weights <- function(method, weights, mat, multipliers, call) {
   )
 }
 
-# off-diagonal elements the weight method keeps fixed (a multiplier of 0), or
-# NULL when the multipliers aren't known (`NULL`, with a custom `update()`)
-fixed_elements <- function(mat, multipliers) {
-  if (is.null(multipliers)) {
+# the off-diagonal elements that are fixed, as a matrix, or NULL when there are
+# none. `fixed` is empty when the multipliers aren't known, with a custom
+# `update()`
+fixed_elements <- function(fixed, mat) {
+  if (length(fixed) == 0L) {
     return(NULL)
   }
 
-  fixed <- matrix(multipliers, nrow = nrow(mat), ncol = ncol(mat)) == 0
+  fixed <- matrix(fixed, nrow = nrow(mat), ncol = ncol(mat))
   diag(fixed) <- FALSE
   if (!any(fixed)) {
     return(NULL)
@@ -557,10 +583,11 @@ fixed_elements <- function(mat, multipliers) {
   fixed
 }
 
-# say that elements won't move: a multiplier of 0 can be a choice, but often
-# comes from a rounded standard error. `n` has the number of fixed elements,
-# with names when `bend_sensitivity()` reports several weights at once.
-inform_fixed <- function(n) {
+# say that elements won't move: a multiplier or standard error of 0 can be a
+# choice, but often comes from rounding. `n` has the number of fixed elements,
+# with names when `bend_sensitivity()` reports several weights or methods (`arg`)
+# at once. `fixed_by` is what is 0.
+inform_fixed <- function(n, fixed_by, arg = NULL) {
   n <- n[n > 0L]
   if (length(n) == 0L) {
     return(invisible(NULL))
@@ -570,10 +597,10 @@ inform_fixed <- function(n) {
     seq_along(n),
     function(i) {
       with <- if (!is.null(names(n))) {
-        cli::format_inline(" with weights {.val {names(n)[i]}}")
+        cli::format_inline(" with {arg} {.val {names(n)[i]}}")
       }
       cli::format_inline(
-        "{n[i]} element{?s} won't move{with}, because {cli::qty(n[i])}{?its/their} multiplier is 0."
+        "{n[i]} element{?s} won't move{with}, because {cli::qty(n[i])}{?its/their} {fixed_by} is 0."
       )
     },
     character(1)
@@ -594,6 +621,7 @@ inform_fixed <- function(n) {
 check_fixed_correlation <- function(
   x,
   fixed,
+  fixed_by,
   max_correlation,
   mat,
   iteration,
@@ -621,16 +649,16 @@ check_fixed_correlation <- function(
   n <- length(elements)
 
   problem <- if (iteration == 0L) {
-    "{cli::qty(n)}Element{?s} {elements} {?has/have} a multiplier of 0 and an absolute correlation above {max_correlation} in the input."
+    "{cli::qty(n)}Element{?s} {elements} {?has/have} a {fixed_by} of 0 and an absolute correlation above {max_correlation} in the input."
   } else {
-    "{cli::qty(n)}Element{?s} {elements} {?has/have} a multiplier of 0, and {?its/their} absolute correlation went above {max_correlation} after iteration {iteration} because bending changed the variances."
+    "{cli::qty(n)}Element{?s} {elements} {?has/have} a {fixed_by} of 0, and {?its/their} absolute correlation went above {max_correlation} after iteration {iteration} because bending changed the variances."
   }
 
   cli::cli_abort(
     c(
       "Can't cap fixed elements at {.code max_correlation = {max_correlation}}.",
       "x" = problem,
-      "i" = "Increase {.arg max_correlation} in {.fn bend_control}, or give {cli::qty(n)}{?this element/these elements} a positive multiplier."
+      "i" = "Increase {.arg max_correlation} in {.fn bend_control}, or give {cli::qty(n)}{?this element/these elements} a positive {fixed_by}."
     ),
     call = call
   )

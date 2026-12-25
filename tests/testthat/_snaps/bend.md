@@ -328,13 +328,13 @@
     Condition <rlang_error>
       Error in `bend()`:
       ! `method` must be supplied.
-      i Choose `method_higham()`, `method_jorjani()`, `method_scaled_clip()`, or `method_schaeffer()`.
+      i Choose `method_higham()`, `method_jorjani()`, `method_scaled_clip()`, `method_schaeffer()`, or `method_weighted_nearest()`.
       i `vignette("bendR")` compares them.
     Code
       bend_sensitivity(V, weights = list(weights_none(), weights_hadamard(n = W)))
     Condition <rlang_error>
       Error in `bend_sensitivity()`:
       ! `method` must be supplied.
-      i Choose `method_higham()`, `method_jorjani()`, `method_scaled_clip()`, or `method_schaeffer()`.
+      i Choose `method_higham()`, `method_jorjani()`, `method_scaled_clip()`, `method_schaeffer()`, or `method_weighted_nearest()`.
       i `vignette("bendR")` compares them.
 

@@ -42,6 +42,7 @@ reference:
   - method_schaeffer
   - method_scaled_clip
   - method_higham
+  - method_weighted_nearest
 
 - title: Weight methods
   desc: How far each element moves towards the target.

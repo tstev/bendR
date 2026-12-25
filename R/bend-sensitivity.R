@@ -232,11 +232,22 @@ bend_sensitivity <- function(
   })
   fits <- run_bends(jobs, mat, type, call)
   n_fixed <- vapply(fits, `[[`, integer(1), "n_fixed")
-  inform_fixed(vapply(
-    split(n_fixed, factor(bends$weights, labels = names(choices$weights))),
-    max,
-    integer(1)
-  ))
+  # by the weights, or by a method that has its own standard errors
+  own <- vapply(choices$method, \(m) !is.null(m$fixed), logical(1))
+  own <- own[bends$method]
+  most <- function(n, choice, labels) {
+    vapply(split(n, factor(choice, labels = labels)), max, integer(1))
+  }
+  inform_fixed(
+    most(replace(n_fixed, own, 0L), bends$weights, names(choices$weights)),
+    "multiplier",
+    "weights"
+  )
+  inform_fixed(
+    most(replace(n_fixed, !own, 0L), bends$method, names(choices$method)),
+    "standard error",
+    "method"
+  )
 
   varied <- names(choices)[lengths(choices) > 1L]
   labels <- lapply(choices, names)

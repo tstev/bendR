@@ -15,7 +15,8 @@
 #'   this sense, and weighted bends are further away, because they move the
 #'   imprecise elements more to spare the precise ones.
 #' * The changes in standard errors count a change of a precise element more than
-#'   the same change of an imprecise one.
+#'   the same change of an imprecise one. [method_weighted_nearest()] finds the
+#'   nearest matrix in this sense.
 #'   \insertCite{nilforooshan2020;textual}{bendR} compares bending methods on
 #'   distances of both kinds, and uses the weighted ones for weighted bending.
 #' * The condition number is lower when `eps` of the bend method is higher, but

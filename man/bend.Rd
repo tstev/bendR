@@ -51,7 +51,8 @@ if \code{bend_control(digits = )} is set.
 \item \code{missing}: a logical matrix that is \code{TRUE} at the missing elements of
 \code{mat}, or \code{NULL} when it has none.
 \item \code{fixed}: a logical matrix that is \code{TRUE} at the off-diagonal elements
-with a multiplier of 0, which bending didn't change. \code{NULL} when there
+that bending didn't change, because they have a multiplier of 0, or a
+standard error of 0 in \code{\link[=method_weighted_nearest]{method_weighted_nearest()}}. \code{NULL} when there
 are none, or when the multipliers are unknown (with a custom
 \code{update()}).
 \item \code{filled}: \code{mat} with its missing elements filled by the fill method,
@@ -101,7 +102,8 @@ pass \code{type} to skip the message.
 
 Bending a (co)variance matrix can change the variances as well as the
 correlations. \code{\link[=method_higham]{method_higham()}} keeps the variances, and so does a multiplier
-of 0 on the diagonal in \code{\link[=weights_hadamard]{weights_hadamard()}}.
+of 0 on the diagonal in \code{\link[=weights_hadamard]{weights_hadamard()}}, or a standard error of 0 there
+in \code{\link[=method_weighted_nearest]{method_weighted_nearest()}}.
 \code{vignette("covariance-or-correlation")} shows these and other ways to keep
 them.
 }
@@ -185,7 +187,7 @@ matrix;
 \item a message of class \code{bendR_message_filled} when it fills missing
 elements;
 \item a message of class \code{bendR_message_fixed} when elements won't move because
-their multiplier is 0;
+their multiplier or standard error is 0;
 \item a warning of class \code{bendR_warning_out_of_range} when a correlation
 matrix has estimates outside [-1, 1];
 \item a warning of class \code{bendR_warning_not_converged} when it hasn't

@@ -153,6 +153,7 @@ all.equal(diag(fit$result), diag(V))
 Other bend methods:
 \code{\link[=method_jorjani]{method_jorjani()}},
 \code{\link[=method_scaled_clip]{method_scaled_clip()}},
-\code{\link[=method_schaeffer]{method_schaeffer()}}
+\code{\link[=method_schaeffer]{method_schaeffer()}},
+\code{\link[=method_weighted_nearest]{method_weighted_nearest()}}
 }
 \concept{bend methods}

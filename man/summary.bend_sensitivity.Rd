@@ -72,7 +72,8 @@ element alike. \code{\link[=method_higham]{method_higham()}} finds the nearest c
 this sense, and weighted bends are further away, because they move the
 imprecise elements more to spare the precise ones.
 \item The changes in standard errors count a change of a precise element more than
-the same change of an imprecise one.
+the same change of an imprecise one. \code{\link[=method_weighted_nearest]{method_weighted_nearest()}} finds the
+nearest matrix in this sense.
 \insertCite{nilforooshan2020;textual}{bendR} compares bending methods on
 distances of both kinds, and uses the weighted ones for weighted bending.
 \item The condition number is lower when \code{eps} of the bend method is higher, but

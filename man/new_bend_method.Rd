@@ -34,7 +34,8 @@ declares what the method can bend, unlike the \code{type} argument of
 default) or \code{"none"}. With \code{"none"}, \code{\link[=bend]{bend()}} stops with an error unless
 the weights move every element fully to the target, as
 \code{\link[=weights_none]{weights_none()}} does. Use it for a method that weights the change
-itself, or whose algorithm needs full steps, as \code{\link[=method_higham]{method_higham()}} does.}
+itself, as \code{\link[=method_weighted_nearest]{method_weighted_nearest()}} does, or whose algorithm needs full
+steps, as \code{\link[=method_higham]{method_higham()}} does.}
 
 \item{call}{The call shown in messages about the method and stored in the
 result of \code{\link[=bend]{bend()}}. The default, the call that created the method, such as
@@ -50,8 +51,8 @@ positive-definite. In each iteration, \code{\link[=bend]{bend()}} calls \code{st
 moves the matrix towards it with the weight method. A correlation matrix is
 then rescaled to a unit diagonal by \code{\link[=bend]{bend()}} itself, so one method works for
 both matrix types. The built-in methods, \code{\link[=method_jorjani]{method_jorjani()}},
-\code{\link[=method_scaled_clip]{method_scaled_clip()}}, \code{\link[=method_schaeffer]{method_schaeffer()}} and \code{\link[=method_higham]{method_higham()}}, are
-built the same way.
+\code{\link[=method_scaled_clip]{method_scaled_clip()}}, \code{\link[=method_schaeffer]{method_schaeffer()}}, \code{\link[=method_higham]{method_higham()}} and
+\code{\link[=method_weighted_nearest]{method_weighted_nearest()}}, are built the same way.
 }
 \details{
 \link{bendR-extending} has the full contract for \code{step()} and \code{init()}, and

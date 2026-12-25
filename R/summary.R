@@ -159,9 +159,9 @@
 #'   * `filled`: a data frame with one row per filled element and the columns
 #'     `row`, `col`, `filled`, `result`, `lower` and `upper`, as in "Filled
 #'     elements". `NULL` when the matrix had no missing elements.
-#'   * `fixed`: the number of off-diagonal elements that the weights kept
-#'     fixed with a multiplier of 0, counting each pair of traits once; see
-#'     `fixed` in the result of [bend()].
+#'   * `fixed`: the number of off-diagonal elements that were kept fixed,
+#'     counting each pair of traits once; see `fixed` in the result of
+#'     [bend()].
 #'
 #'   `print()` returns `x` invisibly.
 #'

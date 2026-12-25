@@ -106,6 +106,7 @@ bend(V, method = method_jorjani(eps = 1e-3))
 Other bend methods:
 \code{\link[=method_higham]{method_higham()}},
 \code{\link[=method_scaled_clip]{method_scaled_clip()}},
-\code{\link[=method_schaeffer]{method_schaeffer()}}
+\code{\link[=method_schaeffer]{method_schaeffer()}},
+\code{\link[=method_weighted_nearest]{method_weighted_nearest()}}
 }
 \concept{bend methods}

@@ -47,8 +47,8 @@
 #' every iteration, so the result always meets the limit, also when the input
 #' needs no bending, and checks positive-definiteness on the capped matrix.
 #' If capping undoes all of a bending step, [bend()] stops and reports
-#' `converged = FALSE`. Elements that the weights keep fixed are
-#' never capped.
+#' `converged = FALSE`. Elements that the weights or
+#' [method_weighted_nearest()] keep fixed are never capped.
 #'
 #' @section Rounding the result:
 #'

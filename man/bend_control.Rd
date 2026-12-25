@@ -108,8 +108,8 @@ changes the variances.
 every iteration, so the result always meets the limit, also when the input
 needs no bending, and checks positive-definiteness on the capped matrix.
 If capping undoes all of a bending step, \code{\link[=bend]{bend()}} stops and reports
-\code{converged = FALSE}. Elements that the weights keep fixed are
-never capped.
+\code{converged = FALSE}. Elements that the weights or
+\code{\link[=method_weighted_nearest]{method_weighted_nearest()}} keep fixed are never capped.
 }
 
 \section{Rounding the result}{
