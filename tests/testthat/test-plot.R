@@ -148,6 +148,54 @@ test_that("autoplot() shows the standard errors when nothing changed", {
   expect_gt(max(ggplot2::get_layer_data(p, 1)$yend), 0)
 })
 
+test_that("autoplot() shows the changes in the variances, the largest first", {
+  skip_if_not_installed("ggplot2")
+  withr::local_pdf(NULL)
+  mat <- diag(c(10, 20, 30, 40))
+  dimnames(mat) <- list(letters[1:4], letters[1:4])
+  fit <- bend(mat, type = "V", control = no_trace)
+  # the methods of bendR don't lower a variance, but others can
+  diag(fit$result) <- c(12, 20, 27, 44)
+  p <- ggplot2::autoplot(fit, type = "variances")
+
+  # from the bottom of the axis to the top
+  expect_equal(as.character(p$data$trait), c("c", "b", "d", "a"))
+  expect_equal(p$data$relative, c(-0.1, 0, 0.1, 0.2))
+  expect_equal(
+    p$data$label,
+    c(
+      "30 to 27 (-10.0%)",
+      "20 (unchanged)",
+      "40 to 44 (+10.0%)",
+      "10 to 12 (+20.0%)"
+    )
+  )
+  bars <- ggplot2::get_layer_data(p, 1)
+  expect_equal(bars$fill == plot_colours$plum, p$data$relative < 0)
+  # no label is outside the axis
+  expect_no_warning(ggplot2::ggplotGrob(p))
+})
+
+test_that("autoplot() has no bar for a variance that wasn't positive", {
+  skip_if_not_installed("ggplot2")
+  mat <- V
+  mat[1, 1] <- -5
+  p <- ggplot2::autoplot(bend(mat, control = no_trace), type = "variances")
+  expect_equal(nrow(ggplot2::get_layer_data(p, 1)), 4)
+  top <- p$data[nrow(p$data), ]
+  expect_equal(as.character(top$trait), "1")
+  expect_match(top$label, "no percentage", fixed = TRUE)
+})
+
+test_that("autoplot() prints the variances of at most 30 traits", {
+  skip_if_not_installed("ggplot2")
+  layers <- function(n) {
+    fit <- bend(diag(n), type = "V", control = no_trace)
+    length(ggplot2::autoplot(fit, type = "variances")$layers)
+  }
+  expect_equal(layers(30) - layers(31), 1)
+})
+
 test_that("autoplot() checks its arguments and the variances", {
   skip_if_not_installed("ggplot2")
   fit <- bend(V)
@@ -161,6 +209,7 @@ test_that("autoplot() checks its arguments and the variances", {
     ggplot2::autoplot(fit, type = "se", se = matrix(0, 5, 5))
     ggplot2::autoplot(fit, type = "se", se = matrix(1, 2, 2))
     ggplot2::autoplot(fit, type = "eigen", se = matrix(1, 5, 5))
+    ggplot2::autoplot(bend(RG, type = "R"), type = "variances")
   })
   expect_error(
     ggplot2::autoplot(fit, "result", NULL, 1),

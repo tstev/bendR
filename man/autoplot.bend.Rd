@@ -7,14 +7,14 @@
 \usage{
 \method{autoplot}{bend}(
   object,
-  type = c("both", "difference", "result", "input", "se", "eigen"),
+  type = c("both", "difference", "result", "input", "se", "variances", "eigen"),
   se = NULL,
   ...
 )
 
 \method{plot}{bend}(
   x,
-  type = c("both", "difference", "result", "input", "se", "eigen"),
+  type = c("both", "difference", "result", "input", "se", "variances", "eigen"),
   se = NULL,
   ...
 )
@@ -29,6 +29,7 @@
 \item \code{"result"}: the bent matrix.
 \item \code{"input"}: the matrix as given to \code{\link[=bend]{bend()}}.
 \item \code{"se"}: the changes against the standard errors in \code{se}.
+\item \code{"variances"}: the changes in the variances of a (co)variance matrix.
 \item \code{"eigen"}: the eigenvalues before and after bending.
 }}
 
@@ -45,8 +46,8 @@ when both have names. For a (co)variance matrix they are those of the
 }
 \description{
 Shows how \code{\link[=bend]{bend()}} changed a matrix, as heat maps of the input, the result
-or the change, as the changes against their standard errors, or as the
-eigenvalues before and after bending. \code{autoplot()} returns a ggplot object
+or the change, as the changes against their standard errors, as the changes
+in the variances, or as the eigenvalues before and after bending. \code{autoplot()} returns a ggplot object
 that you can change further; \code{plot()} draws it. Both need the ggplot2 package.
 }
 \section{Matrix plots}{
@@ -57,9 +58,9 @@ matrix as a heat map of its lower triangle, with the rows in the same order
 as in the printed matrix. The diagonal is left out. A covariance matrix is
 shown on the correlation scale, after \code{\link[stats:cov2cor]{stats::cov2cor()}}, so that elements
 of traits with different variances can be compared. The changes in
-variance are in \code{\link[=summary.bend]{summary.bend()}}. A covariance matrix with a variance that
-isn't positive can't be shown on the correlation scale, so its input can
-only be plotted with \code{type = "result"} or \code{type = "eigen"}.
+variance have a plot of their own, \code{type = "variances"}. A covariance matrix
+with a variance that isn't positive can't be shown on the correlation scale,
+so its input can't be plotted as a heat map.
 
 Negative values are purple and positive values amber, darker the further
 they are from 0. A value and its negative are equally dark, so strong
@@ -97,6 +98,21 @@ deviations of its two traits in the input, so that traits with different units
 fit in one plot. That doesn't affect the change in standard errors.
 }
 
+\section{Changes in the variances}{
+
+
+\code{type = "variances"} shows how much bending changed the variance of each
+trait, as a percentage of the variance in the input, from the largest
+increase to the largest decrease. Percentages can be compared between traits
+with different units. A large percentage can belong to a tiny variance, so
+the variances before and after bending are printed next to the bars, for at
+most 30 traits.
+
+There is no percentage for a trait whose variance in the input isn't
+positive. It comes first, without a bar. A correlation matrix has no variances
+to plot.
+}
+
 \section{Eigenvalue plot}{
 
 
@@ -119,6 +135,9 @@ autoplot(fit)
 
 # The change, the result minus the input
 autoplot(fit, type = "difference")
+
+# The changes in the variances
+autoplot(fit, type = "variances")
 
 # The eigenvalues before and after bending
 autoplot(fit, type = "eigen")

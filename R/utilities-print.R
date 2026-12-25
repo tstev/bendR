@@ -157,16 +157,25 @@ format_percent <- function(x, digits, flag = "") {
 
 # "0.66 -> 0.124", with more digits when the two would look the same, and one
 # number when nothing changed
-format_change <- function(from, to, digits, format = format_number) {
+format_change <- function(
+  from,
+  to,
+  digits,
+  format = format_number,
+  arrow = change_arrow()
+) {
   for (extra in 0:5) {
     values <- format(c(from, to), digits + extra)
     if (from == to || values[1] != values[2]) {
       break
     }
   }
-  # without UTF-8 cli's own arrow is ">", which reads as "greater than"
-  arrow <- if (cli::is_utf8_output()) " \u2192 " else " -> "
   paste(unique(values), collapse = arrow)
+}
+
+# without UTF-8 cli's own arrow is ">", which reads as "greater than"
+change_arrow <- function() {
+  if (cli::is_utf8_output()) " \u2192 " else " -> "
 }
 
 # labels ----------------------------------------------------------------------

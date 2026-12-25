@@ -61,7 +61,8 @@ plot_matrix <- function(x, diag_fill = NULL, limit = NULL) {
     check_positive_scalar(limit)
   }
 
-  data <- matrix_long(x, diag = TRUE)
+  pairs <- tidy_matrix(x)
+  data <- heatmap_data(pairs, pairs$value)
   if (is.null(limit)) {
     on_scale <- is.null(diag_fill) | data$row != data$col
     limit <- colour_limit(data$value[on_scale])

@@ -154,6 +154,12 @@ correlation changes by up to
 `r sprintf("%.2f", summary(via)$deviation$max_change)` on the correlation
 route, which doesn't depend on scale and keeps every heritability exactly.
 
+Plot the changes in the variances to see which traits they belong to:
+
+```{r wide-variances-plot, eval = rlang::is_installed("ggplot2"), fig.width = 7, fig.height = 4.5, fig.alt = "Bar chart of the change in the variance of each of the 14 traits on the direct route, as a percentage. The variance of CI rises by 87%, from 0.01 to 0.0187, those of NUMS and FSTC by 17% and 14%, and the others by less than 6%."}
+plot(direct, type = "variances")
+```
+
 The distance is in the units of the matrix, so the large variances dominate it:
 
 ```{r wide-shares}

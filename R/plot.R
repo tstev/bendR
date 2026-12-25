@@ -1,8 +1,8 @@
 #' Plot a bend result
 #'
 #' Shows how [bend()] changed a matrix, as heat maps of the input, the result
-#' or the change, as the changes against their standard errors, or as the
-#' eigenvalues before and after bending. `autoplot()` returns a ggplot object
+#' or the change, as the changes against their standard errors, as the changes
+#' in the variances, or as the eigenvalues before and after bending. `autoplot()` returns a ggplot object
 #' that you can change further; `plot()` draws it. Both need the ggplot2 package.
 #'
 #' @section Matrix plots:
@@ -12,9 +12,9 @@
 #' as in the printed matrix. The diagonal is left out. A covariance matrix is
 #' shown on the correlation scale, after [stats::cov2cor()], so that elements
 #' of traits with different variances can be compared. The changes in
-#' variance are in [summary.bend()]. A covariance matrix with a variance that
-#' isn't positive can't be shown on the correlation scale, so its input can
-#' only be plotted with `type = "result"` or `type = "eigen"`.
+#' variance have a plot of their own, `type = "variances"`. A covariance matrix
+#' with a variance that isn't positive can't be shown on the correlation scale,
+#' so its input can't be plotted as a heat map.
 #'
 #' Negative values are purple and positive values amber, darker the further
 #' they are from 0. A value and its negative are equally dark, so strong
@@ -49,6 +49,19 @@
 #' deviations of its two traits in the input, so that traits with different units
 #' fit in one plot. That doesn't affect the change in standard errors.
 #'
+#' @section Changes in the variances:
+#'
+#' `type = "variances"` shows how much bending changed the variance of each
+#' trait, as a percentage of the variance in the input, from the largest
+#' increase to the largest decrease. Percentages can be compared between traits
+#' with different units. A large percentage can belong to a tiny variance, so
+#' the variances before and after bending are printed next to the bars, for at
+#' most 30 traits.
+#'
+#' There is no percentage for a trait whose variance in the input isn't
+#' positive. It comes first, without a bar. A correlation matrix has no variances
+#' to plot.
+#'
 #' @section Eigenvalue plot:
 #'
 #' `type = "eigen"` shows the eigenvalues before and after bending, from the
@@ -65,6 +78,7 @@
 #'   * `"result"`: the bent matrix.
 #'   * `"input"`: the matrix as given to [bend()].
 #'   * `"se"`: the changes against the standard errors in `se`.
+#'   * `"variances"`: the changes in the variances of a (co)variance matrix.
 #'   * `"eigen"`: the eigenvalues before and after bending.
 #' @param se The standard error of each element, only for `type = "se"`: a
 #'   symmetric non-negative matrix the size of the bent matrix, matched by name
@@ -90,6 +104,9 @@
 #' # The change, the result minus the input
 #' autoplot(fit, type = "difference")
 #'
+#' # The changes in the variances
+#' autoplot(fit, type = "variances")
+#'
 #' # The eigenvalues before and after bending
 #' autoplot(fit, type = "eigen")
 #'
@@ -99,7 +116,15 @@
 #' @exportS3Method ggplot2::autoplot
 autoplot.bend <- function(
   object,
-  type = c("both", "difference", "result", "input", "se", "eigen"),
+  type = c(
+    "both",
+    "difference",
+    "result",
+    "input",
+    "se",
+    "variances",
+    "eigen"
+  ),
   se = NULL,
   ...
 ) {
@@ -112,7 +137,15 @@ autoplot.bend <- function(
 #' @export
 plot.bend <- function(
   x,
-  type = c("both", "difference", "result", "input", "se", "eigen"),
+  type = c(
+    "both",
+    "difference",
+    "result",
+    "input",
+    "se",
+    "variances",
+    "eigen"
+  ),
   se = NULL,
   ...
 ) {
@@ -170,24 +203,30 @@ bend_plot <- function(object, type, se = NULL, call = caller_env()) {
       call = call
     )
   }
+  if (type == "variances") {
+    return(plot_variances(object, call))
+  }
   if (type == "eigen") {
-    return(plot_eigen(object$eigenvalues))
+    return(plot_eigen(tidy(object, "eigen")))
   }
 
   covariance <- object$type == "V"
-  result <- plot_scale(object$result, covariance)
-  input <- if (type != "result") {
-    plot_scale(object$input, covariance, what = "input", call = call)
+  if (covariance) {
+    check_has_correlations(object$result, "result", call)
+    if (type != "result") {
+      check_has_correlations(object$input, "input", call)
+    }
   }
+  pairs <- tidy(object)
 
   data <- switch(
     type,
-    result = matrix_long(result),
-    input = matrix_long(input),
-    difference = matrix_long(result - input),
+    result = heatmap_data(pairs, pairs$result),
+    input = heatmap_data(pairs, pairs$input),
+    difference = heatmap_data(pairs, pairs$change),
     both = rbind(
-      cbind(matrix_long(input), matrix = "Input"),
-      cbind(matrix_long(result), matrix = "Result")
+      cbind(heatmap_data(pairs, pairs$input), matrix = "Input"),
+      cbind(heatmap_data(pairs, pairs$result), matrix = "Result")
     )
   )
   if (type == "both") {
@@ -217,7 +256,7 @@ bend_plot <- function(object, type, se = NULL, call = caller_env()) {
   p <- plot_heatmap(
     data,
     limits,
-    show_values = nrow(result) <= plot_max_labelled,
+    show_values = nrow(object$result) <= plot_max_labelled,
     outside = if (type != "difference") "Outside [-1, 1]"
   ) +
     ggplot2::labs(title = title, fill = fill)
@@ -231,11 +270,9 @@ bend_plot <- function(object, type, se = NULL, call = caller_env()) {
   p
 }
 
-# `mat` on the correlation scale: a covariance matrix through `cov2cor()`
-plot_scale <- function(mat, covariance, what = "result", call = caller_env()) {
-  if (!covariance) {
-    return(mat)
-  }
+# a covariance matrix needs positive variances to be shown as correlations;
+# those of tidy() would be NA, which looks like a missing element
+check_has_correlations <- function(mat, what, call) {
   variances <- diag(mat)
   bad <- which(!(variances > 0))
   if (length(bad) > 0) {
@@ -244,12 +281,12 @@ plot_scale <- function(mat, covariance, what = "result", call = caller_env()) {
       c(
         "Can't show the {what} on the correlation scale.",
         "x" = "The variance{?s} of trait{?s} {names} {?is/are} not positive.",
-        "i" = "Use {.code type = \"result\"} or {.code type = \"eigen\"}, and {.fn summary} for the changes in variance."
+        "i" = "Use {.code type = \"result\"}, {.code type = \"variances\"} or {.code type = \"eigen\"}."
       ),
       call = call
     )
   }
-  stats::cov2cor(mat)
+  invisible(NULL)
 }
 
 # the names of the traits, or their indices when `mat` has no dimnames
@@ -258,11 +295,10 @@ matrix_labels <- function(mat) {
   make.unique(as.character(labels))
 }
 
-# the lower triangle of `mat` as a data frame like that of `tidy_matrix()`, which
-# has the pairs of the upper triangle
-matrix_long <- function(mat, diag = FALSE) {
-  pairs <- matrix_pairs(mat, diag)
-  data.frame(row = pairs$col, col = pairs$row, value = pairs$value)
+# the `pairs` of a tidy() method or tidy_matrix(), which are those of the upper
+# triangle, as the lower triangle of a heat map
+heatmap_data <- function(pairs, value) {
+  data.frame(row = pairs$col, col = pairs$row, value = value)
 }
 
 # the end of a colour scale around 0 that has all `values`
@@ -517,13 +553,7 @@ plot_se <- function(object, se, call) {
       fill = NULL,
       shape = NULL
     ) +
-    ggplot2::theme_minimal() +
-    ggplot2::theme(
-      panel.grid.minor = ggplot2::element_blank(),
-      legend.position = "top",
-      text = ggplot2::element_text(colour = plot_colours$ink),
-      axis.text = ggplot2::element_text(colour = plot_colours$ink)
-    )
+    plot_theme()
 }
 
 # one row per element with an estimate, as in se_stats(). For a (co)variance
@@ -534,8 +564,7 @@ se_data <- function(object, se, call) {
   is_cov <- identical(object$type, "V")
   size <- 1
   if (is_cov) {
-    # stops when a variance isn't positive
-    plot_scale(input, covariance = TRUE, what = "input", call = call)
+    check_has_correlations(input, "input", call)
     size <- sqrt(outer(diag(input), diag(input)))
   }
 
@@ -551,6 +580,98 @@ se_data <- function(object, se, call) {
     change = (change / size)[keep],
     ratio = ifelse(se > 0, change / se, NA_real_)[keep]
   )
+}
+
+# a bar per trait with the change in its variance
+plot_variances <- function(object, call) {
+  if (!identical(object$type, "V")) {
+    cli::cli_abort(
+      "A correlation matrix has no variances to plot.",
+      call = call
+    )
+  }
+
+  data <- tidy_variances(object$input, object$result)
+  # rounding error is no change
+  same <- !is.na(data$relative) & !changed_each(data$relative)
+  data$relative[same] <- 0
+  data$direction <- ifelse(data$relative < 0, "lower", "higher")
+
+  # from the bottom of the axis to the top
+  data <- data[order(data$relative, -as.integer(data$trait)), ]
+  data$trait <- factor(data$trait, levels = data$trait)
+
+  before <- format_number(data$before, 3)
+  known <- !is.na(data$relative)
+  percent <- rep("no percentage", nrow(data))
+  percent[known] <- format_percent(data$relative[known], 3, flag = "+")
+  data$label <- ifelse(
+    data$relative %in% 0,
+    paste(before, "(unchanged)"),
+    sprintf(
+      "%s (%s)",
+      mapply(format_change, data$before, data$after, 3, arrow = " to "),
+      percent
+    )
+  )
+  # beside the bar of an increase, and beside the zero line otherwise
+  range <- range(0, data$relative, na.rm = TRUE)
+  width <- if (diff(range) > 0) diff(range) else 0.01
+  data$label_x <- pmax(data$relative, 0, na.rm = TRUE) + 0.01 * width
+
+  p <- ggplot2::ggplot(
+    data,
+    ggplot2::aes(x = .data$relative, y = .data$trait)
+  ) +
+    ggplot2::geom_col(
+      ggplot2::aes(fill = .data$direction),
+      data = data[known, ],
+      width = 0.65
+    ) +
+    ggplot2::geom_vline(xintercept = 0, colour = plot_colours$grey) +
+    ggplot2::scale_fill_manual(
+      values = c(higher = plot_colours$amber, lower = plot_colours$plum),
+      guide = "none"
+    ) +
+    ggplot2::scale_y_discrete(limits = levels(data$trait)) +
+    ggplot2::labs(
+      title = "Changes in the variances by bending",
+      x = "Change, % of the variance in the input",
+      y = NULL
+    ) +
+    plot_theme() +
+    ggplot2::theme(panel.grid.major.y = ggplot2::element_blank())
+
+  show_labels <- nrow(data) <= 30
+  if (show_labels) {
+    p <- p +
+      ggplot2::geom_text(
+        ggplot2::aes(x = .data$label_x, label = .data$label),
+        hjust = 0,
+        size = 3.3,
+        colour = plot_colours$ink
+      )
+  }
+  p +
+    ggplot2::scale_x_continuous(
+      labels = scales::label_percent(),
+      limits = c(range[1], if (diff(range) > 0) max(data$label_x) else width),
+      # room for the text beside the longest bar
+      expand = ggplot2::expansion(
+        mult = c(0.03, if (show_labels) 0.4 else 0.03)
+      )
+    )
+}
+
+# the theme of the plots with axes
+plot_theme <- function() {
+  ggplot2::theme_minimal() +
+    ggplot2::theme(
+      panel.grid.minor = ggplot2::element_blank(),
+      legend.position = "top",
+      text = ggplot2::element_text(colour = plot_colours$ink),
+      axis.text = ggplot2::element_text(colour = plot_colours$ink)
+    )
 }
 
 plot_eigen <- function(eigenvalues) {
@@ -596,13 +717,7 @@ plot_eigen <- function(eigenvalues) {
       colour = NULL,
       shape = NULL
     ) +
-    ggplot2::theme_minimal() +
-    ggplot2::theme(
-      panel.grid.minor = ggplot2::element_blank(),
-      legend.position = "top",
-      text = ggplot2::element_text(colour = plot_colours$ink),
-      axis.text = ggplot2::element_text(colour = plot_colours$ink)
-    )
+    plot_theme()
 }
 
 # whole ranks only

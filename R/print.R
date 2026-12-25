@@ -159,7 +159,11 @@ largest_variance_change <- function(x, digits) {
 # whether a relative change, or that of a correlation, is more than rounding
 # error; the same limit as bend_stalled()
 changed <- function(change) {
-  any(abs(change) > 64 * .Machine$double.eps)
+  any(changed_each(change))
+}
+
+changed_each <- function(change) {
+  abs(change) > 64 * .Machine$double.eps
 }
 
 # the number of missing (or fixed) elements, counting each pair of traits once
