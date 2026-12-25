@@ -208,6 +208,7 @@ fit
 \seealso{
 Other bending functions:
 \code{\link[=autoplot.bend]{autoplot.bend()}},
+\code{\link[=autoplot.bend_sensitivity]{autoplot.bend_sensitivity()}},
 \code{\link[=bend]{bend()}},
 \code{\link[=bend_sensitivity]{bend_sensitivity()}},
 \code{\link[=fill_missing]{fill_missing()}},

@@ -209,6 +209,7 @@ summary(fit_rg, se = RG_SE)
 \seealso{
 Other bending functions:
 \code{\link[=autoplot.bend]{autoplot.bend()}},
+\code{\link[=autoplot.bend_sensitivity]{autoplot.bend_sensitivity()}},
 \code{\link[=bend]{bend()}},
 \code{\link[=bend_control]{bend_control()}},
 \code{\link[=bend_sensitivity]{bend_sensitivity()}},

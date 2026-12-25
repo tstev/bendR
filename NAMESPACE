@@ -2,7 +2,9 @@
 
 S3method(as.matrix,bend)
 S3method(ggplot2::autoplot,bend)
+S3method(ggplot2::autoplot,bend_sensitivity)
 S3method(plot,bend)
+S3method(plot,bend_sensitivity)
 S3method(print,bend)
 S3method(print,bendR_control)
 S3method(print,bendR_fill)

@@ -128,7 +128,8 @@
 #'     whether only some were bent. `NULL` otherwise.
 #'
 #' @family bending functions
-#' @seealso [summary.bend()] for how much one bend changed the matrix.
+#' @seealso [`plot()`][plot.bend_sensitivity()] to draw the ranges, and
+#'   [summary.bend()] for how much one bend changed the matrix.
 #'
 #' @examples
 #' # Does it matter whether the bending is weighted?

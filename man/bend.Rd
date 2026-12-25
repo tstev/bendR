@@ -228,6 +228,7 @@ elements, \code{vignette("bendR")} for a worked example, and
 
 Other bending functions:
 \code{\link[=autoplot.bend]{autoplot.bend()}},
+\code{\link[=autoplot.bend_sensitivity]{autoplot.bend_sensitivity()}},
 \code{\link[=bend_control]{bend_control()}},
 \code{\link[=bend_sensitivity]{bend_sensitivity()}},
 \code{\link[=fill_missing]{fill_missing()}},

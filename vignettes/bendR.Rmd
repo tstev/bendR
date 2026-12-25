@@ -421,7 +421,7 @@ list is the reference, here weighting with the standard errors and
 `method_jorjani()`:
 
 ```{r sensitivity-weights}
-bend_sensitivity(
+sens_w <- bend_sensitivity(
   RG,
   method = list(
     jorjani = method_jorjani(eps = 0.005),
@@ -434,6 +434,7 @@ bend_sensitivity(
   type = "R",
   control = bend_control(max_condition = 1000)
 )
+sens_w
 ```
 
 The columns say which choice a correlation depends on. `weights` is the
@@ -443,6 +444,13 @@ range over the two weight methods with the reference bend method, and
 most of the change. With several missing elements, `fill_mix = TRUE` also
 tries fills that differ between them, and the bends can run in parallel; see
 `?bend_sensitivity`.
+
+`plot()` shows the correlations that depend most on the choices, from their
+lowest to their highest value over all bends:
+
+```{r plot-sensitivity, eval = has_ggplot2, fig.width = 7, fig.height = 5, fig.alt = "Range of the 15 correlations of RG that depend most on the choices, over 4 bends, with markers for the input and the reference bend. The correlation of CTFS with CI has the widest range, from 0.11 to 0.51, and is 0.66 in the input. Nine of the 15 correlations are those of CI."}
+plot(sens_w)
+```
 
 ## Summary
 

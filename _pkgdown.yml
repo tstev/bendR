@@ -27,6 +27,7 @@ reference:
   - autoplot.bend
   - tidy.bend
   - bend_sensitivity
+  - autoplot.bend_sensitivity
 
 - title: Bend methods
   desc: How a target is proposed in each iteration.

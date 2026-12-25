@@ -203,10 +203,12 @@ bend_sensitivity(
 
 }
 \seealso{
+\code{\link[=plot.bend_sensitivity]{plot()}} to draw the ranges, and
 \code{\link[=summary.bend]{summary.bend()}} for how much one bend changed the matrix.
 
 Other bending functions:
 \code{\link[=autoplot.bend]{autoplot.bend()}},
+\code{\link[=autoplot.bend_sensitivity]{autoplot.bend_sensitivity()}},
 \code{\link[=bend]{bend()}},
 \code{\link[=bend_control]{bend_control()}},
 \code{\link[=fill_missing]{fill_missing()}},
