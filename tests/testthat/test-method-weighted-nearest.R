@@ -210,10 +210,13 @@ test_that("method_weighted_nearest() checks the matrix against `se`", {
   se <- rg_se()
   gap <- se
   gap[1, 2] <- gap[2, 1] <- NA
+  renamed <- se
+  rownames(renamed)[1] <- colnames(renamed)[1] <- "other"
   negative <- diag(c(1, -1))
 
   expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend(RG, method_weighted_nearest(se[1:3, 1:3]))
+    bend(RG, method_weighted_nearest(renamed))
     bend(RG, method_weighted_nearest(gap))
     bend(negative, method_weighted_nearest(diag(2)), type = "V")
     bend(RG, method_weighted_nearest(se), weights = weights_hadamard(se = se))

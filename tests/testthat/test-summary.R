@@ -239,7 +239,7 @@ test_that("a change of exactly 2 standard errors isn't more than 2", {
   expect_equal(s$over_2, 0L)
 })
 
-test_that("summary() checks the standard errors", {
+test_that("summary() checks its arguments", {
   fit <- bend(RG, method_jorjani(), type = "R", control = no_trace)
   missing <- negative <- renamed <- RG_SE
   missing[1, 2] <- missing[2, 1] <- NA
@@ -252,6 +252,7 @@ test_that("summary() checks the standard errors", {
     summary(fit, se = missing)
     summary(fit, se = negative)
     summary(fit, se = renamed)
+    summary(fit, SE = RG_SE)
   })
 })
 

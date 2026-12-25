@@ -92,9 +92,8 @@ write_matrix <- function(
 
   if (is.null(digits)) {
     digits <- control$digits
-    rounding <- rounding %||% control$rounding
   }
-  rounding <- rounding %||% by_type
+  rounding <- rounding %||% control$rounding %||% by_type
   if (is.null(digits)) {
     digits <- 6L
     cli::cli_inform(

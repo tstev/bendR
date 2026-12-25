@@ -1,4 +1,4 @@
-# summary() checks the standard errors
+# summary() checks its arguments
 
     Code
       summary(fit, se = 0.1)
@@ -30,6 +30,13 @@
       ! `se` must have the same row and column names as the bent matrix, in any order.
       x Names in only one of them: "other" and "MAS".
       i Remove the names of one of them to match by position.
+    Code
+      summary(fit, SE = RG_SE)
+    Condition <rlib_error_dots_nonempty>
+      Error in `summary()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * SE = RG_SE
 
 # print() of summary() describes the changes in standard errors
 

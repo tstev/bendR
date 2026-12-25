@@ -8,6 +8,13 @@
       i The bent matrix is a 5x5 matrix.
       x `se` is a 2x2 matrix.
     Code
+      summary(sens, SE = W)
+    Condition <rlib_error_dots_nonempty>
+      Error in `summary()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * SE = W
+    Code
       print(summary(sens), n = "all")
     Condition <rlang_error>
       Error in `print()`:

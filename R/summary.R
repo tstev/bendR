@@ -128,7 +128,7 @@
 #'   correlation matrix. `NULL`, the default, leaves the comparison out.
 #' @param x A `summary.bend` object.
 #' @param digits Number of significant digits to print.
-#' @param ... Not used.
+#' @param ... Must be empty for `summary()`, and isn't used by `print()`.
 #'
 #' @return `summary()` returns an object of class `summary.bend`: a list with
 #'   * `method`, `weights`, `fill`, `type`, `iterations`,
@@ -180,6 +180,7 @@
 #'
 #' @export
 summary.bend <- function(object, se = NULL, ...) {
+  rlang::check_dots_empty()
   # bending started from the filled matrix; the changes are those of the
   # known elements
   input <- bend_start(object)

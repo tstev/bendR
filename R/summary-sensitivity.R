@@ -98,6 +98,7 @@
 #'
 #' @export
 summary.bend_sensitivity <- function(object, se = NULL, ...) {
+  rlang::check_dots_empty()
   if (!is.null(se)) {
     # checked once here, so that an error doesn't come from one of the bends
     se <- match_se(se, object)

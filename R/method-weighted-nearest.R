@@ -197,7 +197,8 @@ weighted_nearest_init <- function(mat, type, missing, se, eps) {
       )
     )
   }
-  se <- unname(match_names(se, mat, rlang::current_env()))
+  se <- match_names(se, mat, rlang::current_env(), what = "{.arg se}")
+  se <- unname(se)
 
   variances <- diag(mat)
   if (!all(variances > 0)) {

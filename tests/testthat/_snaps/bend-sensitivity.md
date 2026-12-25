@@ -92,6 +92,14 @@
       ! Can't bend 1 of the 2 combinations.
       x Bend 2 failed: Can't compute the target of the bend method. Caused by error in `step()`: ! Not today.
 
+# print() checks the number of ranges to show
+
+    Code
+      print(sens, n = 0)
+    Condition <rlang_error>
+      Error in `print()`:
+      ! `n` must be a whole number larger than or equal to 1, not the number 0.
+
 # print() shows what was varied and the largest ranges
 
     Code

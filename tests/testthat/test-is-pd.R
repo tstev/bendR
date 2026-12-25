@@ -13,6 +13,7 @@ test_that("is_pd() and is_pd2() need a numeric matrix with finite values", {
   expect_snapshot(error = TRUE, {
     is_pd(text)
     is_pd2(text)
+    is_pd(matrix(numeric(), 0, 0))
     is_pd(infinite)
     is_pd2(infinite)
   })

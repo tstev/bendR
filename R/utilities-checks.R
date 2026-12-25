@@ -137,8 +137,17 @@ check_square_matrix <- function(
     return(invisible(NULL))
   }
 
-  if (nrow(x) == ncol(x)) {
+  if (nrow(x) == ncol(x) && nrow(x) > 0L) {
     return(invisible(NULL))
+  }
+
+  if (nrow(x) == ncol(x)) {
+    cli::cli_abort(
+      "{.arg {arg}} must have at least one row and column.",
+      ...,
+      arg = arg,
+      call = call
+    )
   }
 
   cli::cli_abort(

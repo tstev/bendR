@@ -27,6 +27,15 @@ test_that("write_matrix() takes the digits of the bend", {
     fit$result[lower.tri(fit$result, diag = TRUE)]
   )
 
+  # and its rounding, also for another number of digits
+  decimals <- bend(
+    V,
+    method = method_scaled_clip(),
+    control = bend_control(digits = 4, rounding = "decimals", trace = FALSE)
+  )
+  write_matrix(decimals, file, digits = 1)
+  expect_equal(readLines(file)[1], "103.3")
+
   # no exponents, also for small and large values
   write_matrix(diag(c(1.23456e-7, 1.23456e7)), file, digits = 3)
   expect_equal(readLines(file), c("0.000000123", "0 12300000"))

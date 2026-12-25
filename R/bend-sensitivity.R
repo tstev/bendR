@@ -711,6 +711,7 @@ variance_ranges <- function(results, bends, varied, names) {
 
 #' @export
 print.bend_sensitivity <- function(x, digits = 3, n = 5, ...) {
+  rlang::check_number_whole(n, min = 1, allow_infinite = TRUE)
   is_missing <- !is.null(x$missing)
 
   known <- upper.tri(x$input)

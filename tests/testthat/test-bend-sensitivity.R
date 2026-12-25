@@ -308,6 +308,11 @@ test_that("bend_sensitivity() checks what it is asked to compare", {
   })
 })
 
+test_that("print() checks the number of ranges to show", {
+  sens <- bend_sensitivity(V, method_jorjani(), weights = two_weights())
+  expect_snapshot(error = TRUE, cnd_class = TRUE, print(sens, n = 0))
+})
+
 test_that("print() shows what was varied and the largest ranges", {
   gaps <- with_gaps(RG, rbind(c(1, 4), c(2, 9)))
   stalled <- weights_hadamard(multipliers = W * 0, scale = FALSE)

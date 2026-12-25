@@ -53,6 +53,15 @@
       i `se` is a 3x3 matrix.
       x `mat` is a 14x14 matrix.
     Code
+      bend(RG, method_weighted_nearest(renamed))
+    Condition <rlang_error>
+      Error in `method_weighted_nearest()`:
+      ! Can't set up the bend method.
+      Caused by error in `weighted_nearest_init()`:
+      ! `se` must have the same row and column names as `mat`, in any order.
+      x Names in only one of them: "other" and "MAS".
+      i Remove the names of one of them to match by position.
+    Code
       bend(RG, method_weighted_nearest(gap))
     Condition <rlang_error>
       Error in `method_weighted_nearest()`:
@@ -72,7 +81,7 @@
       bend(RG, method_weighted_nearest(se), weights = weights_hadamard(se = se))
     Condition <rlang_error>
       Error in `bend()`:
-      ! `method`, `method_weighted_nearest(se)`, only works with `weights = weights_none()`.
+      ! `method_weighted_nearest(se)` only works with `weights = weights_none()`.
       x `weights_hadamard(se = se)` moves some elements only part of the way to the target.
       i The bend method needs every element to move fully to its target in each iteration.
 

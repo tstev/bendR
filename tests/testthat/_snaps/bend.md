@@ -154,7 +154,7 @@
       bend(RG, method = method_only_v())
     Condition
       Error in `bend()`:
-      ! `method_only_v()`, doesn't support matrix type "R".
+      ! `method_only_v()` doesn't support matrix type "R".
       i Supported types: "V".
     Code
       bend(V, method_jorjani(), type = "R")

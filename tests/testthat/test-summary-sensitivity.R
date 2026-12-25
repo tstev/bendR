@@ -67,6 +67,7 @@ test_that("summary() of bend_sensitivity() checks its arguments", {
   sens <- bend_sensitivity(V, method_jorjani(), weights = two_weights())
   expect_snapshot(error = TRUE, cnd_class = TRUE, {
     summary(sens, se = matrix(1, 2, 2))
+    summary(sens, SE = W)
     print(summary(sens), n = "all")
   })
 })

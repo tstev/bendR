@@ -18,7 +18,7 @@ row and column names they are matched by name, otherwise by position. It
 may be \code{NA} at the filled elements. The diagonal isn't used for a
 correlation matrix. \code{NULL}, the default, leaves the comparison out.}
 
-\item{...}{Not used.}
+\item{...}{Must be empty for \code{summary()}, and isn't used by \code{print()}.}
 
 \item{x}{A \code{summary.bend} object.}
 

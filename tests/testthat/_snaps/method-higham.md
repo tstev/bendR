@@ -4,7 +4,7 @@
       bend(RG, method = method_higham(), weights = weights_hadamard(se = RG_SE))
     Condition <rlang_error>
       Error in `bend()`:
-      ! `method_higham()`, only works with `weights = weights_none()`.
+      ! `method_higham()` only works with `weights = weights_none()`.
       x `weights_hadamard(se = RG_SE)` moves some elements only part of the way to the target.
       i The bend method needs every element to move fully to its target in each iteration.
 
