@@ -157,6 +157,14 @@ more correlations pass 2 standard errors, but none is as far off as the
 correlation of `CI` with `FSTC` is without weights. `summary(fit, se = RG_SE)`
 prints these numbers with the other changes.
 
+`tidy()` gives the changes as a data frame, with one row per pair of traits.
+Use it to list the correlations that changed most:
+
+```{r tidy}
+changes <- tidy(fit_w)
+head(changes[order(-abs(changes$change)), ], 5)
+```
+
 ## Plot the result
 
 `plot()` shows where bending changed the matrix; it needs the ggplot2

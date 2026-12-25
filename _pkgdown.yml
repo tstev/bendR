@@ -25,6 +25,7 @@ reference:
   - bend_control
   - summary.bend
   - autoplot.bend
+  - tidy.bend
   - bend_sensitivity
 
 - title: Bend methods
@@ -63,6 +64,7 @@ reference:
   contents:
   - is_pd
   - cor2cov
+  - tidy_matrix
 
 - title: Extending bendR
   desc: Write your own bend, weight or fill method.

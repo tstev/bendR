@@ -32,6 +32,7 @@ cor2cov(R, diag(V))
 \seealso{
 Other matrix tools:
 \code{\link[=correlation_bounds]{correlation_bounds()}},
-\code{\link[=is_pd]{is_pd()}}
+\code{\link[=is_pd]{is_pd()}},
+\code{\link[=tidy_matrix]{tidy_matrix()}}
 }
 \concept{matrix tools}

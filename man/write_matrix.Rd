@@ -92,6 +92,7 @@ Other bending functions:
 \code{\link[=bend_control]{bend_control()}},
 \code{\link[=bend_sensitivity]{bend_sensitivity()}},
 \code{\link[=fill_missing]{fill_missing()}},
-\code{\link[=summary.bend]{summary.bend()}}
+\code{\link[=summary.bend]{summary.bend()}},
+\code{\link[=tidy.bend]{tidy.bend()}}
 }
 \concept{bending functions}
