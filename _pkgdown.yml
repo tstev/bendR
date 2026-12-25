@@ -68,6 +68,16 @@ reference:
   - fill_within_bounds
   - correlation_bounds
 
+- title: Pooling
+  desc: >
+    Experimental. Combine the estimates of separate analyses into one
+    positive-definite matrix per component.
+  contents:
+  - pool
+  - pool_canonical
+  - pool_likelihood
+  - pool_component
+
 - title: Writing results
   desc: Write a bent matrix to disk for other software.
   contents:
