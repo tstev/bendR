@@ -10,16 +10,23 @@
 
 ## Overview
 
-bendR makes symmetric matrices that are not positive-definite (PD) PD
-again, changing them as little as possible (“bending”).
+bendR turns a covariance or correlation matrix that is not
+positive-definite (PD) into one that is, and keeps it close to the
+original. This is called bending.
 
-In animal breeding, genetic parameters come from the literature or from
-separate analyses with varying amounts of data. Combined in one
-covariance matrix, for example for breeding value estimation, they often
-give a matrix that is not PD. bendR bends such matrices with unweighted
-(Schaeffer 2014) or weighted (Jorjani, Klei, and Emanuelson 2003)
-methods, fills missing elements, and shows how much the result depends
-on these choices.
+In animal and plant breeding, genetic parameters often come from the
+literature or from separate analyses with varying amounts of data.
+Combined in one matrix, for example to estimate breeding values, they
+may not fit together, and the matrix is not PD. With bendR you can:
+
+- bend the matrix with one of several methods, or with your own;
+- change reliable estimates less than unreliable ones, for example by
+  weighting with their standard errors;
+- fill missing elements;
+- see what changed, and how much the result depends on your choices.
+
+The [function reference](https://tstev.github.io/bendR/reference/) lists
+all methods, and their help pages explain how each one works.
 
 ## Installation
 
@@ -60,14 +67,14 @@ fit
 #> # `summary()` shows all changes, `plot()` draws them
 ```
 
-`plot()` shows the input and the bent matrix side by side, on the
-correlation scale:
+`plot()` shows the input and the bent matrix side by side, as
+correlations:
 
 ``` r
 plot(fit)
 ```
 
-<img src="man/figures/README-usage-plot-1.png" alt="Heat maps of the lower triangle of V and of the bent matrix, on the correlation scale. Bending lowers the largest correlations, for example from 0.95 to 0.87 or 0.90." width="100%" />
+<img src="man/figures/README-usage-plot-1.png" alt="Heat maps of the lower triangle of V and of the bent matrix, as correlations. Bending lowers the largest correlations, for example from 0.95 to 0.87 or 0.90." width="100%" />
 
 ## Learn more
 
@@ -123,13 +130,6 @@ Yang, et al. 2024. “Phenotypic and Genetic Analyses of Mastitis,
 Endometritis, and Ketosis on Milk Production and Reproduction Traits in
 Chinese Holstein Cattle.” *Animals* 14 (16): 2372.
 <https://doi.org/10.3390/ani14162372>.
-
-</div>
-
-<div id="ref-schaeffer2014" class="csl-entry">
-
-Schaeffer, L. R. 2014. “Making Covariance Matrices Positive Definite.”
-<https://animalbiosciences.uoguelph.ca/~lrs/ELARES/PDforce.pdf>.
 
 </div>
 
