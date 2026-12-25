@@ -842,8 +842,8 @@ test_that("a stack overflow inside a user-supplied function names the method", {
   )
 })
 
-test_that("the labels for error messages are only built when an error occurs", {
-  local_mocked_bindings(plugin_labels = function() stop("labels were built"))
+test_that("names for error messages are only formatted when an error occurs", {
+  local_mocked_bindings(plugin_name = function(...) stop("name was formatted"))
 
   expect_no_error(
     bend(

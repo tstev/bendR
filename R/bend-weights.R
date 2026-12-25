@@ -47,13 +47,7 @@ new_weight_method <- function(
   update = NULL,
   call = rlang::caller_call()
 ) {
-  # the call that created the method, for messages and the result
-  if (is.null(call)) {
-    call <- rlang::current_call()
-  }
-  # a call taken from the stack can carry a source reference, which would
-  # print instead of the call
-  attr(call, "srcref") <- NULL
+  call <- creation_call(call, rlang::current_call())
   check_function_args(init, optional = c("mat", "type", "missing"))
   check_function_args(
     update,
@@ -99,13 +93,14 @@ update_hadamard <- function(mat, target, w) {
   mat - (mat - target) * w
 }
 
-call_weights_init <- function(weights, mat, type, missing, labels, call) {
+call_weights_init <- function(weights, mat, type, missing) {
+  call <- weights$call
   w <- call_plugin(
     weights$init,
     "init",
     weights$init_args,
     list(mat = mat, type = type, missing = missing),
-    labels$failed$weights_init,
+    "Can't set up the weights.",
     call
   )
 
@@ -127,7 +122,7 @@ call_weights_init <- function(weights, mat, type, missing, labels, call) {
     if (!shape_ok || !all(is.finite(w)) || any(w < 0)) {
       cli::cli_abort(
         c(
-          "{labels$weights_init} must return a single number or a {nrow(mat)}x{ncol(mat)} matrix of finite, non-negative multipliers.",
+          "{.fn init} of the weight method must return a single number or a {nrow(mat)}x{ncol(mat)} matrix of finite, non-negative multipliers.",
           "x" = "It returned {describe_value(w)}."
         ),
         call = call
@@ -149,54 +144,10 @@ call_weights_init <- function(weights, mat, type, missing, labels, call) {
   w
 }
 
-# put the multipliers `w` in the order of the rows and columns of `mat` when
-# both have names; otherwise they are matched by position. Symmetric
-# matrices have the same row and column names. `what` and `target` name `w` and
-# `mat` in the error.
-match_names <- function(
-  w,
-  mat,
-  call,
-  what = "The multipliers of {.code {call_label(call)}}",
-  target = "{.arg mat}"
-) {
-  names_w <- rownames(w)
-  names_mat <- rownames(mat)
-  if (is.null(names_w) || is.null(names_mat) || identical(names_w, names_mat)) {
-    return(w)
-  }
-
-  if (
-    setequal(names_w, names_mat) &&
-      !anyDuplicated(names_w) &&
-      !anyDuplicated(names_mat)
-  ) {
-    return(w[names_mat, names_mat])
-  }
-
-  only_one <- union(setdiff(names_w, names_mat), setdiff(names_mat, names_w))
-  cli::cli_abort(
-    c(
-      paste(
-        cli::format_inline(what),
-        "must have the same row and column names as",
-        paste0(target, ", in any order.")
-      ),
-      "x" = if (length(only_one)) {
-        "Names in only one of them: {.val {only_one}}."
-      } else {
-        "Names appear more than once."
-      },
-      "i" = "Remove the names of one of them to match by position."
-    ),
-    call = call
-  )
-}
-
 # a function that calls `update()` of `weights` and checks its result, built
 # once like step_caller(); without `update()`, the multipliers in `state`
 # move the elements
-update_caller <- function(weights, labels) {
+update_caller <- function(weights) {
   if (is.null(weights$update)) {
     return(update_hadamard)
   }
@@ -206,7 +157,7 @@ update_caller <- function(weights, labels) {
     weights$update,
     "update",
     weights$update_args,
-    labels$failed$update,
+    "Can't update the matrix with the weights.",
     call
   )
 
@@ -216,7 +167,10 @@ update_caller <- function(weights, labels) {
     check_returned_matrix(
       nxt,
       mat,
-      what = paste("The matrix returned by", labels$update),
+      what = paste(
+        "The matrix returned by",
+        plugin_name("update", "weight method")
+      ),
       call = call
     )
 

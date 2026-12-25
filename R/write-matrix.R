@@ -88,12 +88,11 @@ write_matrix <- function(
   if (is.null(type)) {
     type <- if (is_correlation_matrix(x)) "R" else "V"
   }
-  by_type <- if (identical(type, "R")) "decimals" else "significant"
 
   if (is.null(digits)) {
     digits <- control$digits
   }
-  rounding <- rounding %||% control$rounding %||% by_type
+  rounding <- rounding %||% control$rounding %||% default_rounding(type)
   if (is.null(digits)) {
     digits <- 6L
     cli::cli_inform(
@@ -106,11 +105,7 @@ write_matrix <- function(
   }
   digits <- check_digits(digits, rounding)
 
-  written <- if (identical(rounding, "significant")) {
-    signif(x, digits)
-  } else {
-    round(x, digits)
-  }
+  written <- round_matrix(x, digits, rounding)
 
   if (!is_pd(written)) {
     cli::cli_warn(

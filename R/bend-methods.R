@@ -84,13 +84,7 @@ new_bend_method <- function(
   weights = "any",
   call = rlang::caller_call()
 ) {
-  # the call that created the method, for messages and the result
-  if (is.null(call)) {
-    call <- rlang::current_call()
-  }
-  # a call taken from the stack can carry a source reference, which would
-  # print instead of the call
-  attr(call, "srcref") <- NULL
+  call <- creation_call(call, rlang::current_call())
   check_function_args(step, required = "mat", optional = c("type", "state"))
   check_function_args(
     init,
@@ -129,7 +123,7 @@ new_bend_method <- function(
   )
 }
 
-call_init <- function(method, mat, type, missing, labels, call) {
+call_init <- function(method, mat, type, missing) {
   if (is.null(method$init)) {
     return(NULL)
   }
@@ -139,8 +133,8 @@ call_init <- function(method, mat, type, missing, labels, call) {
     "init",
     method$init_args,
     list(mat = mat, type = type, missing = missing),
-    labels$failed$init,
-    call
+    "Can't set up the bend method.",
+    method$call
   )
 }
 
@@ -153,13 +147,13 @@ call_init <- function(method, mat, type, missing, labels, call) {
 # in a later iteration, such as one without `state`, which would be lost.
 # The test is cheap; the error is only built when it fails. The result always
 # has `done`, which is `TRUE` when the step didn't return it.
-step_caller <- function(method, labels) {
+step_caller <- function(method) {
   call <- method$call
   step <- plugin_caller(
     method$step,
     "step",
     method$step_args,
-    labels$failed$step,
+    "Can't compute the target of the bend method.",
     call
   )
 
@@ -169,7 +163,7 @@ step_caller <- function(method, labels) {
     if (!method$stateful && !is.list(out)) {
       out <- list(target = out, state = NULL, done = TRUE)
     } else if (!is_step_result(out)) {
-      check_step_result(out, method$stateful, labels$step, call)
+      check_step_result(out, method$stateful, call)
     } else if (length(out) == 2L) {
       out[["done"]] <- TRUE
     }
@@ -177,7 +171,10 @@ step_caller <- function(method, labels) {
     check_returned_matrix(
       out[["target"]],
       mat,
-      what = paste("The target returned by", labels$step),
+      what = paste(
+        "The target returned by",
+        plugin_name("step", "bend method")
+      ),
       call = call
     )
 
@@ -204,11 +201,12 @@ is_done <- function(x) {
   is.logical(x) && length(x) == 1L && !is.na(x)
 }
 
-check_step_result <- function(out, stateful, what, call) {
+check_step_result <- function(out, stateful, call) {
   if (is_step_result(out)) {
     return(invisible(NULL))
   }
 
+  what <- plugin_name("step", "bend method")
   expected <- c("target", "state")
   nms <- names(out)
   only_done <- FALSE
@@ -253,6 +251,52 @@ check_step_result <- function(out, stateful, what, call) {
       must,
       rlang::set_names(problem, rep("x", length(problem))),
       "i" = hint
+    ),
+    call = call
+  )
+}
+
+check_method_type <- function(method, type, call) {
+  if (type %in% method$supports) {
+    return(invisible(NULL))
+  }
+
+  cli::cli_abort(
+    c(
+      "{.code {call_label(method$call)}} doesn't support matrix type {.val {type}}.",
+      "i" = "Supported types: {.val {method$supports}}."
+    ),
+    call = call
+  )
+}
+
+# a bend method with `weights = "none"` only works when the update moves every
+# element fully to the target. That is the default update with every
+# off-diagonal multiplier 1, as with weights_none(). The effect is checked,
+# not the weight method, so equivalent weights pass
+check_method_weights <- function(method, weights, mat, multipliers, call) {
+  if (identical(method$weights, "any")) {
+    return(invisible(NULL))
+  }
+
+  if (!is.null(multipliers)) {
+    multipliers <- matrix(multipliers, nrow = nrow(mat), ncol = ncol(mat))
+    if (all(multipliers[row(mat) != col(mat)] == 1)) {
+      return(invisible(NULL))
+    }
+  }
+
+  problem <- if (is.null(multipliers)) {
+    "{.code {call_label(weights$call)}} has its own {.fn update}."
+  } else {
+    "{.code {call_label(weights$call)}} moves some elements only part of the way to the target."
+  }
+
+  cli::cli_abort(
+    c(
+      "{.code {call_label(method$call)}} only works with {.code weights = weights_none()}.",
+      "x" = problem,
+      "i" = "The bend method needs every element to move fully to its target in each iteration."
     ),
     call = call
   )

@@ -160,36 +160,6 @@ largest_variance_change <- function(x, digits) {
   )
 }
 
-# whether a relative change, or that of a correlation, is more than rounding
-# error; the same limit as bend_stalled()
-changed <- function(change) {
-  any(changed_each(change))
-}
-
-changed_each <- function(change) {
-  abs(change) > 64 * .Machine$double.eps
-}
-
-# the number of missing (or fixed) elements, counting each pair of traits once
-count_missing <- function(missing) {
-  if (is.null(missing)) {
-    return(0L)
-  }
-
-  sum(missing & upper.tri(missing))
-}
-
-# "4 decimals" or "4 significant digits"; `digits` of `bend_control()`, not the
-# significant digits that are printed
-rounding_label <- function(digits, rounding) {
-  unit <- if (identical(rounding, "significant")) {
-    "significant digit"
-  } else {
-    "decimal"
-  }
-  paste0(digits, " ", unit, if (digits == 1L) "" else "s")
-}
-
 # the status line of `print()` and `summary()`; `positive_definite` uses the
 # rule of `bend()`, so the status always agrees with its warnings
 bend_status <- function(converged, positive_definite, iterations) {

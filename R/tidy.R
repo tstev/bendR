@@ -208,14 +208,3 @@ pair_labels <- function(mat, where) {
     col = factor(labels[where[, 2]], levels = labels)
   )
 }
-
-# a matrix as correlations; those of a trait without a positive variance don't
-# exist, and are NA
-as_correlations <- function(mat, type) {
-  if (identical(type, "R")) {
-    return(mat)
-  }
-  variances <- diag(mat)
-  variances[variances <= 0] <- NA_real_
-  mat / sqrt(outer(variances, variances))
-}

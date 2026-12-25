@@ -49,13 +49,7 @@
 #'
 #' @export
 new_fill_method <- function(fill, call = rlang::caller_call()) {
-  # the call that created the method, for messages and the result
-  if (is.null(call)) {
-    call <- rlang::current_call()
-  }
-  # a call taken from the stack can carry a source reference, which would
-  # print instead of the call
-  attr(call, "srcref") <- NULL
+  call <- creation_call(call, rlang::current_call())
   check_function_args(fill, required = "mat", optional = "missing")
 
   structure(

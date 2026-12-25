@@ -188,11 +188,6 @@ matrix_label <- function(dim, type) {
   sprintf("%dx%d %s matrix", dim[1], dim[2], type_label(type))
 }
 
-# the names of rows or columns `i`, or their numbers without names
-element_label <- function(names, i) {
-  if (is.null(names)) i else names[i]
-}
-
 # a method's call as one line of code, `fn(...)` when it is long
 call_label <- function(call, width = 50) {
   text <- paste(trimws(deparse(call, width.cutoff = 500L)), collapse = " ")
