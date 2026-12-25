@@ -7,11 +7,17 @@
 \usage{
 \method{autoplot}{bend}(
   object,
-  type = c("both", "difference", "result", "input", "eigen"),
+  type = c("both", "difference", "result", "input", "se", "eigen"),
+  se = NULL,
   ...
 )
 
-\method{plot}{bend}(x, type = c("both", "difference", "result", "input", "eigen"), ...)
+\method{plot}{bend}(
+  x,
+  type = c("both", "difference", "result", "input", "se", "eigen"),
+  se = NULL,
+  ...
+)
 }
 \arguments{
 \item{object, x}{A \code{bend} result from \code{\link[=bend]{bend()}}.}
@@ -22,8 +28,14 @@
 \item \code{"difference"}: the result minus the input.
 \item \code{"result"}: the bent matrix.
 \item \code{"input"}: the matrix as given to \code{\link[=bend]{bend()}}.
+\item \code{"se"}: the changes against the standard errors in \code{se}.
 \item \code{"eigen"}: the eigenvalues before and after bending.
 }}
+
+\item{se}{The standard error of each element, only for \code{type = "se"}: a
+symmetric non-negative matrix the size of the bent matrix, matched by name
+when both have names. For a (co)variance matrix they are those of the
+(co)variances, not of the correlations. See \code{\link[=summary.bend]{summary.bend()}}.}
 
 \item{...}{Must be empty.}
 }
@@ -33,9 +45,9 @@
 }
 \description{
 Shows how \code{\link[=bend]{bend()}} changed a matrix, as heat maps of the input, the result
-or the change, or as the eigenvalues before and after bending. \code{autoplot()}
-returns a ggplot object that you can change further; \code{plot()} draws it.
-Both need the ggplot2 package.
+or the change, as the changes against their standard errors, or as the
+eigenvalues before and after bending. \code{autoplot()} returns a ggplot object
+that you can change further; \code{plot()} draws it. Both need the ggplot2 package.
 }
 \section{Matrix plots}{
 
@@ -64,6 +76,27 @@ filled because they were missing have no estimate to change, so they are
 empty in \code{"difference"}, as in the input.
 }
 
+\section{Changes against the standard errors}{
+
+
+\code{type = "se"} shows the absolute change of each element against its standard
+error, with lines at 1 and 2 standard errors. It shows which elements changed
+by more than their estimation error, and whether the imprecise elements
+changed more than the precise ones, which is the aim of weighting. The
+elements that changed by more than 2 standard errors have a marker of their
+own, and the 5 largest changes in standard errors among them are labelled, as
+far as the labels don't overlap.
+
+The numbers are those of \code{\link[=summary.bend]{summary(object, se = )}}, and \code{se}
+means the same. Elements with a standard error of 0 have a grey marker at the
+left edge, and filled elements are left out.
+
+A (co)variance matrix is shown with its variances. The change and the standard
+error of each element are both divided by the product of the standard
+deviations of its two traits in the input, so that traits with different units
+fit in one plot. That doesn't affect the change in standard errors.
+}
+
 \section{Eigenvalue plot}{
 
 
@@ -89,6 +122,10 @@ autoplot(fit, type = "difference")
 
 # The eigenvalues before and after bending
 autoplot(fit, type = "eigen")
+
+# The changes against the standard errors
+fit_rg <- bend(RG, type = "R")
+autoplot(fit_rg, type = "se", se = RG_SE)
 \dontshow{\}) # examplesIf}
 }
 \seealso{

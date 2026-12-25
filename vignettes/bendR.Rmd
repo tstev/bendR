@@ -181,7 +181,19 @@ plot(fit_w, type = "difference")
 ```
 
 Each plot scales its colours to its own largest change, so compare the
-legends too. `type = "eigen"` shows the eigenvalues before and after bending.
+legends too.
+
+`type = "se"` shows the same changes against the standard errors:
+
+```{r plot-se, eval = has_ggplot2, fig.width = 7, fig.height = 4.5, fig.alt = c("Scatter plot of the change of each correlation against its standard error, after bending without weights. The changes depend little on the standard error. 7 of 89 correlations are above the line of 2 standard errors, all with a standard error of at most 0.04. The correlation of FSTC with CI is far above it, with a change of 0.20 and a standard error of 0.01.", "The same plot after bending with weights. The changes grow with the standard error, and the correlations with a small standard error change little. 15 of 89 correlations are above the line of 2 standard errors.")}
+plot(fit, type = "se", se = RG_SE)
+plot(fit_w, type = "se", se = RG_SE)
+```
+
+Without weights, a few precise correlations change by many standard errors.
+With weights, the changes grow with the standard errors, as intended.
+
+`type = "eigen"` shows the eigenvalues before and after bending.
 Bending lifted the three negative eigenvalues just above 0 and left the
 others almost as they were:
 

@@ -95,6 +95,59 @@ test_that("autoplot() shows the eigenvalues before and after bending", {
   )
 })
 
+test_that("autoplot() shows the changes against the standard errors", {
+  skip_if_not_installed("ggplot2")
+  fit <- bend(RG, type = "R", control = no_trace)
+  p <- ggplot2::autoplot(fit, type = "se", se = RG_SE)
+  u <- upper.tri(RG)
+  expect_equal(p$data$se, RG_SE[u])
+  expect_equal(p$data$change, abs(fit$result - RG)[u])
+
+  # the counts are those of summary()
+  s <- summary(fit, se = RG_SE)$se
+  expect_equal(
+    as.vector(table(p$data$group)),
+    c(s$over_2, s$n - s$over_2, s$n_zero)
+  )
+  expect_equal(
+    p$labels$title,
+    "7 of 89 elements changed by more than 2 standard errors"
+  )
+
+  # the largest of the 7 are labelled
+  labels <- p$layers[[4]]$data
+  expect_equal(nrow(labels), 5)
+  expect_equal(labels$label[1], "FSTC, CI")
+})
+
+test_that("autoplot() standardises (co)variances and their standard errors", {
+  skip_if_not_installed("ggplot2")
+  fit <- bend(V, control = no_trace)
+  p <- ggplot2::autoplot(fit, type = "se", se = matrix(2, 5, 5))
+  size <- sqrt(outer(diag(V), diag(V)))
+  u <- upper.tri(V, diag = TRUE)
+  expect_equal(p$data$se, (2 / size)[u])
+  expect_equal(p$data$change, (abs(fit$result - V) / size)[u])
+  expect_equal(p$data$label[1:3], c("1", "1, 2", "2"))
+})
+
+test_that("autoplot() leaves the filled elements out of the changes", {
+  skip_if_not_installed("ggplot2")
+  fit <- bend(with_gaps(RG), fill = fill_zero(), type = "R", control = no_trace)
+  p <- ggplot2::autoplot(fit, type = "se", se = RG_SE)
+  expect_equal(nrow(p$data), sum(!fit$missing & upper.tri(RG)))
+})
+
+test_that("autoplot() shows the standard errors when nothing changed", {
+  skip_if_not_installed("ggplot2")
+  fit <- bend(pd_cov_matrix(), type = "V", control = no_trace)
+  n <- nrow(fit$result)
+  p <- ggplot2::autoplot(fit, type = "se", se = matrix(0.1, n, n))
+  expect_all_equal(as.character(p$data$group), "Within 2 SE")
+  # the lines are still there
+  expect_gt(max(ggplot2::get_layer_data(p, 1)$yend), 0)
+})
+
 test_that("autoplot() checks its arguments and the variances", {
   skip_if_not_installed("ggplot2")
   fit <- bend(V)
@@ -104,9 +157,13 @@ test_that("autoplot() checks its arguments and the variances", {
   expect_snapshot(error = TRUE, cnd_class = TRUE, {
     ggplot2::autoplot(fit, type = "trace")
     ggplot2::autoplot(negative)
+    ggplot2::autoplot(fit, type = "se")
+    ggplot2::autoplot(fit, type = "se", se = matrix(0, 5, 5))
+    ggplot2::autoplot(fit, type = "se", se = matrix(1, 2, 2))
+    ggplot2::autoplot(fit, type = "eigen", se = matrix(1, 5, 5))
   })
   expect_error(
-    ggplot2::autoplot(fit, "result", 1),
+    ggplot2::autoplot(fit, "result", NULL, 1),
     class = "rlib_error_dots_nonempty"
   )
 })

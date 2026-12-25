@@ -479,10 +479,8 @@ se_stats <- function(from, to, se, diag, missing = NULL) {
   change <- abs(to - from)
   zero <- keep & se == 0
   positive <- keep & se > 0
-  # with rounded input, a change of exactly 2 standard errors is common, and
-  # rounding error must not count it as more
   over <- function(limit) {
-    sum(change[positive] / se[positive] > limit * (1 + 1e-8))
+    sum(more_than(change[positive] / se[positive], limit))
   }
   # rounding error is no change either, relative to the size of the traits
   size <- sqrt(abs(diag(from)))
@@ -500,6 +498,12 @@ se_stats <- function(from, to, se, diag, missing = NULL) {
     n_zero_moved = sum(moved),
     max_zero_change = if (any(zero)) max(change[zero]) else NA_real_
   )
+}
+
+# with rounded input, a change of exactly 2 standard errors is common, and
+# rounding error must not count it as more
+more_than <- function(ratio, limit) {
+  ratio > limit * (1 + 1e-8)
 }
 
 print_se <- function(stats, digits) {

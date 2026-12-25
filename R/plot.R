@@ -1,9 +1,9 @@
 #' Plot a bend result
 #'
 #' Shows how [bend()] changed a matrix, as heat maps of the input, the result
-#' or the change, or as the eigenvalues before and after bending. `autoplot()`
-#' returns a ggplot object that you can change further; `plot()` draws it.
-#' Both need the ggplot2 package.
+#' or the change, as the changes against their standard errors, or as the
+#' eigenvalues before and after bending. `autoplot()` returns a ggplot object
+#' that you can change further; `plot()` draws it. Both need the ggplot2 package.
 #'
 #' @section Matrix plots:
 #'
@@ -30,6 +30,25 @@
 #' filled because they were missing have no estimate to change, so they are
 #' empty in `"difference"`, as in the input.
 #'
+#' @section Changes against the standard errors:
+#'
+#' `type = "se"` shows the absolute change of each element against its standard
+#' error, with lines at 1 and 2 standard errors. It shows which elements changed
+#' by more than their estimation error, and whether the imprecise elements
+#' changed more than the precise ones, which is the aim of weighting. The
+#' elements that changed by more than 2 standard errors have a marker of their
+#' own, and the 5 largest changes in standard errors among them are labelled, as
+#' far as the labels don't overlap.
+#'
+#' The numbers are those of [`summary(object, se = )`][summary.bend()], and `se`
+#' means the same. Elements with a standard error of 0 have a grey marker at the
+#' left edge, and filled elements are left out.
+#'
+#' A (co)variance matrix is shown with its variances. The change and the standard
+#' error of each element are both divided by the product of the standard
+#' deviations of its two traits in the input, so that traits with different units
+#' fit in one plot. That doesn't affect the change in standard errors.
+#'
 #' @section Eigenvalue plot:
 #'
 #' `type = "eigen"` shows the eigenvalues before and after bending, from the
@@ -45,7 +64,12 @@
 #'   * `"difference"`: the result minus the input.
 #'   * `"result"`: the bent matrix.
 #'   * `"input"`: the matrix as given to [bend()].
+#'   * `"se"`: the changes against the standard errors in `se`.
 #'   * `"eigen"`: the eigenvalues before and after bending.
+#' @param se The standard error of each element, only for `type = "se"`: a
+#'   symmetric non-negative matrix the size of the bent matrix, matched by name
+#'   when both have names. For a (co)variance matrix they are those of the
+#'   (co)variances, not of the correlations. See [summary.bend()].
 #' @param ... Must be empty.
 #'
 #' @return `autoplot()` returns a ggplot object. `plot()` draws it and returns
@@ -68,28 +92,34 @@
 #'
 #' # The eigenvalues before and after bending
 #' autoplot(fit, type = "eigen")
+#'
+#' # The changes against the standard errors
+#' fit_rg <- bend(RG, type = "R")
+#' autoplot(fit_rg, type = "se", se = RG_SE)
 #' @exportS3Method ggplot2::autoplot
 autoplot.bend <- function(
   object,
-  type = c("both", "difference", "result", "input", "eigen"),
+  type = c("both", "difference", "result", "input", "se", "eigen"),
+  se = NULL,
   ...
 ) {
   rlang::check_dots_empty()
   type <- rlang::arg_match(type)
-  bend_plot(object, type)
+  bend_plot(object, type, se)
 }
 
 #' @rdname autoplot.bend
 #' @export
 plot.bend <- function(
   x,
-  type = c("both", "difference", "result", "input", "eigen"),
+  type = c("both", "difference", "result", "input", "se", "eigen"),
+  se = NULL,
   ...
 ) {
   rlang::check_installed("ggplot2", "to plot a bend result.")
   rlang::check_dots_empty()
   type <- rlang::arg_match(type)
-  print(bend_plot(x, type))
+  print(bend_plot(x, type, se))
   invisible(x)
 }
 
@@ -130,7 +160,16 @@ plot_colours <- list(
 # matrices with more traits than this are shown without values in the tiles
 plot_max_labelled <- 12
 
-bend_plot <- function(object, type, call = caller_env()) {
+bend_plot <- function(object, type, se = NULL, call = caller_env()) {
+  if (type == "se") {
+    return(plot_se(object, se, call))
+  }
+  if (!is.null(se)) {
+    cli::cli_abort(
+      "{.arg se} can only be used with {.code type = \"se\"}.",
+      call = call
+    )
+  }
   if (type == "eigen") {
     return(plot_eigen(object$eigenvalues))
   }
@@ -383,6 +422,135 @@ luminance <- function(colour) {
   rgb <- grDevices::col2rgb(colour) / 255
   linear <- ifelse(rgb <= 0.03928, rgb / 12.92, ((rgb + 0.055) / 1.055)^2.4)
   colSums(linear * c(0.2126, 0.7152, 0.0722))
+}
+
+# the absolute change of each element against its standard error
+plot_se <- function(object, se, call) {
+  if (is.null(se)) {
+    cli::cli_abort(
+      c(
+        "{.code type = \"se\"} needs the standard errors.",
+        "i" = "Give them in {.arg se}, e.g. {.code se = RG_SE}."
+      ),
+      call = call
+    )
+  }
+  se <- match_se(se, object, call = call)
+  data <- se_data(object, se, call)
+  if (!any(data$se > 0)) {
+    cli::cli_abort(
+      "{.arg se} has no standard error above 0 to plot the changes against.",
+      call = call
+    )
+  }
+
+  groups <- c("More than 2 SE", "Within 2 SE", "SE of 0")
+  data$group <- factor(
+    ifelse(data$se == 0, 3, ifelse(more_than(data$ratio, 2), 1, 2)),
+    levels = 1:3,
+    labels = groups
+  )
+  n_over <- sum(data$group == groups[1])
+  title <- cli::pluralize(
+    "{n_over} of {sum(data$se > 0)} element{?s} changed by more than 2 standard errors"
+  )
+
+  # the lines end at the edge of the plot, where they are labelled
+  x_max <- max(data$se)
+  y_max <- if (max(data$change) > 0) max(data$change) else 2 * x_max
+  lines <- data.frame(slope = 1:2)
+  lines$x <- pmin(1.02 * x_max, 1.05 * y_max / lines$slope)
+  lines$y <- lines$slope * lines$x
+
+  labelled <- data[data$group == groups[1], ]
+  labelled <- utils::head(labelled[order(-labelled$ratio), ], 5)
+  # on the side with room for the label
+  left <- labelled$se > x_max / 4
+  labelled$x <- labelled$se + ifelse(left, -0.015, 0.015) * x_max
+  labelled$side <- as.numeric(left)
+
+  unit <- if (identical(object$type, "V")) " (standardised)" else ""
+  ggplot2::ggplot(data, ggplot2::aes(x = .data$se, y = .data$change)) +
+    ggplot2::geom_segment(
+      ggplot2::aes(x = 0, y = 0, xend = .data$x, yend = .data$y),
+      data = lines,
+      colour = plot_colours$grey,
+      linetype = "22"
+    ) +
+    ggplot2::geom_text(
+      ggplot2::aes(x = .data$x, y = .data$y, label = paste(.data$slope, "SE")),
+      data = lines,
+      hjust = -0.15,
+      colour = plot_colours$grey,
+      size = 3.5
+    ) +
+    ggplot2::geom_point(
+      ggplot2::aes(fill = .data$group, shape = .data$group),
+      colour = plot_colours$paper,
+      stroke = 0.5,
+      size = 2.8
+    ) +
+    ggplot2::geom_text(
+      ggplot2::aes(x = .data$x, label = .data$label, hjust = .data$side),
+      data = labelled,
+      colour = plot_colours$ink,
+      size = 3.2,
+      check_overlap = TRUE
+    ) +
+    ggplot2::scale_fill_manual(
+      values = rlang::set_names(
+        c(plot_colours$amber, plot_colours$plum, plot_colours$grey),
+        groups
+      )
+    ) +
+    ggplot2::scale_shape_manual(
+      values = rlang::set_names(c(24, 21, 22), groups)
+    ) +
+    # room for the labels of the lines
+    ggplot2::scale_x_continuous(
+      expand = ggplot2::expansion(mult = c(0.02, 0.08))
+    ) +
+    ggplot2::labs(
+      title = title,
+      x = paste0("Standard error", unit),
+      y = paste0("Absolute change", unit),
+      fill = NULL,
+      shape = NULL
+    ) +
+    ggplot2::theme_minimal() +
+    ggplot2::theme(
+      panel.grid.minor = ggplot2::element_blank(),
+      legend.position = "top",
+      text = ggplot2::element_text(colour = plot_colours$ink),
+      axis.text = ggplot2::element_text(colour = plot_colours$ink)
+    )
+}
+
+# one row per element with an estimate, as in se_stats(). For a (co)variance
+# matrix the changes and standard errors are divided by the standard deviations
+# of the traits, which leaves their `ratio` as it is
+se_data <- function(object, se, call) {
+  input <- bend_start(object)
+  is_cov <- identical(object$type, "V")
+  size <- 1
+  if (is_cov) {
+    # stops when a variance isn't positive
+    plot_scale(input, covariance = TRUE, what = "input", call = call)
+    size <- sqrt(outer(diag(input), diag(input)))
+  }
+
+  keep <- known_elements(input, is_cov, object$missing)
+  where <- which(keep, arr.ind = TRUE)
+  names <- matrix_labels(input)
+  row <- names[where[, 1]]
+  col <- names[where[, 2]]
+  change <- abs(object$result - input)
+  data.frame(
+    label = ifelse(row == col, row, paste0(row, ", ", col)),
+    se = (se / size)[keep],
+    change = (change / size)[keep],
+    ratio = ifelse(se > 0, change / se, NA_real_)[keep]
+  )
 }
 
 plot_eigen <- function(eigenvalues) {
