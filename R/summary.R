@@ -517,7 +517,7 @@ print_se <- function(stats, digits) {
     return(invisible())
   }
 
-  count <- \(n, of) cli::pluralize("{n} of {of} element{?s}")
+  count <- \(n, of) cli::format_inline("{n} of {of} element{?s}")
   any_se <- stats$n > 0L
   cat_cli({
     cli_title("{.strong Changes relative to the standard errors}")

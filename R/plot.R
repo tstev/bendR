@@ -487,7 +487,7 @@ plot_se <- function(object, se, call) {
     labels = groups
   )
   n_over <- sum(data$group == groups[1])
-  title <- cli::pluralize(
+  title <- cli::format_inline(
     "{n_over} of {sum(data$se > 0)} element{?s} changed by more than 2 standard errors"
   )
 

@@ -99,9 +99,9 @@ plot_sensitivity <- function(object, n, call = caller_env()) {
   shown$label <- factor(shown$label, levels = rev(shown$label))
 
   which_pairs <- if (nrow(shown) < nrow(data)) {
-    cli::pluralize("the {nrow(shown)} widest of {nrow(data)}")
+    cli::format_inline("the {nrow(shown)} widest of {nrow(data)}")
   } else {
-    cli::pluralize("all {nrow(data)}")
+    cli::format_inline("all {nrow(data)}")
   }
   title <- sprintf(
     "Range of the correlations over %d bends, %s",

@@ -561,7 +561,7 @@ inform_fixed <- function(n) {
       with <- if (!is.null(names(n))) {
         cli::format_inline(" with weights {.val {names(n)[i]}}")
       }
-      cli::pluralize(
+      cli::format_inline(
         "{n[i]} element{?s} won't move{with}, because {cli::qty(n[i])}{?its/their} multiplier is 0."
       )
     },

@@ -99,8 +99,8 @@ print.bendR_control <- function(x, ...) {
 # `n_filled` and `n_fixed` count the filled elements and those that the weights
 # kept fixed, e.g. by standard errors of 0
 choice_fields <- function(x, n_filled, n_fixed) {
-  fixed <- cli::pluralize(", {n_fixed} element{?s} fixed")
-  filled <- cli::pluralize(", {n_filled} element{?s} filled")
+  fixed <- cli::format_inline(", {n_fixed} element{?s} fixed")
+  filled <- cli::format_inline(", {n_filled} element{?s} filled")
 
   list(
     "Method" = call_link(x$method),
@@ -199,5 +199,5 @@ bend_status <- function(converged, positive_definite, iterations) {
   }
 
   n <- format_whole(iterations)
-  cli::pluralize("{status} after {n} {cli::qty(iterations)}iteration{?s}")
+  cli::format_inline("{status} after {n} {cli::qty(iterations)}iteration{?s}")
 }
