@@ -17,6 +17,7 @@ articles:
 - title: Background
   navbar: Background
   contents:
+  - articles/bend-methods
   - articles/simulation
 
 reference:

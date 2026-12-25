@@ -1,0 +1,439 @@
+---
+title: "How the bend methods work"
+bibliography: '`r system.file("REFERENCES.bib", package = "bendR")`'
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7
+)
+```
+
+This article explains in plain words what each bend method does to a matrix. It
+follows one small correlation matrix through every method, so that you can see
+where they differ. You need no more than a rough idea of what an eigenvalue is.
+
+The formulas are in the help page of each method, such as `?method_jorjani`.
+How close the methods come to a known true matrix is in [How the bend methods
+compare in a simulation](simulation.html), and how to use them is in
+`vignette("bendR")`.
+
+```{r setup}
+library(bendR)
+```
+
+```{r helpers, include = FALSE}
+library(ggplot2)
+
+upper <- function(x) x[upper.tri(x)]
+number <- function(x, digits = 2) {
+  # a true minus sign, and no minus sign for a rounded zero
+  text <- formatC(x, digits = digits, format = "f")
+  text <- sub("^-(0[.]?0*)$", "\\1", text)
+  sub("^-", "\u2212", text)
+}
+smallest <- function(x) min(eigen(x, symmetric = TRUE)$values)
+
+# the matrix after some iterations; bend() warns that it isn't finished
+after <- function(iterations, ...) {
+  if (iterations == 0) {
+    return(R)
+  }
+  suppressWarnings(
+    bend(R, ..., type = "R", control = bend_control(max_iter = iterations))
+  )$result
+}
+path <- function(iterations, ...) {
+  x <- lapply(iterations, after, ...)
+  data.frame(
+    iteration = iterations,
+    r12 = vapply(x, \(m) m[1, 2], 0),
+    r13 = vapply(x, \(m) m[1, 3], 0),
+    r23 = vapply(x, \(m) m[2, 3], 0),
+    smallest = vapply(x, smallest, 0)
+  )
+}
+path_table <- function(x, digits = 4) {
+  knitr::kable(
+    data.frame(
+      x$iteration,
+      number(x$r12, 3),
+      number(x$r13, 3),
+      number(x$r23, 3),
+      number(x$smallest, digits)
+    ),
+    col.names = c(
+      "Iteration", "r~12~", "r~13~", "r~23~", "Smallest eigenvalue"
+    ),
+    align = "r"
+  )
+}
+```
+
+## A matrix that can't be true
+
+These are estimated correlations between three traits:
+
+```{r matrix}
+R <- matrix(
+  c(
+    1.0, 0.9, 0.2,
+    0.9, 1.0, 0.8,
+    0.2, 0.8, 1.0
+  ),
+  nrow = 3
+)
+```
+
+```{r bounds, include = FALSE}
+unknown <- R
+unknown[1, 3] <- unknown[3, 1] <- NA
+bounds <- correlation_bounds(unknown)
+low <- bounds$lower[1, 3]
+high <- bounds$upper[1, 3]
+stopifnot(R[1, 3] < low)
+```
+
+Each of them is possible, but not all three together. Trait 2 is strongly
+correlated with both trait 1 and trait 3, so traits 1 and 3 must resemble each
+other too. With the other two correlations as they are, theirs has to lie
+between `r number(low)` and `r number(high)`, as `correlation_bounds()` shows.
+The estimate is `r number(R[1, 3])`.
+
+This happens when correlations are estimated separately, each with its own
+sampling error. You can see it in the eigenvalues:
+
+```{r eigenvalues}
+e <- eigen(R)
+e$values
+```
+
+An eigenvalue is the variance of one particular combination of the traits, and a
+variance can't be negative. A matrix is positive-definite when all its
+eigenvalues are positive.
+
+## What the methods have in common
+
+A matrix can be taken apart into its eigenvalues and eigenvectors, and be put
+together again from them. All bend methods use this:
+
+1. Take the matrix apart.
+2. Replace the eigenvalues that are negative or too small.
+3. Put the matrix together again. The result is the *target*.
+
+By hand, with a smallest eigenvalue of 0.0002, it looks like this:
+
+```{r by-hand}
+target <- reconstruct(e, pmax(e$values, 0.0002))
+round(target, 3)
+```
+
+The negative eigenvalue is gone, but the diagonal is no longer 1, so this isn't
+a correlation matrix. `bend()` divides each row and column by the square root of
+its diagonal element, which sets the diagonal back to 1:
+
+```{r rescale}
+by_hand <- cov2cor(target)
+round(by_hand, 3)
+```
+
+The two high correlations went down and the low one went up a little, so the
+three now agree with each other. The matrix is positive-definite.
+
+The methods differ in the value that replaces the negative eigenvalue, in how
+they restore the diagonal, and in when they stop.
+
+## Jorjani
+
+`method_jorjani()` is the method of @jorjani2003. For a correlation matrix, each
+iteration takes these steps:
+
+1. Raise every eigenvalue below `2 * eps` to `2 * eps`. By default that is
+   0.0002.
+2. Make all eigenvalues a little smaller, by the same factor, so that their sum
+   is what it was.
+3. Put the matrix together again and set the diagonal back to 1.
+
+It stops as soon as the matrix is positive-definite. Without weights that takes
+one iteration here:
+
+```{r jorjani}
+fit_jorjani <- bend(R, method = method_jorjani(), type = "R")
+fit_jorjani$iterations
+round(fit_jorjani$result, 3)
+```
+
+```{r jorjani-check, include = FALSE}
+stopifnot(
+  fit_jorjani$iterations == 1,
+  isTRUE(all.equal(fit_jorjani$result, by_hand))
+)
+```
+
+That is the matrix we made by hand. Step 2 made no difference, because making
+the whole matrix smaller is undone when the diagonal is set back to 1. With
+weights it does make a difference; see "What weights change".
+
+## Scaled clip
+
+`method_scaled_clip()` does the same without step 2, and has another lower limit
+for the eigenvalues. The limit is a fraction `eps` of the largest eigenvalue of
+the estimated matrix. By default that is one thousandth, so here
+`r number(e$values[1] / 1000, 4)`:
+
+```{r clip}
+fit_clip <- bend(R, method = method_scaled_clip(), type = "R")
+round(fit_clip$result, 3)
+```
+
+The limit follows the scale of the matrix. With 100 times larger numbers, it is
+100 times larger as well, while that of `method_jorjani()` stays the same.
+
+## Schaeffer
+
+`method_schaeffer()` is the method of @schaeffer2014. It has no lower limit.
+It only replaces the negative eigenvalues, and calculates a small positive value
+for each of them. That value depends on how negative they are and on the
+smallest positive eigenvalue.
+
+```{r schaeffer-value, include = FALSE}
+s <- 2 * sum(e$values[e$values < 0])
+new <- min(e$values[e$values > 0]) * (s - e$values[3])^2 / (100 * s^2 + 1)
+by_schaeffer <- cov2cor(reconstruct(e, c(e$values[1:2], new)))
+```
+
+Here, `r number(e$values[3], 3)` becomes `r number(new, 4)`:
+
+```{r schaeffer}
+fit_schaeffer <- bend(R, method = method_schaeffer(), type = "R")
+round(fit_schaeffer$result, 3)
+```
+
+```{r schaeffer-check, include = FALSE}
+stopifnot(isTRUE(all.equal(fit_schaeffer$result, by_schaeffer)))
+```
+
+An eigenvalue that is positive but very small stays as it is. The other methods
+raise it if it is below their limit.
+
+## Higham
+
+The three methods above make a positive-definite matrix, but not the one closest
+to the estimates. `method_higham()` finds the closest one, with the algorithm of
+@higham2002nearest. Closest means that the sum of the squared changes is as
+small as possible.
+
+The result must meet two demands, all eigenvalues at least `eps` and a diagonal
+of 1. Each iteration deals with them in turn:
+
+1. Undo the correction of the eigenvalues from the previous iteration.
+2. Raise every eigenvalue below `eps` to `eps`, and remember this correction for
+   the next iteration.
+3. Write 1 on the diagonal and leave the other elements alone.
+
+Step 3 disturbs the eigenvalues again, so the steps are repeated. Step 1 makes
+sure that the changes don't pile up. Without it the iterations would also end at
+a valid matrix, but not at the closest one.
+
+```{r higham}
+fit_higham <- bend(R, method = method_higham(), type = "R")
+fit_higham$iterations
+```
+
+These are the correlations on the way:
+
+```{r higham-path, echo = FALSE}
+higham <- path(c(0:3, 5, 10, fit_higham$iterations), method = method_higham())
+path_table(higham, 5)
+```
+
+```{r higham-check, include = FALSE}
+change <- function(fit) sum(upper(fit$result - R)^2)
+others <- vapply(list(fit_jorjani, fit_clip, fit_schaeffer), change, 0)
+stopifnot(
+  change(fit_higham) < min(others),
+  higham$smallest[higham$iteration == 5] < 0,
+  higham$smallest[higham$iteration == 10] > 0
+)
+```
+
+After 10 iterations the matrix is positive-definite, but the method goes on
+until the matrix no longer changes, because only then is it the closest one. Its
+sum of squared changes is `r number(change(fit_higham), 4)`, against
+`r number(min(others), 4)` to `r number(max(others), 4)` for the other three.
+
+## What weights change
+
+So far every estimate counted the same. Suppose that these are the standard
+errors:
+
+```{r se}
+SE <- matrix(
+  c(
+    0.00, 0.02, 0.20,
+    0.02, 0.00, 0.10,
+    0.20, 0.10, 0.00
+  ),
+  nrow = 3
+)
+```
+
+```{r multipliers, include = FALSE}
+multipliers <- upper(SE)^2 / max(SE)^2
+stopifnot(isTRUE(all.equal(multipliers, c(0.01, 1, 0.25))))
+```
+
+The correlation of 0.9 is precise and that of 0.2 is not. `weights_hadamard()`
+turns each standard error into the part of the way that an element moves towards
+the target [@jorjani2003]. The least precise correlation, r~13~, moves all the
+way, r~23~ a quarter of the way, and r~12~ only one hundredth.
+
+```{r weighted}
+fit_weighted <- bend(
+  R,
+  method = method_jorjani(),
+  weights = weights_hadamard(se = SE),
+  type = "R"
+)
+fit_weighted$iterations
+```
+
+One iteration is no longer enough. After each one, the method calculates a new
+target from the current matrix, and the elements move part of the way again:
+
+```{r weighted-plot, echo = FALSE, fig.height = 3.6, fig.alt = "Line chart of the three correlations over the iterations of weighted Jorjani. The correlation between traits 1 and 2 stays at about 0.9. That between traits 1 and 3 rises from 0.2 to 0.3, and that between traits 2 and 3 falls from 0.8 to 0.7. Most of the change is in the first 20 iterations."}
+steps <- path(
+  0:fit_weighted$iterations,
+  method = method_jorjani(),
+  weights = weights_hadamard(se = SE)
+)
+long <- data.frame(
+  iteration = rep(steps$iteration, 3),
+  value = c(steps$r12, steps$r13, steps$r23),
+  pair = rep(c("r12", "r13", "r23"), each = nrow(steps))
+)
+last <- long[long$iteration == max(long$iteration), ]
+last$label <- paste0(
+  c("Traits 1 and 2", "Traits 1 and 3", "Traits 2 and 3"),
+  " (SE ", number(upper(SE)), ")"
+)
+ggplot(long, aes(iteration, value, group = pair)) +
+  geom_line(colour = "#5B3A8E", linewidth = 0.8) +
+  geom_point(data = last, colour = "#5B3A8E", size = 2.5) +
+  geom_text(
+    data = last,
+    aes(label = label),
+    hjust = 0,
+    nudge_x = 1,
+    size = 3.4,
+    colour = "#2B2633"
+  ) +
+  scale_x_continuous(
+    breaks = seq(0, 50, 10),
+    expand = expansion(mult = c(0.01, 0.38))
+  ) +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.2)) +
+  labs(x = "Iteration", y = "Correlation") +
+  theme_minimal(base_size = 11) +
+  theme(panel.grid.minor = element_blank())
+```
+
+```{r weighted-path, echo = FALSE}
+path_table(steps[steps$iteration %in% c(0:3, 5, 10, 20, 51), ], 5)
+```
+
+```{r weighted-others, include = FALSE}
+weighted <- list(
+  jorjani = fit_weighted,
+  clip = bend(
+    R,
+    method = method_scaled_clip(),
+    weights = weights_hadamard(se = SE),
+    type = "R"
+  ),
+  schaeffer = suppressWarnings(bend(
+    R,
+    method = method_schaeffer(),
+    weights = weights_hadamard(se = SE),
+    type = "R"
+  ))
+)
+# Jorjani's method without step 2
+no_step_2 <- bend(
+  R,
+  method = new_bend_method(function(mat) {
+    e <- eigen(mat, symmetric = TRUE)
+    reconstruct(e, pmax(e$values, 2e-4))
+  }),
+  weights = weights_hadamard(se = SE),
+  type = "R"
+)
+end <- lapply(weighted, \(fit) upper(fit$result))
+stopifnot(
+  fit_weighted$iterations == 51,
+  !weighted$schaeffer$converged,
+  max(abs(upper(no_step_2$result) - end$schaeffer)) < 0.001,
+  max(abs(end$clip - end$schaeffer)) < 0.001
+)
+```
+
+The method stops at the first matrix that is positive-definite. It doesn't look
+for the closest matrix, and where it ends depends on the steps it took.
+
+These are the results of the three methods that can be combined with weights:
+
+```{r weighted-table, echo = FALSE}
+knitr::kable(
+  data.frame(
+    c("`method_jorjani()`", "`method_scaled_clip()`", "`method_schaeffer()`"),
+    t(vapply(end, number, character(3), digits = 3)),
+    vapply(weighted, \(fit) fit$iterations, 0),
+    ifelse(vapply(weighted, \(fit) fit$converged, NA), "yes", "no"),
+    row.names = NULL
+  ),
+  col.names = c(
+    "Method", "r~12~", "r~13~", "r~23~", "Iterations", "Positive-definite"
+  ),
+  align = "lrrrrl"
+)
+```
+
+- `method_jorjani()` ends at another matrix than the other two because of its
+  step 2. Making the eigenvalues smaller pulls the target of every correlation
+  towards 0, and with weights that isn't undone. Without step 2 it ends at
+  `r number(upper(no_step_2$result)[1], 3)`,
+  `r number(upper(no_step_2$result)[2], 3)` and
+  `r number(upper(no_step_2$result)[3], 3)`.
+- `method_schaeffer()` comes very close to a positive-definite matrix but
+  doesn't reach it. The less negative an eigenvalue is, the smaller the value that
+  replaces it, so the steps become too small to get past 0. `bend()` warns when
+  this happens.
+- `method_higham()` can't be combined with these weights. Its correction in step
+  1 is only right when every element moves all the way.
+
+## Covariance matrices
+
+A covariance matrix has no diagonal of 1 to go back to, so `method_jorjani()`,
+`method_scaled_clip()` and `method_schaeffer()` leave the diagonal as it comes
+out, and the variances can change. `method_jorjani()` also skips its step 2 and
+uses `eps` instead of `2 * eps`. `method_higham()` works on the correlations and
+keeps the variances. `vignette("covariance-or-correlation")` shows what this
+means for your matrix.
+
+## Side by side
+
+| Method | Negative eigenvalue becomes | Small positive eigenvalue | Stops when the matrix | Weights |
+|---|---|---|---|---|
+| `method_jorjani()` | `eps`, or `2 * eps` for correlations | raised to the same value | is positive-definite | yes |
+| `method_scaled_clip()` | `eps` times the largest eigenvalue | raised to the same value | is positive-definite | yes |
+| `method_schaeffer()` | a small value, calculated from the eigenvalues | kept | is positive-definite | rarely gets there |
+| `method_higham()` | `eps`, on the correlation scale | raised to the same value | no longer changes | no |
+
+With `bend_control()` you can ask for more, such as a condition number below a
+limit. The matrix then has to meet that too before a method stops.
+
+To write a method of your own, see `vignette("extending-bendR")`.
+
+## References

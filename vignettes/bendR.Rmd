@@ -279,7 +279,9 @@ change and in what they can do:
 | `method_schaeffer()` | negative ones replaced by small positive values | rarely converges | can change |
 | `method_higham()` | raised to `eps`, on the correlation scale | no | kept |
 
-The article [How the bend methods compare in a
+Two articles on the website tell you more. [How the bend methods
+work](https://tstev.github.io/bendR/articles/bend-methods.html) follows a small
+matrix through each method, and [How the bend methods compare in a
 simulation](https://tstev.github.io/bendR/articles/simulation.html) shows how
 close they came to a known true matrix.
 
