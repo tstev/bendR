@@ -106,7 +106,12 @@ bend <- function(
   check_inherits(control, "bendR_control", "a `bend_control()` object")
 
   call <- rlang::current_env()
-  type <- resolve_type(mat, type, call)
+  type <- resolve_type(
+    mat,
+    type,
+    call,
+    hint = "Bending brings {cli::qty(n)}{?it/them} into range."
+  )
   check_method_type(method, type, call)
   control <- resolve_rounding(control, type, call)
 

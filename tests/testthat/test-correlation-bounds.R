@@ -46,10 +46,9 @@ test_that("correlation_bounds() warns about estimates outside [-1, 1]", {
   mat[1, 2] <- mat[2, 1] <- 1.2
   mat[1, 3] <- mat[3, 1] <- NA
 
-  expect_warning(
-    correlation_bounds(mat),
-    class = "bendR_warning_out_of_range"
-  )
+  expect_snapshot(cnd_class = TRUE, {
+    bounds <- correlation_bounds(mat)
+  })
 })
 
 test_that("correlation_bounds() counts estimates outside [-1, 1] as -1 or 1", {

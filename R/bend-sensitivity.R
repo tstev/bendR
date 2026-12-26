@@ -172,7 +172,12 @@ bend_sensitivity <- function(
   rlang::check_number_whole(max_bends, min = 2)
 
   call <- rlang::current_env()
-  type <- resolve_type(mat, type, call)
+  type <- resolve_type(
+    mat,
+    type,
+    call,
+    hint = "Bending brings {cli::qty(n)}{?it/them} into range."
+  )
 
   fills <- fill_choices(mat, type, choices$fill, fill_mix, call)
   choices$fill <- fills$choices

@@ -1,3 +1,12 @@
+# fill_missing() warns about estimates outside [-1, 1]
+
+    Code
+      filled <- fill_missing(mat, fill = fill_zero(), type = "R")
+    Condition <bendR_warning_out_of_range>
+      Warning in `fill_missing()`:
+      `mat` has 1 correlation outside [-1, 1]: [MAS, MET] = 1.2.
+      i Check that it isn't an error in the input.
+
 # fill_missing() checks its arguments
 
     Code

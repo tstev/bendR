@@ -80,7 +80,7 @@
 correlation_bounds <- function(mat) {
   check_partial_matrix(mat)
   check_correlation_matrix(mat, allow_out_of_range = TRUE, allow_na = TRUE)
-  warn_out_of_range(mat, rlang::caller_env())
+  warn_out_of_range(mat, rlang::current_env())
 
   trio_bounds(mat)
 }

@@ -1,7 +1,7 @@
 # The type of a matrix: a correlation matrix (`"R"`) or a (co)variance
 # matrix (`"V"`), given or detected from its known elements
 
-resolve_type <- function(mat, type, call) {
+resolve_type <- function(mat, type, call, hint = NULL) {
   # a single string first: `arg_match()` takes the first of several values
   rlang::check_string(type, allow_null = TRUE, call = call)
   if (!is.null(type)) {
@@ -24,7 +24,7 @@ resolve_type <- function(mat, type, call) {
       arg = "mat",
       call = call
     )
-    warn_out_of_range(mat, call)
+    warn_out_of_range(mat, call, hint)
   }
   type
 }
@@ -38,9 +38,10 @@ has_unit_diagonal <- function(x) {
   isTRUE(all.equal(unname(diag(x)), rep(1, nrow(x))))
 }
 
-# warn that a correlation matrix has estimates outside [-1, 1]: bending brings
-# them into range, but they can also be errors in the input
-warn_out_of_range <- function(mat, call) {
+# warn that a correlation matrix has estimates outside [-1, 1]: they can be
+# errors in the input. A caller that bends can add a hint about it, such as
+# bend() saying that bending brings them into range
+warn_out_of_range <- function(mat, call, hint = NULL) {
   out <- which(abs(mat) > 1 & upper.tri(mat), arr.ind = TRUE)
   n <- nrow(out)
   if (n == 0L) {
@@ -60,7 +61,8 @@ warn_out_of_range <- function(mat, call) {
   cli::cli_warn(
     c(
       "{.arg mat} has {n} correlation{?s} outside [-1, 1]: {elements}.",
-      "i" = "Bending brings {cli::qty(n)}{?it/them} into range. Check that {?it isn't an error/they aren't errors} in the input."
+      "i" = hint,
+      "i" = "Check that {cli::qty(n)}{?it isn't an error/they aren't errors} in the input."
     ),
     class = "bendR_warning_out_of_range",
     call = call

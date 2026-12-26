@@ -174,7 +174,8 @@
     Condition
       Warning in `bend()`:
       `mat` has 1 correlation outside [-1, 1]: [MAS, MET] = 1.05.
-      i Bending brings it into range. Check that it isn't an error in the input.
+      i Bending brings it into range.
+      i Check that it isn't an error in the input.
 
 # type is a single string or NULL
 

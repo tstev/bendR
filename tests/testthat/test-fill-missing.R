@@ -34,6 +34,15 @@ test_that("fill_missing() detects the type from the known elements", {
   expect_equal(filled[1, 3], 0.5)
 })
 
+test_that("fill_missing() warns about estimates outside [-1, 1]", {
+  mat <- RG
+  mat[1, 2] <- mat[2, 1] <- 1.2
+
+  expect_snapshot(cnd_class = TRUE, {
+    filled <- fill_missing(mat, fill = fill_zero(), type = "R")
+  })
+})
+
 test_that("fill_missing() checks its arguments", {
   expect_snapshot(error = TRUE, {
     fill_missing(with_gaps(V))
