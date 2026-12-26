@@ -29,6 +29,7 @@ the matrix, as described by Schaeffer (2014)
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="../articles/bend-methods.html">How the bend methods work</a></li>
     <li><a class="dropdown-item" href="../articles/simulation.html">How the bend methods compare in a simulation</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -97,15 +98,15 @@ already positive-definite. Use a method with a floor, or a larger
 <p>Combined with a weight method such as <code><a href="weights_hadamard.html">weights_hadamard()</a></code>, this method
 rarely converges. Use <code><a href="method_jorjani.html">method_jorjani()</a></code> or <code><a href="method_scaled_clip.html">method_scaled_clip()</a></code> instead;
 <code><a href="../articles/bendR.html">vignette("bendR")</a></code> shows an example.</p>
-<p>With weights, each step moves the matrix only part of the way to the
-target, and this method replaces a negative eigenvalue by a value that
-shrinks with the square of that eigenvalue. The smaller the negative eigenvalue gets, the
-less a step moves it. It approaches 0 from below but never crosses it, so
-the iteration stalls and <code><a href="bend.html">bend()</a></code> warns. In a simulation of 2000 realistic
+<p>With weights, each step moves the matrix only part of the way to the target,
+and this method replaces a negative eigenvalue by a value that shrinks with
+the square of that eigenvalue. The smaller the negative eigenvalue gets, the
+less a step moves it. It approaches 0 from below but never crosses it, so the
+iteration stalls and <code><a href="bend.html">bend()</a></code> warns. In a simulation of 2000 realistic
 matrices, 0.75% of weighted runs converged, against 100% for weighted
-<code><a href="method_jorjani.html">method_jorjani()</a></code>. The mbend package reports convergence because it sets
-the remaining negative eigenvalues to a small positive value, but its
-results then have a median condition number of about \(10^8\).</p>
+<code><a href="method_jorjani.html">method_jorjani()</a></code>. The mbend package reports convergence because it sets the
+remaining negative eigenvalues to a small positive value, but its results
+then have a median condition number of about \(10^8\).</p>
     </div>
     <div class="section level2">
     <h2 id="algorithm">Algorithm<a class="anchor" aria-label="anchor" href="#algorithm"></a></h2>
@@ -134,7 +135,8 @@ iteration, as in <code><a href="method_jorjani.html">method_jorjani()</a></code>
     <div class="dont-index"><p>Other bend methods:
 <code><a href="method_higham.html">method_higham()</a></code>,
 <code><a href="method_jorjani.html">method_jorjani()</a></code>,
-<code><a href="method_scaled_clip.html">method_scaled_clip()</a></code></p></div>
+<code><a href="method_scaled_clip.html">method_scaled_clip()</a></code>,
+<code><a href="method_weighted_nearest.html">method_weighted_nearest()</a></code></p></div>
     </div>
 
     <div class="section level2">

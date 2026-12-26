@@ -31,6 +31,7 @@ use it to look at the filled values before you bend."><meta property="og:image" 
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="../articles/bend-methods.html">How the bend methods work</a></li>
     <li><a class="dropdown-item" href="../articles/simulation.html">How the bend methods compare in a simulation</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -77,9 +78,9 @@ use it to look at the filled values before you bend.</p>
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
 <dd><p><code>"V"</code> for a (co)variance matrix or <code>"R"</code> for a correlation
-matrix, which keeps its unit diagonal. With <code>"R"</code>, estimates outside
-[-1, 1] are allowed and bent back into range with a warning; with
-<code>NULL</code> (the default), the type is detected.</p></dd>
+matrix, which keeps its unit diagonal. <code>NULL</code>, the default, takes a matrix
+with a unit diagonal and no value outside [-1, 1] for a correlation
+matrix, and says so. Give <code>"R"</code> if some estimates are outside that range.</p></dd>
 
 </dl></div>
     <div class="section level2">

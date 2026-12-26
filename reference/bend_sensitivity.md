@@ -25,15 +25,12 @@ bend_sensitivity(
 
 - mat:
 
-  A symmetric numeric matrix (covariance or correlation). It can have
-  `NA` at missing off-diagonal elements if you choose a fill method with
-  `fill`.
+  A symmetric numeric (co)variance or correlation matrix. Off-diagonal
+  elements can be `NA` if you choose a fill method.
 
 - method:
 
-  A bend method, or a list of bend methods to compare. As in
-  [`bend()`](https://tstev.github.io/bendR/reference/bend.md), there is
-  no default.
+  A bend method, or a list of bend methods to compare.
 
 - weights:
 
@@ -47,9 +44,10 @@ bend_sensitivity(
 - type:
 
   `"V"` for a (co)variance matrix or `"R"` for a correlation matrix,
-  which keeps its unit diagonal. With `"R"`, estimates outside \[-1, 1\]
-  are allowed and bent back into range with a warning; with `NULL` (the
-  default), the type is detected.
+  which keeps its unit diagonal. `NULL`, the default, takes a matrix
+  with a unit diagonal and no value outside \[-1, 1\] for a correlation
+  matrix, and says so. Give `"R"` if some estimates are outside that
+  range.
 
 - control:
 
@@ -64,10 +62,9 @@ bend_sensitivity(
 
 - max_bends:
 
-  The largest number of bends to run. It only limits the mixed fills of
-  `fill_mix = TRUE`, which are sampled when there are too many
-  combinations; if the lists alone ask for more bends,
-  `bend_sensitivity()` stops.
+  The largest number of bends to run. With `fill_mix = TRUE`, the mixed
+  fills are sampled when there are more. Otherwise `bend_sensitivity()`
+  stops when the lists ask for more.
 
 ## Value
 
@@ -117,25 +114,19 @@ a list.
 
 - A list is varied, with one bend per entry. Lists in several arguments
   are crossed, so two weight methods and three fill methods are six
-  bends.
+  bends. At least one argument must be a list with two or more entries.
 
-- The first entry of a list is its *reference*, what the others are
-  compared with. Reorder the list to change it.
+- The first entry of a list is its *reference*, with which the others
+  are compared.
 
 - The names of a list label the output. Without names, the calls that
-  created the methods do, and a
-  [`bend_control()`](https://tstev.github.io/bendR/reference/bend_control.md)
-  object is labelled by the settings that differ from the default.
-
-At least one argument must be a list with two or more entries. Otherwise
-there is one bend and nothing to compare.
+  created the methods do.
 
 ## What is compared
 
-The bent matrices are compared as correlations, also for a (co)variance
-matrix, because correlations are comparable between traits. `range`
-holds, for every pair of traits, the largest minus the smallest bent
-correlation:
+`range` holds, for every pair of traits, the largest minus the smallest
+bent correlation. The matrices are compared as correlations, also for a
+(co)variance matrix, because those can be compared between traits.
 
 - `all`: over all bends.
 
@@ -147,74 +138,57 @@ A small range says that the choice doesn't matter for that correlation.
 A large range doesn't say which choice is right. It says to report the
 choice, or to find better information.
 
-For a (co)variance matrix the bends also differ in the variances they
-give each trait. `variances` holds, for every trait, the variance in the
-reference bend and the range of its bent variance as a fraction of that
-variance, over all bends and for each varied argument. A range of 0.02
-means that the variance differs by 2% of its reference value between the
-bends. Relative ranges can be compared between traits measured in
-different units. Together with the correlations they describe the
-covariances. Covariances themselves aren't reported, because they aren't
-comparable between traits; the bent matrices are in `$results` for any
-other comparison.
+For a (co)variance matrix, `variances` has the same ranges for the
+variance of each trait, as a fraction of the variance in the reference
+bend. A range of 0.02 means that the variance differs by 2% between the
+bends.
 
-The ranges say which correlations depend on the choices, not which bend
-to use.
+The ranges don't say which bend to use.
 [`summary()`](https://tstev.github.io/bendR/reference/summary.bend_sensitivity.md)
 compares the bends on how far they moved the matrix from the input.
 
 ## Missing elements
 
-As in [`bend()`](https://tstev.github.io/bendR/reference/bend.md), a
-matrix with `NA` needs a fill method, and how much the result depends on
-the fill is worth knowing. Give `fill` a list of fill methods. With
-[`fill_trio()`](https://tstev.github.io/bendR/reference/fill_trio.md) at
-the two ends and in the middle of the interval that the known
-correlations allow, the bends span what is possible; see the examples. A
-fill method of your own works the same way.
+To see how much the result depends on the fill, give `fill` a list of
+fill methods. With
+`fill = list(fill_middle(), fill_lower(), fill_upper())` the bends span
+the interval that the known correlations allow; see
+[`fill_trio()`](https://tstev.github.io/bendR/reference/fill_trio.md).
 
-With `fill_mix = FALSE` (the default), all missing elements are filled
-by the same method within one bend, so three fill methods are three
-bends. That moves all fills together. The largest effect on an estimate
-can come from one fill being high while another is low, and three bends
-don't show which fill an estimate depends on.
+With `fill_mix = FALSE`, the default, one bend fills all missing
+elements by the same method. An estimate can depend most on one fill
+being high while another is low, and those bends don't show that.
 
 With `fill_mix = TRUE`, each missing element can take its value from a
 different method of the list. With `k` methods and `m` missing elements
-there are `k^m` such combinations:
+there are `k^m` combinations. If that is more than `max_bends` allows,
+`bend_sensitivity()` bends
 
-- If there are at most as many as `max_bends` allows, all are bent.
+- the reference, in which the first method fills every missing element;
 
-- Otherwise a fixed set is bent, and random combinations up to
-  `max_bends`. The fixed set is the reference (every missing element
-  filled by the first method), and each missing element in turn filled
-  by each other method while the rest keep the reference. In a random
-  combination every missing element takes its value from a method drawn
-  at random.
+- the reference with one missing element filled by another method, for
+  every missing element and every other method;
 
-With sampled combinations the ranges are lower limits, and the result
-depends on the random numbers; use
+- random combinations, up to `max_bends`.
+
+The ranges are then lower limits, and depend on the random numbers. Use
 [`set.seed()`](https://rdrr.io/r/base/Random.html) for a result you can
-repeat. A mixed fill can be one that no method would propose, because a
-method that fills the missing elements jointly loses that consistency
-when one of them comes from another method.
-
-`mix` in the result has the method that filled each missing element in
-each mixed fill.
+repeat. A mixed fill can be one that no method would propose, because it
+takes each value on its own. `mix` in the result says which method
+filled each missing element.
 
 ## Running the bends in parallel
 
-The bends are independent. If the mirai package is installed and you
-have set up workers with
+If the mirai package is installed and you have set up workers with
 [`mirai::daemons()`](https://mirai.r-lib.org/reference/daemons.html),
-the bends run on them; otherwise they run one after the other. The
-result is the same either way. Parallel bends pay off with weighted
-bending, which needs many iterations per bend.
+the bends run on them. Otherwise they run one after the other. The
+result is the same. Parallel bends pay off with weighted bending, which
+needs many iterations per bend.
 
-The workers need bendR installed, in a library they can see. A method of
-your own can't rely on objects in your global environment; see "Checks
-and errors" in
-[bendR-extending](https://tstev.github.io/bendR/reference/bendR-extending.md).
+The workers need bendR installed, in a library they can see. "Checks and
+errors" in
+[bendR-extending](https://tstev.github.io/bendR/reference/bendR-extending.md)
+says what a method of your own needs there.
 
 ## See also
 

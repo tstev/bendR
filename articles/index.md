@@ -14,5 +14,7 @@
 
 ### Background
 
+- [How the bend methods
+  work](https://tstev.github.io/bendR/articles/bend-methods.md):
 - [How the bend methods compare in a
   simulation](https://tstev.github.io/bendR/articles/simulation.md):

@@ -27,9 +27,10 @@ fill_missing(mat, fill, type = NULL)
 - type:
 
   `"V"` for a (co)variance matrix or `"R"` for a correlation matrix,
-  which keeps its unit diagonal. With `"R"`, estimates outside \[-1, 1\]
-  are allowed and bent back into range with a warning; with `NULL` (the
-  default), the type is detected.
+  which keeps its unit diagonal. `NULL`, the default, takes a matrix
+  with a unit diagonal and no value outside \[-1, 1\] for a correlation
+  matrix, and says so. Give `"R"` if some estimates are outside that
+  range.
 
 ## Value
 

@@ -59,6 +59,7 @@ writes a weight method step by step.
 ## See also
 
 Other extending bendR:
+[`bendR-conditions`](https://tstev.github.io/bendR/reference/bendR-conditions.md),
 [`bendR-extending`](https://tstev.github.io/bendR/reference/bendR-extending.md),
 [`new_bend_method()`](https://tstev.github.io/bendR/reference/new_bend_method.md),
 [`new_fill_method()`](https://tstev.github.io/bendR/reference/new_fill_method.md),

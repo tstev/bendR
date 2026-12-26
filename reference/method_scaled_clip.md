@@ -94,7 +94,8 @@ rescaling of the eigenvalues to keep the trace of a correlation matrix.
 Other bend methods:
 [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md),
 [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md),
-[`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md)
+[`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md),
+[`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
 
 ## Examples
 

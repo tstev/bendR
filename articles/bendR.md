@@ -200,9 +200,9 @@ fit_w <- bend(
   type = "R"
 )
 #> 2 elements won't move, because their multiplier is 0.
-#> ℹ A small value instead of 0 is usually better, because the other elements now
-#>   take all the change.
-#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+#> ℹ The other elements take all the change.
+#> ℹ If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,
+#>   0.005)` for standard errors rounded to two decimals.
 changes <- rbind(
   unweighted = as.matrix(fit)["CI", ] - RG["CI", ],
   weighted = as.matrix(fit_w)["CI", ] - RG["CI", ]
@@ -406,9 +406,9 @@ fit_c <- bend(
   control = bend_control(max_condition = 1000)
 )
 #> 2 elements won't move, because their multiplier is 0.
-#> ℹ A small value instead of 0 is usually better, because the other elements now
-#>   take all the change.
-#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+#> ℹ The other elements take all the change.
+#> ℹ If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,
+#>   0.005)` for standard errors rounded to two decimals.
 summary(fit_c)$condition
 #>   before    after 
 #>       NA 998.2004
@@ -431,9 +431,12 @@ what they can do:
 | [`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md) | raised to `eps` times the largest eigenvalue | yes | can change |
 | [`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md) | negative ones replaced by small positive values | rarely converges | can change |
 | [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md) | raised to `eps`, on the correlation scale | no | kept |
+| [`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md) | raised to `eps`, on the correlation scale | its own standard errors | can change, or kept with a standard error of 0 |
 
-The article [How the bend methods compare in a
-simulation](https://tstev.github.io/bendR/articles/simulation.html)
+Two articles on the website tell you more. [How the bend methods
+work](https://tstev.github.io/bendR/articles/bend-methods.html) follows
+a small matrix through each method, and [How the bend methods compare in
+a simulation](https://tstev.github.io/bendR/articles/simulation.html)
 shows how close they came to a known true matrix.
 
 The examples so far used
@@ -456,9 +459,9 @@ fit_sc <- bend(
   control = bend_control(max_condition = 1000)
 )
 #> 2 elements won't move, because their multiplier is 0.
-#> ℹ A small value instead of 0 is usually better, because the other elements now
-#>   take all the change.
-#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+#> ℹ The other elements take all the change.
+#> ℹ If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,
+#>   0.005)` for standard errors rounded to two decimals.
 summary(fit_sc)$condition
 #>   before    after 
 #>       NA 998.0888
@@ -482,15 +485,18 @@ fit_sw <- bend(
 #> Warning in bend(V, method = method_schaeffer(), weights = weights_hadamard(n = W)): Bending with `method_schaeffer()` and `weights_hadamard(n = W)` stalled at
 #> iteration 967 before converging.
 #> ✖ The result isn't positive-definite: its smallest eigenvalue is -5.105e-11.
+#> ℹ The matrix no longer changes, so more iterations won't help. Try another bend
+#>   method or other weights.
 ```
 
 [`bend()`](https://tstev.github.io/bendR/reference/bend.md) warns that
 the iteration stalled before the matrix became PD; see
 [`?method_schaeffer`](https://tstev.github.io/bendR/reference/method_schaeffer.md)
 for why. To weight the bending, use
-[`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md)
+[`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md),
+[`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md)
 or
-[`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md).
+[`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md).
 
 [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
 finds the nearest correlation matrix whose eigenvalues are at least
@@ -508,6 +514,33 @@ Unweighted, it changes `RG` by 10.5%, against 11.4% for unweighted
 [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md).
 A (co)variance matrix keeps its variances; see
 [`?method_higham`](https://tstev.github.io/bendR/reference/method_higham.md).
+
+[`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
+finds the nearest matrix as well, but counts each change in standard
+errors. You give those to the method instead of to `weights`. Two of
+them are rounded to 0.00, so they are floored at 0.005 here:
+
+``` r
+
+se <- pmax(RG_SE, 0.005)
+fit_wn <- bend(RG, method = method_weighted_nearest(se = se), type = "R")
+fit_wn$iterations
+#> [1] 128
+in_se <- rbind(
+  higham = unlist(summary(fit_h, se = se)$se[c("over_2", "max_change")]),
+  weighted_nearest = unlist(
+    summary(fit_wn, se = se)$se[c("over_2", "max_change")]
+  )
+)
+round(in_se, 1)
+#>                  over_2 max_change
+#> higham                9       14.9
+#> weighted_nearest      2        3.3
+```
+
+It changes `RG` more than
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md),
+by 14.8%, but fewer correlations change by more than 2 standard errors.
 
 ## Round the result
 
@@ -538,9 +571,9 @@ fit_d <- bend(
   control = bend_control(max_condition = 1000, digits = 3)
 )
 #> 2 elements won't move, because their multiplier is 0.
-#> ℹ A small value instead of 0 is usually better, because the other elements now
-#>   take all the change.
-#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+#> ℹ The other elements take all the change.
+#> ℹ If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,
+#>   0.005)` for standard errors rounded to two decimals.
 is_pd(as.matrix(fit_d))
 #> [1] TRUE
 ```
@@ -680,9 +713,9 @@ sens_w <- bend_sensitivity(
   control = bend_control(max_condition = 1000)
 )
 #> 2 elements won't move with weights "se", because their multiplier is 0.
-#> ℹ A small value instead of 0 is usually better, because the other elements now
-#>   take all the change.
-#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+#> ℹ The other elements take all the change.
+#> ℹ If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,
+#>   0.005)` for standard errors rounded to two decimals.
 sens_w
 #> <bend_sensitivity> 14x14 correlation matrix
 #> ✔ 4 of 4 bends converged
@@ -865,7 +898,9 @@ itself, for [`summary()`](https://rdrr.io/r/base/summary.html) or
   [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md)
   or
   [`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md)
-  for weighted bending.
+  with weights, or
+  [`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
+  with its own standard errors, for weighted bending.
   [`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md)
   and
   [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)

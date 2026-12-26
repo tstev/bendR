@@ -33,6 +33,7 @@ much the matrix changed."><meta property="og:image" content="https://tstev.githu
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="../articles/bend-methods.html">How the bend methods work</a></li>
     <li><a class="dropdown-item" href="../articles/simulation.html">How the bend methods compare in a simulation</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -76,39 +77,33 @@ much the matrix changed.</p>
 
 
 <dl><dt id="arg-mat">mat<a class="anchor" aria-label="anchor" href="#arg-mat"></a></dt>
-<dd><p>A symmetric numeric matrix (covariance or correlation). It
-can have <code>NA</code> at missing off-diagonal elements if you choose a fill
-method with <code>fill</code>.</p></dd>
+<dd><p>A symmetric numeric (co)variance or correlation matrix.
+Off-diagonal elements can be <code>NA</code> if you choose a fill method.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
-<dd><p>A bend method, created by a <code>method_*()</code> function, such as
-<code><a href="method_jorjani.html">method_jorjani()</a></code> or <code><a href="method_higham.html">method_higham()</a></code>, or by <code><a href="new_bend_method.html">new_bend_method()</a></code>. There
-is no default, because the methods suit different matrices.
-<code><a href="../articles/bendR.html">vignette("bendR")</a></code> compares them.</p></dd>
+<dd><p>A bend method, such as <code><a href="method_jorjani.html">method_jorjani()</a></code> or
+<code><a href="method_higham.html">method_higham()</a></code>. There is no default, because the methods suit different
+matrices. <code><a href="../articles/bendR.html">vignette("bendR")</a></code> compares them.</p></dd>
 
 
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
-<dd><p>A weight method that decides how far each element moves
-towards the target in each iteration: <code><a href="weights_none.html">weights_none()</a></code> (the default,
-unweighted bending), <code><a href="weights_hadamard.html">weights_hadamard()</a></code> or one created by
-<code><a href="new_weight_method.html">new_weight_method()</a></code>. See <code><a href="weights_hadamard.html">weights_hadamard()</a></code> for how the multipliers
-work.</p></dd>
+<dd><p>A weight method, which decides how far each element can move.
+The default, <code><a href="weights_none.html">weights_none()</a></code>, treats all elements alike.
+<code><a href="weights_hadamard.html">weights_hadamard()</a></code> uses standard errors or numbers of records.</p></dd>
 
 
 <dt id="arg-fill">fill<a class="anchor" aria-label="anchor" href="#arg-fill"></a></dt>
-<dd><p>A fill method that proposes a value for each missing element
-(<code>NA</code>) of <code>mat</code> before bending: <code><a href="fill_none.html">fill_none()</a></code> (the default, which
-doesn't accept missing elements), <code><a href="fill_trio.html">fill_trio()</a></code>, <code><a href="fill_mean.html">fill_mean()</a></code>,
-<code><a href="fill_value.html">fill_value()</a></code> or one created by <code><a href="new_fill_method.html">new_fill_method()</a></code>. See "Missing
-elements".</p></dd>
+<dd><p>A fill method, which gives each missing element a value before
+bending, such as <code><a href="fill_trio.html">fill_trio()</a></code> or <code><a href="fill_mean.html">fill_mean()</a></code>. The default,
+<code><a href="fill_none.html">fill_none()</a></code>, stops when <code>mat</code> has missing elements.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
 <dd><p><code>"V"</code> for a (co)variance matrix or <code>"R"</code> for a correlation
-matrix, which keeps its unit diagonal. With <code>"R"</code>, estimates outside
-[-1, 1] are allowed and bent back into range with a warning; with
-<code>NULL</code> (the default), the type is detected.</p></dd>
+matrix, which keeps its unit diagonal. <code>NULL</code>, the default, takes a matrix
+with a unit diagonal and no value outside [-1, 1] for a correlation
+matrix, and says so. Give <code>"R"</code> if some estimates are outside that range.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
@@ -117,147 +112,41 @@ matrix, which keeps its unit diagonal. With <code>"R"</code>, estimates outside
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An object of class <code>bend</code>: a list with</p><ul><li><p><code>result</code>: the bent matrix (also available with <code><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix()</a></code>), rounded
-if <code>bend_control(digits = )</code> is set.</p></li>
-<li><p><code>input</code>: the input matrix, <code>mat</code>, as given.</p></li>
-<li><p><code>missing</code>: a logical matrix that is <code>TRUE</code> at the missing elements of
-<code>mat</code>, or <code>NULL</code> when it has none.</p></li>
-<li><p><code>fixed</code>: a logical matrix that is <code>TRUE</code> at the off-diagonal elements
-with a multiplier of 0, which bending didn't change. <code>NULL</code> when there
-are none, or when the multipliers are unknown (with a custom
-<code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code>).</p></li>
-<li><p><code>filled</code>: <code>mat</code> with its missing elements filled by the fill method,
-the matrix that bending started from, or <code>NULL</code> when <code>mat</code> has no
-missing elements.</p></li>
-<li><p><code>iterations</code>: the number of iterations performed.</p></li>
-<li><p><code>positive_definite</code>: whether all eigenvalues of <code>result</code> are above
-<code>bend_control(tol = )</code>, the rule of <code><a href="is_pd.html">is_pd()</a></code>.</p></li>
-<li><p><code>converged</code>: whether <code>result</code> is positive-definite and, with
-<code>max_condition</code>, has a condition number of at most that limit. A bend
-method that runs to convergence, such as <code><a href="method_higham.html">method_higham()</a></code>, must also
-have converged. Without <code>max_condition</code> or such a method it equals
-<code>positive_definite</code>; see <code><a href="bend_control.html">bend_control()</a></code>.</p></li>
-<li><p><code>type</code>: the matrix type used, <code>"V"</code> or <code>"R"</code>.</p></li>
-<li><p><code>method</code>, <code>weights</code>, <code>fill</code>: the calls that created the bend, weight
-and fill methods, such as <code><a href="method_jorjani.html">method_jorjani()</a></code>.</p></li>
-<li><p><code>control</code>: the settings used, from <code><a href="bend_control.html">bend_control()</a></code>. With <code>digits</code>, its
-<code>rounding</code> is the one that was used, also when you left the choice to
-<code>bend()</code>.</p></li>
-<li><p><code>eigenvalues</code>: a list with <code>before</code> and <code>after</code>, the eigenvalues of <code>mat</code>
-(or of <code>filled</code> when <code>mat</code> has missing elements) and of <code>result</code>.
-<code>before</code> is taken before capping with <code>bend_control(max_correlation = )</code>
-and rounding with <code>bend_control(digits = )</code>.</p></li>
-<li><p><code>trace</code>: unless <code>bend_control(trace = FALSE)</code>, a data frame with one row
-per iteration; see "Iteration trace". <code>NULL</code> otherwise.</p></li>
-</ul></div>
+    <p>An object of class <code>bend</code>, a list. These elements are used most:</p><ul><li><p><code>result</code>: the bent matrix, also available with <code><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix()</a></code>.</p></li>
+<li><p><code>converged</code>: whether the result is positive-definite and meets the other
+limits you set.</p></li>
+<li><p><code>iterations</code>: the number of iterations.</p></li>
+<li><p><code>trace</code>: a data frame with the progress in each iteration.</p></li>
+</ul><p><a href="bend-result.html">bend-result</a> describes all of them.</p>
+    </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><code>bend()</code> repeats a bend method until the matrix is positive-definite, or
-until it reaches the maximum number of iterations. <code><a href="bend_control.html">bend_control()</a></code> sets
-the limits, and can also ask for a well-conditioned result. A method such
-as <code><a href="method_higham.html">method_higham()</a></code> can ask to go on until it has converged. Rounding can
-undo a bend, so if you use the result with a limited number of digits, set
-<code>bend_control(digits = )</code>.</p>
-<p>With <code>type = NULL</code>, a matrix with a unit diagonal and all values in
-[-1, 1] is treated as a correlation matrix and anything else as a
-(co)variance matrix. <code>bend()</code> says so when it detects a correlation matrix;
-pass <code>type</code> to skip the message.</p>
+until it reaches the maximum number of iterations. <code><a href="bend_control.html">bend_control()</a></code> sets that
+number, and can also limit the condition number, the correlations and the
+number of digits of the result. If <code>bend()</code> stops before the result has
+converged, a warning says why and what you can try.</p>
 <p>Bending a (co)variance matrix can change the variances as well as the
-correlations. <code><a href="method_higham.html">method_higham()</a></code> keeps the variances, and so does a multiplier
-of 0 on the diagonal in <code><a href="weights_hadamard.html">weights_hadamard()</a></code>.
-<code><a href="../articles/covariance-or-correlation.html">vignette("covariance-or-correlation")</a></code> shows these and other ways to keep
-them.</p>
+correlations. <code><a href="../articles/covariance-or-correlation.html">vignette("covariance-or-correlation")</a></code> shows how to keep them.</p>
     </div>
     <div class="section level2">
     <h2 id="missing-elements">Missing elements<a class="anchor" aria-label="anchor" href="#missing-elements"></a></h2>
 
 
 
-<p>By default <code>bend()</code> stops when <code>mat</code> has <code>NA</code>. With a fill method in
-<code>fill</code>, it fills the missing elements once, before the first iteration,
-and then bends the filled values like any other element.
-<code><a href="weights_hadamard.html">weights_hadamard()</a></code> lets you choose how freely they move, and
-<code><a href="fill_missing.html">fill_missing()</a></code> describes the fill methods.</p>
+<p>With a fill method, <code>bend()</code> fills the missing elements once, before the
+first iteration, and then bends them like any other element.
+<code><a href="fill_missing.html">fill_missing()</a></code> describes the fill methods and shows the filled matrix
+without bending it.</p>
 <p>A filled value is an assumption, not an estimate. Report which elements were
 filled and how.</p>
-<p>The result keeps the stages apart. <code>input</code> is the matrix as given,
-<code>filled</code> the matrix after filling and <code>result</code> the bent matrix, with
-<code>missing</code> marking the filled elements. The distances of the iteration
-trace and of <code><a href="summary.bend.html">summary.bend()</a></code> are measured from <code>filled</code> over the known
-elements only, so they say how far the estimates moved.</p>
     </div>
-    <div class="section level2">
-    <h2 id="iteration-trace">Iteration trace<a class="anchor" aria-label="anchor" href="#iteration-trace"></a></h2>
-
-
-
-<p>Unless <code>bend_control(trace = FALSE)</code>, the result has a <code>trace</code> data frame
-with one row per iteration (iteration 0 is the input, after capping with
-<code>bend_control(max_correlation = )</code>) and the columns</p><ul><li><p><code>iteration</code>: the iteration number.</p></li>
-<li><p><code>min_eigenvalue</code>: the smallest eigenvalue. It is negative until the
-matrix is positive-definite, and shows how far it is from that.</p></li>
-<li><p><code>condition</code>: the condition number, the largest eigenvalue divided by the
-smallest. It is <code>NA</code> until the matrix is positive-definite. See
-<code><a href="../articles/condition-number.html">vignette("condition-number")</a></code> for why it matters.</p></li>
-<li><p><code>max_change</code>: the largest absolute change of any element in that
-iteration.</p></li>
-<li><p><code>distance</code>: the total change from <code>mat</code> so far, 0 at the start, as the
-Frobenius norm of the difference. Filled elements are left out of this
-and the next two columns; see "Missing elements".</p></li>
-<li><p><code>relative_distance</code>: <code>distance</code> as a fraction of the Frobenius norm of
-<code>mat</code>. It is unit-free, so it can be compared across matrices. A value
-of 0.02 means the matrix changed by 2%.</p></li>
-<li><p><code>weighted_distance</code>: like <code>distance</code>, but a change in a reliable element
-counts more than the same change in an unreliable one; see "Weighted
-distance". Without weights it equals <code>distance</code>.</p></li>
-</ul><p><code><a href="summary.bend.html">summary.bend()</a></code> reports the distances for the final result.</p>
-<p>With <code>bend_control(digits = )</code> the rows describe the rounded matrix, which
-<code>bend()</code> checks and returns. Only <code>max_change</code> is that of the matrix at full
-precision, from which the iterations continue.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="weighted-distance">Weighted distance<a class="anchor" aria-label="anchor" href="#weighted-distance"></a></h2>
-
-
-
-<p><code>weighted_distance</code> is \(\sqrt{\sum (m_{ij} - a_{ij})^2 / w_{ij}}\),
-where \(m\) is the current matrix, \(a\) is <code>mat</code> and \(w\) the
-multipliers of the weight method. The multipliers are proportional to the
-sampling variance of each element (\(1 / n\) for record counts,
-\(se^2\) for standard errors; see <code><a href="weights_hadamard.html">weights_hadamard()</a></code>), so dividing the
-squared changes by them is inverse-variance weighting. Elements with a
-multiplier of 0 are fixed and left out.</p>
-<p>The multipliers are only known up to a constant, for example after
-<code>scale = TRUE</code>, so compare weighted distances within one weighting, not
-across weightings. With a custom <code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code> the multipliers aren't known,
-and <code>weighted_distance</code> is <code>NA</code>.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="conditions">Conditions<a class="anchor" aria-label="anchor" href="#conditions"></a></h2>
-
-
-
-<p>This section is for code that handles the messages and warnings of
-<code>bend()</code>. It signals:</p><ul><li><p>a message of class <code>bendR_message_type</code> when it detects a correlation
-matrix;</p></li>
-<li><p>a message of class <code>bendR_message_filled</code> when it fills missing
-elements;</p></li>
-<li><p>a message of class <code>bendR_message_fixed</code> when elements won't move because
-their multiplier is 0;</p></li>
-<li><p>a warning of class <code>bendR_warning_out_of_range</code> when a correlation
-matrix has estimates outside [-1, 1];</p></li>
-<li><p>a warning of class <code>bendR_warning_not_converged</code> when it hasn't
-converged, and, more specifically, <code>bendR_warning_stalled</code> when a step no
-longer changes the matrix or <code>bendR_warning_max_iter</code> when it reached
-<code>bend_control(max_iter = )</code>.</p></li>
-</ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="is_pd.html">is_pd()</a></code> to check a matrix, <code><a href="summary.bend.html">summary.bend()</a></code> for how much bending
-changed it, <code><a href="bend_sensitivity.html">bend_sensitivity()</a></code> for how much the result depends on
-the methods you chose, <code><a href="fill_missing.html">fill_missing()</a></code> for matrices with missing
-elements, <code><a href="../articles/bendR.html">vignette("bendR")</a></code> for a worked example, and
-<a href="bendR-extending.html">bendR-extending</a> to write your own bend or weight method.</p>
+    <div class="dont-index"><p><code><a href="bend_sensitivity.html">bend_sensitivity()</a></code> for how much the result depends on the methods
+you chose, <code><a href="is_pd.html">is_pd()</a></code> to check a matrix, <code><a href="../articles/bendR.html">vignette("bendR")</a></code> for a worked
+example, <a href="bendR-extending.html">bendR-extending</a> to write a method of your own, and
+<a href="bendR-conditions.html">bendR-conditions</a> to handle the messages and warnings in code.</p>
 <p>Other bending functions:
 <code><a href="autoplot.bend.html">autoplot.bend()</a></code>,
 <code><a href="autoplot.bend_sensitivity.html">autoplot.bend_sensitivity()</a></code>,
@@ -363,7 +252,6 @@ elements, <code><a href="../articles/bendR.html">vignette("bendR")</a></code> fo
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #555555;"># `summary()` shows all changes, `plot()` draws them</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The iteration trace</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">bend</span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, weights <span class="op">=</span> <span class="fu"><a href="weights_hadamard.html">weights_hadamard</a></span><span class="op">(</span>n <span class="op">=</span> <span class="va">W</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">trace</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   iteration min_eigenvalue condition max_change  distance relative_distance</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1         0     -18.523500        NA   0.000000  0.000000        0.00000000</span>
@@ -399,7 +287,6 @@ elements, <code><a href="../articles/bendR.html">vignette("bendR")</a></code> fo
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"difference"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="bend-1.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="bend-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

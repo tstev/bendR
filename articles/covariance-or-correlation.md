@@ -118,6 +118,11 @@ can’t use weights. For weighted bending, take the correlation route in
 two steps, or keep the variances with multipliers of 0 on the diagonal,
 as shown in “Things to consider”.
 
+[`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
+leaves the choice to you. The diagonal of its `se` has the standard
+errors of the variances. With 0 there, it keeps the variances and bends
+the correlations. With larger values, the variances can change too.
+
 ## When the variances differ greatly
 
 Variances often differ by orders of magnitude, for example between
@@ -400,8 +405,11 @@ route and the choice stays with you.
   Both give a positive-definite matrix.
 - The direct route may change the variances. The correlation route keeps
   them. You can also keep them on the direct route, with
-  [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
-  or with multipliers of 0 on the diagonal.
+  [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md),
+  with
+  [`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
+  and standard errors of 0 on the diagonal, or with multipliers of 0 on
+  the diagonal.
 - Tolerances and the condition number depend on the units of the matrix.
   The correlation scale is unit-free.
 - Compare the routes on the correlation scale, check the variances

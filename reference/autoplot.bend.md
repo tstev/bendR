@@ -4,9 +4,8 @@ Shows how [`bend()`](https://tstev.github.io/bendR/reference/bend.md)
 changed a matrix, as heat maps of the input, the result or the change,
 as the changes against their standard errors, as the changes in the
 variances, or as the eigenvalues before and after bending. `autoplot()`
-returns a ggplot object that you can change further;
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws it. Both
-need the ggplot2 package.
+and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) do the
+same, and need the ggplot2 package.
 
 ## Usage
 
@@ -69,10 +68,9 @@ plot(
 
 ## Value
 
-[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-returns a ggplot object.
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws it and
-returns `x` invisibly.
+A ggplot object, which you can change further. As with any ggplot, use
+[`print()`](https://rdrr.io/r/base/print.html) to draw it inside a loop
+or a function.
 
 ## Matrix plots
 

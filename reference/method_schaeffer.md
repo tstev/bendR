@@ -89,7 +89,8 @@ Schaeffer LR (2014). “Making Covariance Matrices Positive Definite.”
 Other bend methods:
 [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md),
 [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md),
-[`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md)
+[`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md),
+[`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
 
 ## Examples
 

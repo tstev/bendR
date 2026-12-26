@@ -29,6 +29,7 @@ filtering, tables and your own plots."><meta property="og:image" content="https:
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="../articles/bend-methods.html">How the bend methods work</a></li>
     <li><a class="dropdown-item" href="../articles/simulation.html">How the bend methods compare in a simulation</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -165,9 +166,9 @@ variance that isn't positive, the correlations of that trait are <code>NA</code>
 <span class="r-in"><span>  type <span class="op">=</span> <span class="st">"R"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 2 elements won't move with weights <span style="color: #0000BB;">"se"</span>, because their multiplier is 0.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> A small value instead of 0 is usually better, because the other elements now</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   take all the change.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> For standard errors rounded to two decimals, use `pmax(se, 0.005)`.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> The other elements take all the change.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   0.005)` for standard errors rounded to two decimals.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">sens</span><span class="op">)</span>, <span class="va">row</span> <span class="op">==</span> <span class="st">"FSTC"</span> <span class="op">&amp;</span> <span class="va">col</span> <span class="op">==</span> <span class="st">"CI"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     bend           method weights        fill        control  row col input</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 90     1 method_jorjani()    none fill_none() bend_control() FSTC  CI  0.97</span>

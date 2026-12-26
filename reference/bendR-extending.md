@@ -305,6 +305,7 @@ Bending of Genetic (Co)variance Matrices.” *Journal of Dairy Science*,
 ## See also
 
 Other extending bendR:
+[`bendR-conditions`](https://tstev.github.io/bendR/reference/bendR-conditions.md),
 [`new_bend_method()`](https://tstev.github.io/bendR/reference/new_bend_method.md),
 [`new_fill_method()`](https://tstev.github.io/bendR/reference/new_fill_method.md),
 [`new_weight_method()`](https://tstev.github.io/bendR/reference/new_weight_method.md),

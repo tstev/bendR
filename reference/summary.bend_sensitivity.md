@@ -22,16 +22,15 @@ print(x, digits = 3, n = 20, ...)
 
 - se:
 
-  The standard error of each element, to compare the changes with: a
-  symmetric non-negative matrix the size of the bent matrix. When both
-  have row and column names they are matched by name, otherwise by
-  position. It may be `NA` at the filled elements. The diagonal isn't
-  used for a correlation matrix. `NULL`, the default, leaves the
-  comparison out.
+  The standard errors to compare the changes with, a symmetric matrix
+  the size of the bent matrix and on its scale. `NULL`, the default,
+  leaves the comparison out. See "Changes relative to the standard
+  errors".
 
 - ...:
 
-  Not used.
+  Must be empty for [`summary()`](https://rdrr.io/r/base/summary.html),
+  and isn't used by [`print()`](https://rdrr.io/r/base/print.html).
 
 - x:
 
@@ -97,9 +96,11 @@ printed are all marked.
   spare the precise ones.
 
 - The changes in standard errors count a change of a precise element
-  more than the same change of an imprecise one. Nilforooshan (2020)
-  compares bending methods on distances of both kinds, and uses the
-  weighted ones for weighted bending.
+  more than the same change of an imprecise one.
+  [`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
+  finds the nearest matrix in this sense. Nilforooshan (2020) compares
+  bending methods on distances of both kinds, and uses the weighted ones
+  for weighted bending.
 
 - The condition number is lower when `eps` of the bend method is higher,
   but then the matrix moves further. Give all bends the same limit with
@@ -156,9 +157,9 @@ sens <- bend_sensitivity(
   type = "R"
 )
 #> 2 elements won't move with weights "se", because their multiplier is 0.
-#> ℹ A small value instead of 0 is usually better, because the other elements now
-#>   take all the change.
-#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+#> ℹ The other elements take all the change.
+#> ℹ If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,
+#>   0.005)` for standard errors rounded to two decimals.
 comparison <- summary(sens, se = RG_SE)
 comparison
 #> <summary.bend_sensitivity> 14x14 correlation matrix

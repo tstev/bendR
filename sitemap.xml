@@ -2,6 +2,7 @@
 <url><loc>https://tstev.github.io/bendR/404.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/LICENSE-text.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/LICENSE.html</loc></url>
+<url><loc>https://tstev.github.io/bendR/articles/bend-methods.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/articles/bendR.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/articles/condition-number.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/articles/covariance-or-correlation.html</loc></url>
@@ -14,7 +15,9 @@
 <url><loc>https://tstev.github.io/bendR/news/index.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/autoplot.bend.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/autoplot.bend_sensitivity.html</loc></url>
+<url><loc>https://tstev.github.io/bendR/reference/bend-result.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/bend.html</loc></url>
+<url><loc>https://tstev.github.io/bendR/reference/bendR-conditions.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/bendR-extending.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/bendR-package.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/bend_control.html</loc></url>
@@ -35,6 +38,7 @@
 <url><loc>https://tstev.github.io/bendR/reference/method_jorjani.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/method_scaled_clip.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/method_schaeffer.html</loc></url>
+<url><loc>https://tstev.github.io/bendR/reference/method_weighted_nearest.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/new_bend_method.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/new_fill_method.html</loc></url>
 <url><loc>https://tstev.github.io/bendR/reference/new_weight_method.html</loc></url>

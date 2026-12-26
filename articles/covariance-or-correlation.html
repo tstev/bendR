@@ -48,6 +48,7 @@
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="../articles/bend-methods.html">How the bend methods work</a></li>
     <li><a class="dropdown-item" href="../articles/simulation.html">How the bend methods compare in a simulation</a></li>
   </ul>
 </li>
@@ -174,6 +175,10 @@ and <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code>
 <code><a href="../reference/method_higham.html">method_higham()</a></code> can’t use weights. For weighted bending,
 take the correlation route in two steps, or keep the variances with
 multipliers of 0 on the diagonal, as shown in “Things to consider”.</p>
+<p><code><a href="../reference/method_weighted_nearest.html">method_weighted_nearest()</a></code> leaves the choice to you. The
+diagonal of its <code>se</code> has the standard errors of the
+variances. With 0 there, it keeps the variances and bends the
+correlations. With larger values, the variances can change too.</p>
 </div>
 <div class="section level2">
 <h2 id="when-the-variances-differ-greatly">When the variances differ greatly<a class="anchor" aria-label="anchor" href="#when-the-variances-differ-greatly"></a>
@@ -492,8 +497,9 @@ and scale back with <code><a href="../reference/cor2cov.html">cor2cov()</a></cod
 positive-definite matrix.</li>
 <li>The direct route may change the variances. The correlation route
 keeps them. You can also keep them on the direct route, with
-<code><a href="../reference/method_higham.html">method_higham()</a></code> or with multipliers of 0 on the
-diagonal.</li>
+<code><a href="../reference/method_higham.html">method_higham()</a></code>, with
+<code><a href="../reference/method_weighted_nearest.html">method_weighted_nearest()</a></code> and standard errors of 0 on the
+diagonal, or with multipliers of 0 on the diagonal.</li>
 <li>Tolerances and the condition number depend on the units of the
 matrix. The correlation scale is unit-free.</li>
 <li>Compare the routes on the correlation scale, check the variances

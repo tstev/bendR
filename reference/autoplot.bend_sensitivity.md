@@ -5,9 +5,8 @@ Shows the range of each correlation over the bends of
 for the correlations that depend most on the choices, or, with `bend`,
 how one of the bends changed the matrix.
 [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-returns a ggplot object that you can change further;
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws it. Both
-need the ggplot2 package.
+and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) do the
+same, and need the ggplot2 package.
 
 ## Usage
 
@@ -47,10 +46,9 @@ plot(x, n = NULL, bend = NULL, ...)
 
 ## Value
 
-[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-returns a ggplot object.
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws it and
-returns `x` invisibly.
+A ggplot object, which you can change further. As with any ggplot, use
+[`print()`](https://rdrr.io/r/base/print.html) to draw it inside a loop
+or a function.
 
 ## Details
 
@@ -97,9 +95,9 @@ sens <- bend_sensitivity(
   type = "R"
 )
 #> 2 elements won't move with weights "se", because their multiplier is 0.
-#> ℹ A small value instead of 0 is usually better, because the other elements now
-#>   take all the change.
-#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+#> ℹ The other elements take all the change.
+#> ℹ If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,
+#>   0.005)` for standard errors rounded to two decimals.
 autoplot(sens)
 
 

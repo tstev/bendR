@@ -9,6 +9,9 @@ about the two extremes, a standard error far larger than the others and
 standard errors of 0.
 [`vignette("bendR")`](https://tstev.github.io/bendR/articles/bendR.md)
 shows the basic use.
+[`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
+takes standard errors as well, but doesn’t turn them into multipliers;
+see “The standard errors in the bend method”.
 
 ``` r
 
@@ -49,9 +52,9 @@ fit_se <- bend(
   type = "R"
 )
 #> 2 elements won't move, because their multiplier is 0.
-#> ℹ A small value instead of 0 is usually better, because the other elements now
-#>   take all the change.
-#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+#> ℹ The other elements take all the change.
+#> ℹ If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,
+#>   0.005)` for standard errors rounded to two decimals.
 c(unweighted = fit_none$iterations, weighted = fit_se$iterations)
 #> unweighted   weighted 
 #>          1       2453
@@ -111,15 +114,18 @@ fit_out <- bend(
   control = bend_control(max_iter = 1000)
 )
 #> 2 elements won't move, because their multiplier is 0.
-#> ℹ A small value instead of 0 is usually better, because the other elements now
-#>   take all the change.
-#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+#> ℹ The other elements take all the change.
+#> ℹ If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,
+#>   0.005)` for standard errors rounded to two decimals.
 #> Warning in bend(RG, method = method_jorjani(), weights = weights_hadamard(se = se), : Bending with `method_jorjani()` and `weights_hadamard(se = se)` didn't converge
 #> in 1000 iterations.
 #> ✖ The result isn't positive-definite: its smallest eigenvalue is -0.4919.
 #> ℹ Increase `max_iter` in `bend_control()`.
+#> ℹ 2 elements are kept fixed, which can make a positive-definite result
+#>   impossible.
 #> ℹ The median multiplier is 8.4e-06 times the largest, so most elements barely
-#>   move. An outlying weight may dominate the scaling; see `weights_hadamard()`.
+#>   move. One very large weight may dominate the scaling; see
+#>   `weights_hadamard()`.
 ```
 
 The warning points at the cause.
@@ -144,9 +150,9 @@ fit_cap <- bend(
   type = "R"
 )
 #> 2 elements won't move, because their multiplier is 0.
-#> ℹ A small value instead of 0 is usually better, because the other elements now
-#>   take all the change.
-#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+#> ℹ The other elements take all the change.
+#> ℹ If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,
+#>   0.005)` for standard errors rounded to two decimals.
 fit_cap$iterations
 #> [1] 3292
 ```
@@ -195,9 +201,9 @@ fits <- list(
   )
 )
 #> 30 elements won't move, because their multiplier is 0.
-#> ℹ A small value instead of 0 is usually better, because the other elements now
-#>   take all the change.
-#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+#> ℹ The other elements take all the change.
+#> ℹ If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,
+#>   0.005)` for standard errors rounded to two decimals.
 zero <- off(RP_SE) == 0
 change <- \(fit) abs(off(as.matrix(fit)) - off(RP))
 data.frame(
@@ -223,6 +229,44 @@ standard errors of `RP_SE` are 0.01, which can be anything from 0.005 to
 factor of 9. With standard errors this coarse, weighting adds little
 information, and bending without weights is a reasonable alternative.
 
+## The standard errors in the bend method
+
+[`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
+has its own `se` argument. It finds the positive-definite matrix with
+the smallest sum of squared changes, each divided by the squared
+standard error, and is used without `weights`. This is what the two
+extremes do to it:
+
+- **An outlying standard error** doesn’t slow down the other elements,
+  because nothing is divided by the largest one. That element can take
+  almost any value.
+- **A standard error of 0** keeps the element as it is, as with
+  [`weights_hadamard()`](https://tstev.github.io/bendR/reference/weights_hadamard.md).
+  The advice to floor rounded standard errors is the same.
+
+With the standard error of 24.1 from “An outlying standard error”:
+
+``` r
+
+fit_near <- bend(
+  RG,
+  method = method_weighted_nearest(se = pmax(se, 0.005)),
+  type = "R"
+)
+fit_near[c("converged", "iterations")]
+#> $converged
+#> [1] TRUE
+#> 
+#> $iterations
+#> [1] 150
+c(
+  before = RG["MAS", "MY305"],
+  after = as.matrix(fit_near)["MAS", "MY305"]
+)
+#>   before    after 
+#> 0.140000 0.210454
+```
+
 ## Compare the choices
 
 Whether to weight, and how to treat the extremes, are choices that
@@ -244,9 +288,9 @@ bend_sensitivity(
   type = "R"
 )
 #> 30 elements won't move with weights "published", because their multiplier is 0.
-#> ℹ A small value instead of 0 is usually better, because the other elements now
-#>   take all the change.
-#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+#> ℹ The other elements take all the change.
+#> ℹ If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,
+#>   0.005)` for standard errors rounded to two decimals.
 #> <bend_sensitivity> 14x14 correlation matrix
 #> ✔ 3 of 3 bends converged
 #>   Varied        weights (3)

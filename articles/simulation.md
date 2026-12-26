@@ -63,8 +63,11 @@ error is that of the last iteration.
 
 ## Correlation matrices
 
-With their default settings, and without weights, the four methods end
-about equally close to the truth:
+With their default settings, and without weights, the first four methods
+end about equally close to the truth. The last four rows use the
+standard errors, either as weights or, for
+[`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md),
+in the method itself:
 
 | Method | Weights | Converged | Error left | Got worse | Largest change | Condition number | Iterations |
 |:---|:---|---:|---:|---:|---:|---:|---:|
@@ -75,6 +78,7 @@ about equally close to the truth:
 | [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md) | standard errors | 100% | 95.7% | 3.5% | 0.060 | 280,000 | 27 |
 | [`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md) | standard errors | 0% | 96.5% | 2.2% | 0.057 |  | 150 |
 | [`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md) | standard errors | 100% | 96.5% | 2.2% | 0.057 | 15,000 | 15 |
+| [`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md) | standard errors | 100% | 96.7% | 2.2% | 0.053 | 43,000 | 29 |
 
 “Error left”, “Largest change”, “Condition number” and “Iterations” are
 medians. “Got worse” is the percentage of matrices further from the
@@ -86,6 +90,17 @@ truth after bending.
   [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md),
   the error left goes from 97.0% to 95.7%, but weighting also makes more
   matrices worse, 3.5% instead of 2.0%.
+- **The matrix nearest to the estimates isn’t always closest to the
+  truth.**
+  [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+  and
+  [`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
+  both find the matrix nearest to the estimates, without and with the
+  standard errors. The standard errors bring the error left from 97.5%
+  to 96.7%, and the matrices that got worse from 0.0% to 2.2%. Weighted
+  [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md)
+  changes the matrix more. It leaves less error in the typical matrix,
+  but makes more matrices worse.
 - **Weighted
   [`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md)
   doesn’t converge.** Its help page explains why.
@@ -93,18 +108,20 @@ truth after bending.
 ## The floor and the condition number
 
 A higher floor for the eigenvalues gives a lower condition number and a
-larger change. The next figure varies the floor `eps` of three methods
-from 0.00001 to 0.1, without weights.
+larger change. The next figure varies the floor `eps` of four methods
+from 0.00001 to 0.1.
+[`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
+uses the standard errors, and the others have no weights.
 [`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md)
 has no floor to vary.
 
 ![Line charts of the error left and of the percentage of matrices that
-got worse, against the condition number after bending, for three
-methods. Both are nearly flat from a condition number of 100,000 down to
-a few hundred. Below about 100 the percentage of matrices that got worse
-rises, to 10% for method_higham(), 18% for method_jorjani() and 53% for
-method_scaled_clip(), which reaches the lowest condition
-number.](simulation_files/figure-html/floors-1.png)
+got worse, against the condition number after bending, for four methods.
+Both are nearly flat from a condition number of 100,000 down to a few
+hundred. Below about 100 the percentage of matrices that got worse
+rises, to about 10% for method_higham() and method_weighted_nearest(),
+18% for method_jorjani() and 53% for method_scaled_clip(), which reaches
+the lowest condition number.](simulation_files/figure-html/floors-1.png)
 
 Take
 [`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md).
@@ -130,23 +147,37 @@ doesn’t change the true correlations, so ideally the result doesn’t
 change either.
 
 ![Line charts of the percentage of matrices whose correlations got worse
-against the largest factor between the variances, for six ways to bend a
-covariance matrix. The percentage stays at or near 0 for method_higham()
-and for method_jorjani() on the correlations. It rises to about half for
-method_jorjani() and to nearly all matrices for
+against the largest factor between the variances, for eight ways to bend
+a covariance matrix. The percentage stays at or near 0 for
+method_higham(), for method_weighted_nearest() with and without kept
+variances, and for method_jorjani() on the correlations. It rises to
+about half for method_jorjani() and to nearly all matrices for
 method_scaled_clip().](simulation_files/figure-html/units-1.png)
 
-The first four panels bend the covariance matrix directly. The last two
-use
+The first five panels bend the covariance matrix as it is. The last
+three show ways to keep the variances with a method that can change
+them. In
+[`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
+the standard errors on the diagonal are 0.
 [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md)
-and keep the variances, with multipliers of 0 on the diagonal or by
-bending the correlation matrix.
+has multipliers of 0 on the diagonal, or bends the correlation matrix.
 [`vignette("covariance-or-correlation")`](https://tstev.github.io/bendR/articles/covariance-or-correlation.md)
-shows both.
+shows these ways.
 
-- **[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
-  and the correlation route don’t depend on the units.** They work on
-  the correlations, and the variances stay as they were.
+- **[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md),
+  [`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
+  and the correlation route don’t depend on the units.**
+  [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+  and the correlation route work on the correlations, and the variances
+  stay as they were.
+  [`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
+  counts every change in standard errors, which have the same units as
+  the estimates.
+- **Letting the variances change made little difference in
+  [`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md).**
+  The variance that changed most did so by 3.5% in the median matrix.
+  The error left in the correlations was 96.8%, against 97.4% with the
+  variances kept, and 1.8% of the matrices got worse, against 0.2%.
 - **The other methods share one floor or one correction between all
   traits.** What is small for a trait with a large variance can be large
   for a trait with a small one. With a factor of up to 10,000, the
@@ -156,16 +187,23 @@ shows both.
   [`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md),
   in the median matrix.
 - **Fixing the variances with weights keeps them, but the result still
-  depends on the units.** With a factor of up to 10,000, the
-  correlations got worse in 43% of the matrices, against 25% when the
-  variances could change.
-- **Bending can fail to converge when the units differ a lot.** Without
-  weights,
+  depends on the units.** With
+  [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md)
+  and a factor of up to 10,000, the correlations got worse in 43% of the
+  matrices, against 25% when the variances could change.
+- **Bending can fail to converge when the units differ a lot.** Of the
+  ways in the figure,
   [`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md)
   converged for 92% of the matrices with equal units and for 35% with a
   factor of up to a million. The others converged for at least 97%.
-  Weighted by the standard errors of the covariances, with a factor of
-  up to 10,000,
+  [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
+  and
+  [`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
+  do reach their floor, which is on the correlation scale, but
+  [`bend()`](https://tstev.github.io/bendR/reference/bend.md) compares
+  the eigenvalues of the covariance matrix with `bend_control(tol = )`.
+  In these units some of them are smaller than that. Weighted by the
+  standard errors of the covariances, with a factor of up to 10,000,
   [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md)
   converged for 4 of 40 matrices and
   [`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md)
@@ -180,9 +218,9 @@ shows both.
   correlations are to the truth, not on the breeding values or the
   response to selection they lead to.
 - **Matrices that need no bending.** They were left out.
-- **Every setting.** The weighted results use the standard errors of the
-  estimates and the default settings, and the units are spread evenly
-  between their limits.
+- **Every setting.** The weights are always the standard errors of the
+  estimates. Apart from the floors in the first figure, the settings are
+  the defaults. The units are spread evenly between their limits.
 
 To see how much the choices matter for your own matrix, compare them
 with

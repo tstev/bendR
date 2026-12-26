@@ -8,6 +8,12 @@ much the result depends on the choices you made.
 - [`bend()`](https://tstev.github.io/bendR/reference/bend.md) : Bend a
   matrix to positive-definiteness
 
+- [`bend-result`](https://tstev.github.io/bendR/reference/bend-result.md)
+  :
+
+  The result of
+  [`bend()`](https://tstev.github.io/bendR/reference/bend.md)
+
 - [`bend_control()`](https://tstev.github.io/bendR/reference/bend_control.md)
   :
 
@@ -52,6 +58,8 @@ How a target is proposed in each iteration.
   : Scaled clip: a floor relative to the largest eigenvalue
 - [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
   : Higham's nearest correlation matrix
+- [`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
+  : Nearest matrix weighted by standard errors
 
 ## Weight methods
 
@@ -106,7 +114,8 @@ Write a bent matrix to disk for other software.
 
 ## Extending bendR
 
-Write your own bend, weight or fill method.
+Write your own bend, weight or fill method, or handle the messages and
+warnings of bendR in code.
 
 - [`bendR-extending`](https://tstev.github.io/bendR/reference/bendR-extending.md)
   : Writing bend, weight and fill methods
@@ -118,6 +127,8 @@ Write your own bend, weight or fill method.
   : Create a fill method
 - [`reconstruct()`](https://tstev.github.io/bendR/reference/reconstruct.md)
   : Reconstruct a matrix from eigenvalues
+- [`bendR-conditions`](https://tstev.github.io/bendR/reference/bendR-conditions.md)
+  : Messages, warnings and errors of bendR
 
 ## Example data
 

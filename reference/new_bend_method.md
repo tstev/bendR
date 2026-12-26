@@ -11,9 +11,10 @@ rescaled to a unit diagonal by
 one method works for both matrix types. The built-in methods,
 [`method_jorjani()`](https://tstev.github.io/bendR/reference/method_jorjani.md),
 [`method_scaled_clip()`](https://tstev.github.io/bendR/reference/method_scaled_clip.md),
-[`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md)
+[`method_schaeffer()`](https://tstev.github.io/bendR/reference/method_schaeffer.md),
+[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
 and
-[`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md),
+[`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md),
 are built the same way.
 
 ## Usage
@@ -64,8 +65,9 @@ new_bend_method(
   [`bend()`](https://tstev.github.io/bendR/reference/bend.md) stops with
   an error unless the weights move every element fully to the target, as
   [`weights_none()`](https://tstev.github.io/bendR/reference/weights_none.md)
-  does. Use it for a method that weights the change itself, or whose
-  algorithm needs full steps, as
+  does. Use it for a method that weights the change itself, as
+  [`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md)
+  does, or whose algorithm needs full steps, as
   [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
   does.
 
@@ -91,6 +93,7 @@ writes methods step by step.
 ## See also
 
 Other extending bendR:
+[`bendR-conditions`](https://tstev.github.io/bendR/reference/bendR-conditions.md),
 [`bendR-extending`](https://tstev.github.io/bendR/reference/bendR-extending.md),
 [`new_fill_method()`](https://tstev.github.io/bendR/reference/new_fill_method.md),
 [`new_weight_method()`](https://tstev.github.io/bendR/reference/new_weight_method.md),

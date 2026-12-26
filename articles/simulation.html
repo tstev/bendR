@@ -48,6 +48,7 @@
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="../articles/bend-methods.html">How the bend methods work</a></li>
     <li><a class="dropdown-item" href="../articles/simulation.html">How the bend methods compare in a simulation</a></li>
   </ul>
 </li>
@@ -180,17 +181,19 @@ error is that of the last iteration.</p>
 <div class="section level2">
 <h2 id="correlation-matrices">Correlation matrices<a class="anchor" aria-label="anchor" href="#correlation-matrices"></a>
 </h2>
-<p>With their default settings, and without weights, the four methods
-end about equally close to the truth:</p>
+<p>With their default settings, and without weights, the first four
+methods end about equally close to the truth. The last four rows use the
+standard errors, either as weights or, for
+<code><a href="../reference/method_weighted_nearest.html">method_weighted_nearest()</a></code>, in the method itself:</p>
 <table class="table">
 <colgroup>
-<col width="20%">
-<col width="14%">
+<col width="23%">
+<col width="13%">
 <col width="8%">
 <col width="9%">
 <col width="8%">
-<col width="13%">
-<col width="15%">
+<col width="12%">
+<col width="14%">
 <col width="9%">
 </colgroup>
 <thead><tr class="header">
@@ -274,6 +277,16 @@ end about equally close to the truth:</p>
 <td align="right">15,000</td>
 <td align="right">15</td>
 </tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/method_weighted_nearest.html">method_weighted_nearest()</a></code></td>
+<td align="left">standard errors</td>
+<td align="right">100%</td>
+<td align="right">96.7%</td>
+<td align="right">2.2%</td>
+<td align="right">0.053</td>
+<td align="right">43,000</td>
+<td align="right">29</td>
+</tr>
 </tbody>
 </table>
 <p>“Error left”, “Largest change”, “Condition number” and “Iterations”
@@ -289,6 +302,15 @@ that.</li>
 <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code>, the error left goes from 97.0% to 95.7%,
 but weighting also makes more matrices worse, 3.5% instead of 2.0%.</li>
 <li>
+<strong>The matrix nearest to the estimates isn’t always closest to
+the truth.</strong> <code><a href="../reference/method_higham.html">method_higham()</a></code> and
+<code><a href="../reference/method_weighted_nearest.html">method_weighted_nearest()</a></code> both find the matrix nearest to
+the estimates, without and with the standard errors. The standard errors
+bring the error left from 97.5% to 96.7%, and the matrices that got
+worse from 0.0% to 2.2%. Weighted <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code> changes
+the matrix more. It leaves less error in the typical matrix, but makes
+more matrices worse.</li>
+<li>
 <strong>Weighted <code><a href="../reference/method_schaeffer.html">method_schaeffer()</a></code> doesn’t
 converge.</strong> Its help page explains why.</li>
 </ul>
@@ -298,9 +320,10 @@ converge.</strong> Its help page explains why.</li>
 </h2>
 <p>A higher floor for the eigenvalues gives a lower condition number and
 a larger change. The next figure varies the floor <code>eps</code> of
-three methods from 0.00001 to 0.1, without weights.
+four methods from 0.00001 to 0.1. <code><a href="../reference/method_weighted_nearest.html">method_weighted_nearest()</a></code>
+uses the standard errors, and the others have no weights.
 <code><a href="../reference/method_schaeffer.html">method_schaeffer()</a></code> has no floor to vary.</p>
-<p><img src="simulation_files/figure-html/floors-1.png" class="r-plt" alt="Line charts of the error left and of the percentage of matrices that got worse, against the condition number after bending, for three methods. Both are nearly flat from a condition number of 100,000 down to a few hundred. Below about 100 the percentage of matrices that got worse rises, to 10% for method_higham(), 18% for method_jorjani() and 53% for method_scaled_clip(), which reaches the lowest condition number." width="672"></p>
+<p><img src="simulation_files/figure-html/floors-1.png" class="r-plt" alt="Line charts of the error left and of the percentage of matrices that got worse, against the condition number after bending, for four methods. Both are nearly flat from a condition number of 100,000 down to a few hundred. Below about 100 the percentage of matrices that got worse rises, to about 10% for method_higham() and method_weighted_nearest(), 18% for method_jorjani() and 53% for method_scaled_clip(), which reaches the lowest condition number." width="672"></p>
 <p>Take <code><a href="../reference/method_scaled_clip.html">method_scaled_clip()</a></code>. From a condition number of
 100,000 to one of 1,000, the error left hardly moves, from 97.0% to
 96.8%. At 34 the typical matrix is closer to the truth, with 93.3% of
@@ -322,16 +345,27 @@ phenotypic variance of 1. To the right the units differ more and more,
 up to a factor of a million between the variances. Changing the units
 doesn’t change the true correlations, so ideally the result doesn’t
 change either.</p>
-<p><img src="simulation_files/figure-html/units-1.png" class="r-plt" alt="Line charts of the percentage of matrices whose correlations got worse against the largest factor between the variances, for six ways to bend a covariance matrix. The percentage stays at or near 0 for method_higham() and for method_jorjani() on the correlations. It rises to about half for method_jorjani() and to nearly all matrices for method_scaled_clip()." width="672"></p>
-<p>The first four panels bend the covariance matrix directly. The last
-two use <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code> and keep the variances, with
-multipliers of 0 on the diagonal or by bending the correlation matrix.
-<code><a href="../articles/covariance-or-correlation.html">vignette("covariance-or-correlation")</a></code> shows both.</p>
+<p><img src="simulation_files/figure-html/units-1.png" class="r-plt" alt="Line charts of the percentage of matrices whose correlations got worse against the largest factor between the variances, for eight ways to bend a covariance matrix. The percentage stays at or near 0 for method_higham(), for method_weighted_nearest() with and without kept variances, and for method_jorjani() on the correlations. It rises to about half for method_jorjani() and to nearly all matrices for method_scaled_clip()." width="672"></p>
+<p>The first five panels bend the covariance matrix as it is. The last
+three show ways to keep the variances with a method that can change
+them. In <code><a href="../reference/method_weighted_nearest.html">method_weighted_nearest()</a></code> the standard errors on
+the diagonal are 0. <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code> has multipliers of 0
+on the diagonal, or bends the correlation matrix.
+<code><a href="../articles/covariance-or-correlation.html">vignette("covariance-or-correlation")</a></code> shows these ways.</p>
 <ul>
 <li>
-<strong><code><a href="../reference/method_higham.html">method_higham()</a></code> and the correlation route don’t
-depend on the units.</strong> They work on the correlations, and the
-variances stay as they were.</li>
+<strong><code><a href="../reference/method_higham.html">method_higham()</a></code>,
+<code><a href="../reference/method_weighted_nearest.html">method_weighted_nearest()</a></code> and the correlation route don’t
+depend on the units.</strong> <code><a href="../reference/method_higham.html">method_higham()</a></code> and the
+correlation route work on the correlations, and the variances stay as
+they were. <code><a href="../reference/method_weighted_nearest.html">method_weighted_nearest()</a></code> counts every change in
+standard errors, which have the same units as the estimates.</li>
+<li>
+<strong>Letting the variances change made little difference in
+<code><a href="../reference/method_weighted_nearest.html">method_weighted_nearest()</a></code>.</strong> The variance that
+changed most did so by 3.5% in the median matrix. The error left in the
+correlations was 96.8%, against 97.4% with the variances kept, and 1.8%
+of the matrices got worse, against 0.2%.</li>
 <li>
 <strong>The other methods share one floor or one correction between
 all traits.</strong> What is small for a trait with a large variance can
@@ -341,18 +375,22 @@ the variance that changed most did so by 20% with
 <code><a href="../reference/method_scaled_clip.html">method_scaled_clip()</a></code>, in the median matrix.</li>
 <li>
 <strong>Fixing the variances with weights keeps them, but the result
-still depends on the units.</strong> With a factor of up to 10,000, the
-correlations got worse in 43% of the matrices, against 25% when the
-variances could change.</li>
+still depends on the units.</strong> With <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code>
+and a factor of up to 10,000, the correlations got worse in 43% of the
+matrices, against 25% when the variances could change.</li>
 <li>
 <strong>Bending can fail to converge when the units differ a
-lot.</strong> Without weights, <code><a href="../reference/method_schaeffer.html">method_schaeffer()</a></code> converged
-for 92% of the matrices with equal units and for 35% with a factor of up
-to a million. The others converged for at least 97%. Weighted by the
-standard errors of the covariances, with a factor of up to 10,000,
-<code><a href="../reference/method_jorjani.html">method_jorjani()</a></code> converged for 4 of 40 matrices and
-<code><a href="../reference/method_scaled_clip.html">method_scaled_clip()</a></code> for 15 of 40. With equal units, both
-converged for all 40.</li>
+lot.</strong> Of the ways in the figure, <code><a href="../reference/method_schaeffer.html">method_schaeffer()</a></code>
+converged for 92% of the matrices with equal units and for 35% with a
+factor of up to a million. The others converged for at least 97%.
+<code><a href="../reference/method_higham.html">method_higham()</a></code> and <code><a href="../reference/method_weighted_nearest.html">method_weighted_nearest()</a></code>
+do reach their floor, which is on the correlation scale, but
+<code><a href="../reference/bend.html">bend()</a></code> compares the eigenvalues of the covariance matrix
+with <code>bend_control(tol = )</code>. In these units some of them are
+smaller than that. Weighted by the standard errors of the covariances,
+with a factor of up to 10,000, <code><a href="../reference/method_jorjani.html">method_jorjani()</a></code> converged
+for 4 of 40 matrices and <code><a href="../reference/method_scaled_clip.html">method_scaled_clip()</a></code> for 15 of 40.
+With equal units, both converged for all 40.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -372,9 +410,10 @@ values or the response to selection they lead to.</li>
 <strong>Matrices that need no bending.</strong> They were left
 out.</li>
 <li>
-<strong>Every setting.</strong> The weighted results use the
-standard errors of the estimates and the default settings, and the units
-are spread evenly between their limits.</li>
+<strong>Every setting.</strong> The weights are always the standard
+errors of the estimates. Apart from the floors in the first figure, the
+settings are the defaults. The units are spread evenly between their
+limits.</li>
 </ul>
 <p>To see how much the choices matter for your own matrix, compare them
 with <code><a href="../reference/bend_sensitivity.html">bend_sensitivity()</a></code>; see “Check how much your choices

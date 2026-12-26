@@ -138,9 +138,9 @@ sens <- bend_sensitivity(
   type = "R"
 )
 #> 2 elements won't move with weights "se", because their multiplier is 0.
-#> ℹ A small value instead of 0 is usually better, because the other elements now
-#>   take all the change.
-#> ℹ For standard errors rounded to two decimals, use `pmax(se, 0.005)`.
+#> ℹ The other elements take all the change.
+#> ℹ If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,
+#>   0.005)` for standard errors rounded to two decimals.
 subset(tidy(sens), row == "FSTC" & col == "CI")
 #>     bend           method weights        fill        control  row col input
 #> 90     1 method_jorjani()    none fill_none() bend_control() FSTC  CI  0.97

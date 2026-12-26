@@ -2,13 +2,14 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  articles/bend-methods: bend-methods.html
   bendR: bendR.html
   condition-number: condition-number.html
   covariance-or-correlation: covariance-or-correlation.html
   extending-bendR: extending-bendR.html
   articles/simulation: simulation.html
   weighting: weighting.html
-last_built: 2026-12-25T07:36Z
+last_built: 2026-12-26T13:29Z
 urls:
   reference: https://tstev.github.io/bendR/reference
   article: https://tstev.github.io/bendR/articles

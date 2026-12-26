@@ -33,6 +33,7 @@ and a floor for the eigenvalues is a judgement."><meta property="og:image" conte
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
+    <li><a class="dropdown-item" href="../articles/bend-methods.html">How the bend methods work</a></li>
     <li><a class="dropdown-item" href="../articles/simulation.html">How the bend methods compare in a simulation</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -78,14 +79,12 @@ and a floor for the eigenvalues is a judgement.</p>
 
 
 <dl><dt id="arg-mat">mat<a class="anchor" aria-label="anchor" href="#arg-mat"></a></dt>
-<dd><p>A symmetric numeric matrix (covariance or correlation). It
-can have <code>NA</code> at missing off-diagonal elements if you choose a fill
-method with <code>fill</code>.</p></dd>
+<dd><p>A symmetric numeric (co)variance or correlation matrix.
+Off-diagonal elements can be <code>NA</code> if you choose a fill method.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
-<dd><p>A bend method, or a list of bend methods to compare. As in
-<code><a href="bend.html">bend()</a></code>, there is no default.</p></dd>
+<dd><p>A bend method, or a list of bend methods to compare.</p></dd>
 
 
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
@@ -93,15 +92,15 @@ method with <code>fill</code>.</p></dd>
 
 
 <dt id="arg-fill">fill<a class="anchor" aria-label="anchor" href="#arg-fill"></a></dt>
-<dd><p>A fill method, or a list of fill methods to compare. It is
-only used when <code>mat</code> has missing elements.</p></dd>
+<dd><p>A fill method, or a list of fill methods to compare. It is only
+used when <code>mat</code> has missing elements.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
 <dd><p><code>"V"</code> for a (co)variance matrix or <code>"R"</code> for a correlation
-matrix, which keeps its unit diagonal. With <code>"R"</code>, estimates outside
-[-1, 1] are allowed and bent back into range with a warning; with
-<code>NULL</code> (the default), the type is detected.</p></dd>
+matrix, which keeps its unit diagonal. <code>NULL</code>, the default, takes a matrix
+with a unit diagonal and no value outside [-1, 1] for a correlation
+matrix, and says so. Give <code>"R"</code> if some estimates are outside that range.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
@@ -115,10 +114,9 @@ different fill method of the list in <code>fill</code>. See "Missing elements".<
 
 
 <dt id="arg-max-bends">max_bends<a class="anchor" aria-label="anchor" href="#arg-max-bends"></a></dt>
-<dd><p>The largest number of bends to run. It only limits the
-mixed fills of <code>fill_mix = TRUE</code>, which are sampled when there are too
-many combinations; if the lists alone ask for more bends,
-<code>bend_sensitivity()</code> stops.</p></dd>
+<dd><p>The largest number of bends to run. With <code>fill_mix = TRUE</code>,
+the mixed fills are sampled when there are more. Otherwise
+<code>bend_sensitivity()</code> stops when the lists ask for more.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -150,87 +148,68 @@ whether only some were bent. <code>NULL</code> otherwise.</p></li>
     <p>The arguments are those of <code><a href="bend.html">bend()</a></code> and mean the same, except that
 <code>method</code>, <code>weights</code>, <code>fill</code> and <code>control</code> can each be a list.</p><ul><li><p>A single object is held constant, as in <code><a href="bend.html">bend()</a></code>.</p></li>
 <li><p>A list is varied, with one bend per entry. Lists in several arguments are
-crossed, so two weight methods and three fill methods are six bends.</p></li>
-<li><p>The first entry of a list is its <em>reference</em>, what the others are
-compared with. Reorder the list to change it.</p></li>
-<li><p>The names of a list label the output. Without names, the calls that
-created the methods do, and a <code><a href="bend_control.html">bend_control()</a></code> object is labelled by the
-settings that differ from the default.</p></li>
-</ul><p>At least one argument must be a list with two or more entries. Otherwise
-there is one bend and nothing to compare.</p>
-    </div>
+crossed, so two weight methods and three fill methods are six bends. At
+least one argument must be a list with two or more entries.</p></li>
+<li><p>The first entry of a list is its <em>reference</em>, with which the others are
+compared.</p></li>
+<li><p>The names of a list label the output. Without names, the calls that created
+the methods do.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="what-is-compared">What is compared<a class="anchor" aria-label="anchor" href="#what-is-compared"></a></h2>
 
 
 
-<p>The bent matrices are compared as correlations, also for a (co)variance
-matrix, because correlations are comparable between traits. <code>range</code> holds,
-for every pair of traits, the largest minus the smallest bent correlation:</p><ul><li><p><code>all</code>: over all bends.</p></li>
-<li><p>One matrix for each varied argument, such as <code>weights</code>, over the bends
-that differ in that argument only, with the other arguments at their
-reference. It says which choice a correlation depends on.</p></li>
+<p><code>range</code> holds, for every pair of traits, the largest minus the smallest bent
+correlation. The matrices are compared as correlations, also for a
+(co)variance matrix, because those can be compared between traits.</p><ul><li><p><code>all</code>: over all bends.</p></li>
+<li><p>One matrix for each varied argument, such as <code>weights</code>, over the bends that
+differ in that argument only, with the other arguments at their reference.
+It says which choice a correlation depends on.</p></li>
 </ul><p>A small range says that the choice doesn't matter for that correlation. A
 large range doesn't say which choice is right. It says to report the choice,
 or to find better information.</p>
-<p>For a (co)variance matrix the bends also differ in the variances they give
-each trait. <code>variances</code> holds, for every trait, the variance in the reference
-bend and the range of its bent variance as a fraction of that variance, over
-all bends and for each varied argument. A range of 0.02 means that the
-variance differs by 2% of its reference value between the bends. Relative
-ranges can be compared between traits measured in different units. Together
-with the correlations they describe the covariances. Covariances themselves
-aren't reported, because they aren't comparable between traits; the bent
-matrices are in <code>$results</code> for any other comparison.</p>
-<p>The ranges say which correlations depend on the choices, not which bend to
-use. <code><a href="summary.bend_sensitivity.html">summary()</a></code> compares the bends on how far
-they moved the matrix from the input.</p>
+<p>For a (co)variance matrix, <code>variances</code> has the same ranges for the variance
+of each trait, as a fraction of the variance in the reference bend. A range
+of 0.02 means that the variance differs by 2% between the bends.</p>
+<p>The ranges don't say which bend to use.
+<code><a href="summary.bend_sensitivity.html">summary()</a></code> compares the bends on how far they
+moved the matrix from the input.</p>
     </div>
     <div class="section level2">
     <h2 id="missing-elements">Missing elements<a class="anchor" aria-label="anchor" href="#missing-elements"></a></h2>
 
 
 
-<p>As in <code><a href="bend.html">bend()</a></code>, a matrix with <code>NA</code> needs a fill method, and how much the
-result depends on the fill is worth knowing. Give <code>fill</code> a list of fill
-methods. With <code><a href="fill_trio.html">fill_trio()</a></code> at the two ends and in the
-middle of the interval that the known correlations allow, the bends span what
-is possible; see the examples. A fill method of your own works the same way.</p>
-<p>With <code>fill_mix = FALSE</code> (the default), all missing elements are filled by
-the same method within one bend, so three fill methods are three bends.
-That moves all fills together. The largest effect on an estimate can come
-from one fill being high while another is low, and three bends don't show
-which fill an estimate depends on.</p>
+<p>To see how much the result depends on the fill, give <code>fill</code> a list of fill
+methods. With <code>fill = list(fill_middle(), fill_lower(), fill_upper())</code> the
+bends span the interval that the known correlations allow; see <code><a href="fill_trio.html">fill_trio()</a></code>.</p>
+<p>With <code>fill_mix = FALSE</code>, the default, one bend fills all missing elements by
+the same method. An estimate can depend most on one fill being high while
+another is low, and those bends don't show that.</p>
 <p>With <code>fill_mix = TRUE</code>, each missing element can take its value from a
-different method of the list. With <code>k</code> methods and <code>m</code> missing elements
-there are <code>k^m</code> such combinations:</p><ul><li><p>If there are at most as many as <code>max_bends</code> allows, all are bent.</p></li>
-<li><p>Otherwise a fixed set is bent, and random combinations up to
-<code>max_bends</code>. The fixed set is the reference (every missing element
-filled by the first method), and each missing element in turn filled
-by each other method while the rest keep the reference. In a random
-combination every missing element takes its value from a method drawn
-at random.</p></li>
-</ul><p>With sampled combinations the ranges are lower limits, and the result depends
-on the random numbers; use <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> for a result you can repeat. A mixed
-fill can be one that no method would propose, because a method that fills the
-missing elements jointly loses that consistency when one of them comes from
-another method.</p>
-<p><code>mix</code> in the result has the method that filled each missing element in
-each mixed fill.</p>
+different method of the list. With <code>k</code> methods and <code>m</code> missing elements there
+are <code>k^m</code> combinations. If that is more than <code>max_bends</code> allows,
+<code>bend_sensitivity()</code> bends</p><ul><li><p>the reference, in which the first method fills every missing element;</p></li>
+<li><p>the reference with one missing element filled by another method, for every
+missing element and every other method;</p></li>
+<li><p>random combinations, up to <code>max_bends</code>.</p></li>
+</ul><p>The ranges are then lower limits, and depend on the random numbers. Use
+<code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> for a result you can repeat. A mixed fill can be one that no
+method would propose, because it takes each value on its own. <code>mix</code> in the
+result says which method filled each missing element.</p>
     </div>
     <div class="section level2">
     <h2 id="running-the-bends-in-parallel">Running the bends in parallel<a class="anchor" aria-label="anchor" href="#running-the-bends-in-parallel"></a></h2>
 
 
 
-<p>The bends are independent. If the mirai package is installed and you have
-set up workers with <code><a href="https://mirai.r-lib.org/reference/daemons.html" class="external-link">mirai::daemons()</a></code>, the bends run on them; otherwise
-they run one after the other. The result is the same either way. Parallel
-bends pay off with weighted bending, which needs many iterations per
-bend.</p>
-<p>The workers need bendR installed, in a library they can see. A method of
-your own can't rely on objects in your global environment; see "Checks and
-errors" in <a href="bendR-extending.html">bendR-extending</a>.</p>
+<p>If the mirai package is installed and you have set up workers with
+<code><a href="https://mirai.r-lib.org/reference/daemons.html" class="external-link">mirai::daemons()</a></code>, the bends run on them. Otherwise they run one after the
+other. The result is the same. Parallel bends pay off with weighted bending,
+which needs many iterations per bend.</p>
+<p>The workers need bendR installed, in a library they can see. "Checks and
+errors" in <a href="bendR-extending.html">bendR-extending</a> says what a method of your own needs there.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
