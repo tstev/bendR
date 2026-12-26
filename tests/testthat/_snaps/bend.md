@@ -310,13 +310,26 @@
       Caused by error:
       ! <base R>
 
-# bend() says when it detected a correlation matrix
+# bend() guesses a correlation matrix from its diagonal
 
     Code
       fit <- bend(RG, method_jorjani(), control = no_trace)
     Message <bendR_message_type>
-      Detected a correlation matrix (`type = "R"`).
-      i Pass `type` to skip the detection and this message.
+      Treating `mat` as a correlation matrix, because its diagonal is 1.
+      i Set `type = "R"` to confirm this, or `type = "V"` for a (co)variance matrix.
+
+---
+
+    Code
+      fit <- bend(out_of_range, method_jorjani(), control = no_trace)
+    Message <bendR_message_type>
+      Treating `mat` as a correlation matrix, because its diagonal is 1.
+      i Set `type = "R"` to confirm this, or `type = "V"` for a (co)variance matrix.
+    Condition <bendR_warning_out_of_range>
+      Warning in `bend()`:
+      `mat` has 1 correlation outside [-1, 1]: [MAS, MET] = 1.05.
+      i Bending brings it into range.
+      i Check that it isn't an error in the input.
 
 # bend() says when elements won't move
 

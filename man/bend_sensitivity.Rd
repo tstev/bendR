@@ -27,9 +27,10 @@ Off-diagonal elements can be \code{NA} if you choose a fill method.}
 used when \code{mat} has missing elements.}
 
 \item{type}{\code{"V"} for a (co)variance matrix or \code{"R"} for a correlation
-matrix, which keeps its unit diagonal. \code{NULL}, the default, takes a matrix
-with a unit diagonal and no value outside [-1, 1] for a correlation
-matrix, and says so. Give \code{"R"} if some estimates are outside that range.}
+matrix, which keeps its unit diagonal. \code{NULL}, the default, guesses the
+type from the diagonal: a matrix with a unit diagonal is a correlation
+matrix, and a message says so. Off-diagonal estimates outside [-1, 1]
+don't change the guess. Give \code{type} to skip the detection.}
 
 \item{control}{Iteration settings, created by \code{\link[=bend_control]{bend_control()}}, or a list
 of them to compare.}

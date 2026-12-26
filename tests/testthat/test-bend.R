@@ -870,13 +870,30 @@ test_that("names for error messages are only formatted when an error occurs", {
   )
 })
 
-test_that("bend() says when it detected a correlation matrix", {
+test_that("bend() guesses a correlation matrix from its diagonal", {
   withr::local_options(rlib_message_verbosity = "default")
 
   expect_snapshot(
     fit <- bend(RG, method_jorjani(), control = no_trace),
     cnd_class = TRUE
   )
+  expect_equal(fit$type, "R")
+
+  # an estimate outside [-1, 1] doesn't change the guess: the diagonal is 1
+  out_of_range <- RG
+  out_of_range[1, 2] <- out_of_range[2, 1] <- 1.05
+  expect_snapshot(
+    fit <- bend(out_of_range, method_jorjani(), control = no_trace),
+    cnd_class = TRUE
+  )
+  expect_equal(fit$type, "R")
+
+  # a diagonal that is 1 up to rounding is still a unit diagonal
+  nearly <- RG
+  diag(nearly) <- 1 + 1e-10
+  fit <- suppressMessages(bend(nearly, method_jorjani(), control = no_trace))
+  expect_equal(fit$type, "R")
+
   expect_no_message(bend(RG, method_jorjani(), type = "R", control = no_trace))
   expect_no_message(bend(V, method_jorjani(), control = no_trace))
   expect_no_message(bend(V, method_jorjani(), type = "V", control = no_trace))

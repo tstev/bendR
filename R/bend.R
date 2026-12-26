@@ -37,9 +37,10 @@
 #'   bending, such as [fill_trio()] or [fill_mean()]. The default,
 #'   [fill_none()], stops when `mat` has missing elements.
 #' @param type `"V"` for a (co)variance matrix or `"R"` for a correlation
-#'   matrix, which keeps its unit diagonal. `NULL`, the default, takes a matrix
-#'   with a unit diagonal and no value outside \[-1, 1\] for a correlation
-#'   matrix, and says so. Give `"R"` if some estimates are outside that range.
+#'   matrix, which keeps its unit diagonal. `NULL`, the default, guesses the
+#'   type from the diagonal: a matrix with a unit diagonal is a correlation
+#'   matrix, and a message says so. Off-diagonal estimates outside \[-1, 1\]
+#'   don't change the guess. Give `type` to skip the detection.
 #' @param control Iteration settings, created by [bend_control()].
 #'
 #' @return An object of class `bend`, a list. These elements are used most:

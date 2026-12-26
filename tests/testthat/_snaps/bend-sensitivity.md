@@ -22,8 +22,8 @@
     Code
       sens <- bend_sensitivity(gaps, method_jorjani(), fill = trio_places())
     Message <bendR_message_type>
-      Detected a correlation matrix (`type = "R"`).
-      i Pass `type` to skip the detection and this message.
+      Treating `mat` as a correlation matrix, because its diagonal is 1.
+      i Set `type = "R"` to confirm this, or `type = "V"` for a (co)variance matrix.
     Message <bendR_message_filled>
       Filled 1 missing element with each of 3 fill methods.
     Code

@@ -16,7 +16,7 @@
 the size of the bent matrix and on its scale. \code{NULL}, the default, leaves
 the comparison out. See "Changes relative to the standard errors".}
 
-\item{...}{Must be empty for \code{summary()}, and isn't used by \code{print()}.}
+\item{...}{Must be empty.}
 
 \item{x}{A \code{summary.bend} object.}
 

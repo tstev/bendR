@@ -29,9 +29,12 @@ resolve_type <- function(mat, type, call, hint = NULL) {
   type
 }
 
-# missing elements are ignored: the known ones decide
+# the diagonal alone decides the type: a correlation matrix has a unit
+# diagonal. Off-diagonal values outside [-1, 1] don't decide, because a
+# correlation matrix can have estimates there, and with a unit diagonal a
+# (co)variance outside [-1, 1] isn't possible either
 is_correlation_matrix <- function(x) {
-  has_unit_diagonal(x) && all(abs(x) <= 1, na.rm = TRUE)
+  has_unit_diagonal(x)
 }
 
 has_unit_diagonal <- function(x) {
@@ -74,8 +77,8 @@ warn_out_of_range <- function(mat, call, hint = NULL) {
 inform_correlation_type <- function() {
   cli::cli_inform(
     c(
-      "Detected a correlation matrix ({.code type = \"R\"}).",
-      "i" = "Pass {.arg type} to skip the detection and this message."
+      "Treating {.arg mat} as a correlation matrix, because its diagonal is 1.",
+      "i" = "Set {.code type = \"R\"} to confirm this, or {.code type = \"V\"} for a (co)variance matrix."
     ),
     class = "bendR_message_type"
   )
