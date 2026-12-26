@@ -22,7 +22,14 @@ all methods, and their help pages explain how each one works.
 
 ## Installation
 
-You can install the development version of bendR from
+You can install the released version of bendR from CRAN with:
+
+``` r
+
+install.packages("bendR")
+```
+
+Or install the development version from
 [GitHub](https://github.com/tstev/bendR) with:
 
 ``` r
@@ -99,18 +106,18 @@ correlations. Bending lowers the largest correlations, for example from
 ``` R
 To cite package 'bendR' in publications use:
 
-  Stevens T (2026). _bendR: Bend Covariance and Correlation Matrices
+  Stevens T (2027). _bendR: Bend Covariance and Correlation Matrices
   into Shape_. R package version 0.1.0,
-  <https://tstev.github.io/bendR>.
+  <https://tstev.github.io/bendR/>.
 
 A BibTeX entry for LaTeX users is
 
   @Manual{,
     title = {{bendR}: Bend Covariance and Correlation Matrices into Shape},
     author = {Tomas Stevens},
-    year = {2026},
+    year = {2027},
     note = {R package version 0.1.0},
-    url = {https://tstev.github.io/bendR},
+    url = {https://tstev.github.io/bendR/},
   }
 ```
 

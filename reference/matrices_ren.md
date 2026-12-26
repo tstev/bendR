@@ -49,6 +49,11 @@ Endometritis, and Ketosis on Milk Production and Reproduction Traits in
 Chinese Holstein Cattle.” *Animals*, **14**(16), 2372.
 [doi:10.3390/ani14162372](https://doi.org/10.3390/ani14162372) .
 
+The article is published under the [Creative Commons Attribution 4.0
+licence](https://creativecommons.org/licenses/by/4.0/). The estimates
+and standard errors in its Table 2 were split into separate matrices,
+and the values were not changed.
+
 ## Details
 
 The values are as published in Table 2 of the paper. Its standard errors

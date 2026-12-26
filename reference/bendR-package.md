@@ -2,12 +2,15 @@
 
 Turns covariance and correlation matrices that are not positive-definite
 into ones that are, while keeping them close to the original. This is
-known as "bending". Such matrices often arise when their elements are
-estimated in separate analyses, for example for genetic evaluations in
-animal and plant breeding. Elements can be weighted by their precision,
-as in Jorjani et al. (2003)
+known as bending. Such matrices often arise when their elements are
+estimated in separate analyses, as is common in genetic evaluations in
+animal and plant breeding. The methods include those of Jorjani et al.
+(2003)
 [doi:10.3168/jds.S0022-0302(03)73646-7](https://doi.org/10.3168/jds.S0022-0302%2803%2973646-7)
-, and missing elements can be filled.
+and Higham (2002)
+[doi:10.1093/imanum/22.3.329](https://doi.org/10.1093/imanum/22.3.329) .
+Elements can be weighted by their precision, and missing elements can be
+filled before bending.
 
 ## Glossary
 
@@ -57,7 +60,7 @@ as in Jorjani et al. (2003)
 
 Useful links:
 
-- <https://tstev.github.io/bendR>
+- <https://tstev.github.io/bendR/>
 
 - <https://github.com/tstev/bendR>
 
@@ -65,8 +68,8 @@ Useful links:
 
 ## Author
 
-**Maintainer**: Tomas Stevens <tomas@stevens.co.nl>
+**Maintainer**: Tomas Stevens <tomas@stevens.co.nl> \[copyright holder\]
 
 Authors:
 
-- Tomas Stevens <tomas@stevens.co.nl>
+- Tomas Stevens <tomas@stevens.co.nl> \[copyright holder\]

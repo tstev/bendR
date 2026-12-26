@@ -19,8 +19,8 @@
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
 <meta property="og:title" content="Bend Covariance and Correlation Matrices into Shape">
-<meta name="description" content="Turns covariance and correlation matrices that are not positive-definite into ones that are, while keeping them close to the original. This is known as &quot;bending&quot;. Such matrices often arise when their elements are estimated in separate analyses, for example for genetic evaluations in animal and plant breeding. Elements can be weighted by their precision, as in Jorjani et al. (2003) &lt;doi:10.3168/jds.S0022-0302(03)73646-7&gt;, and missing elements can be filled.">
-<meta property="og:description" content="Turns covariance and correlation matrices that are not positive-definite into ones that are, while keeping them close to the original. This is known as &quot;bending&quot;. Such matrices often arise when their elements are estimated in separate analyses, for example for genetic evaluations in animal and plant breeding. Elements can be weighted by their precision, as in Jorjani et al. (2003) &lt;doi:10.3168/jds.S0022-0302(03)73646-7&gt;, and missing elements can be filled.">
+<meta name="description" content="Turns covariance and correlation matrices that are not positive-definite into ones that are, while keeping them close to the original. This is known as bending. Such matrices often arise when their elements are estimated in separate analyses, as is common in genetic evaluations in animal and plant breeding. The methods include those of Jorjani et al. (2003) &lt;doi:10.3168/jds.S0022-0302(03)73646-7&gt; and Higham (2002) &lt;doi:10.1093/imanum/22.3.329&gt;. Elements can be weighted by their precision, and missing elements can be filled before bending.">
+<meta property="og:description" content="Turns covariance and correlation matrices that are not positive-definite into ones that are, while keeping them close to the original. This is known as bending. Such matrices often arise when their elements are estimated in separate analyses, as is common in genetic evaluations in animal and plant breeding. The methods include those of Jorjani et al. (2003) &lt;doi:10.3168/jds.S0022-0302(03)73646-7&gt; and Higham (2002) &lt;doi:10.1093/imanum/22.3.329&gt;. Elements can be weighted by their precision, and missing elements can be filled before bending.">
 <meta property="og:image" content="https://tstev.github.io/bendR/logo.png">
 </head>
 <body>
@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">bendR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -94,8 +94,11 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>You can install the development version of bendR from <a href="https://github.com/tstev/bendR" class="external-link">GitHub</a> with:</p>
+<p>You can install the released version of bendR from CRAN with:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"bendR"</span><span class="op">)</span></span></code></pre></div>
+<p>Or install the development version from <a href="https://github.com/tstev/bendR" class="external-link">GitHub</a> with:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"tstev/bendR"</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -103,8 +106,8 @@
 <h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
 </h2>
 <p><code>V</code> is a small covariance matrix that is not PD, from the example of Jorjani, Klei, and Emanuelson (2003). <code><a href="reference/bend.html">bend()</a></code> returns a PD matrix close to it. You choose the bend method, here the one of the same paper:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tstev.github.io/bendR">bendR</a></span><span class="op">)</span></span>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tstev.github.io/bendR/">bendR</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"V"</span><span class="op">)</span></span>
 <span><span class="va">fit</span></span>
@@ -125,7 +128,7 @@
 <span><span class="co">#&gt; [5,]  37.1  44.5  79.5  90.8 103.2</span></span>
 <span><span class="co">#&gt; # `summary()` shows all changes, `plot()` draws them</span></span></code></pre></div>
 <p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> shows the input and the bent matrix side by side, as correlations:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-usage-plot-1.png" alt="Heat maps of the lower triangle of V and of the bent matrix, as correlations. Bending lowers the largest correlations, for example from 0.95 to 0.87 or 0.90." width="100%"></p>
 </div>
@@ -150,21 +153,21 @@
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>To cite package <span class="st">'bendR'</span> <span class="cf">in</span> publications use<span class="sc">:</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  Stevens <span class="fu">T</span> (<span class="dv">2026</span>). _bendR<span class="sc">:</span> Bend Covariance and Correlation Matrices</span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  into Shape_. R package version <span class="dv">0</span>.<span class="fl">1.0</span>,</span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="sc">&lt;</span>https<span class="sc">:</span><span class="er">//</span>tstev.github.io<span class="sc">/</span>bendR<span class="sc">&gt;</span>.</span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a></span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>A BibTeX entry <span class="cf">for</span> LaTeX users is</span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>  <span class="sc">@</span>Manual{,</span>
-<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>    title <span class="ot">=</span> {{bendR}<span class="sc">:</span> Bend Covariance and Correlation Matrices into Shape},</span>
-<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>    author <span class="ot">=</span> {Tomas Stevens},</span>
-<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>    year <span class="ot">=</span> {<span class="dv">2026</span>},</span>
-<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>    note <span class="ot">=</span> {R package version <span class="dv">0</span>.<span class="fl">1.0</span>},</span>
-<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>    url <span class="ot">=</span> {https<span class="sc">:</span><span class="er">//</span>tstev.github.io<span class="sc">/</span>bendR},</span>
-<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>  }</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>To cite package <span class="st">'bendR'</span> <span class="cf">in</span> publications use<span class="sc">:</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  Stevens <span class="fu">T</span> (<span class="dv">2027</span>). _bendR<span class="sc">:</span> Bend Covariance and Correlation Matrices</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  into Shape_. R package version <span class="dv">0</span>.<span class="fl">1.0</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="sc">&lt;</span>https<span class="sc">:</span><span class="er">//</span>tstev.github.io<span class="sc">/</span>bendR<span class="sc">/</span><span class="er">&gt;</span>.</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>A BibTeX entry <span class="cf">for</span> LaTeX users is</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  <span class="sc">@</span>Manual{,</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>    title <span class="ot">=</span> {{bendR}<span class="sc">:</span> Bend Covariance and Correlation Matrices into Shape},</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>    author <span class="ot">=</span> {Tomas Stevens},</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>    year <span class="ot">=</span> {<span class="dv">2027</span>},</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>    note <span class="ot">=</span> {R package version <span class="dv">0</span>.<span class="fl">1.0</span>},</span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>    url <span class="ot">=</span> {https<span class="sc">:</span><span class="er">//</span>tstev.github.io<span class="sc">/</span>bendR<span class="sc">/</span>},</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>  }</span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -206,16 +209,11 @@ Ren, Xiaoli, Haibo Lu, Yachun Wang, Lei Yan, Changlei Liu, Chu Chu, Zhuo Yang, e
 <div class="developers">
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
-<li>Tomas Stevens <br><small class="roles"> Author, maintainer </small>   </li>
+<li>Tomas Stevens <br><small class="roles"> Author, maintainer, copyright holder </small>   </li>
 </ul>
 </div>
 
-<div class="dev-status">
-<h2 data-toc-skip>Dev status</h2>
-<ul class="list-unstyled">
-<li><a href="https://github.com/tstev/bendR/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/tstev/bendR/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
-</ul>
-</div>
+
 
   </aside>
 </div>
