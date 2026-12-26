@@ -14,9 +14,10 @@ fill_missing(mat, fill, type = NULL)
 \code{\link[=new_fill_method]{new_fill_method()}}.}
 
 \item{type}{\code{"V"} for a (co)variance matrix or \code{"R"} for a correlation
-matrix, which keeps its unit diagonal. \code{NULL}, the default, takes a matrix
-with a unit diagonal and no value outside [-1, 1] for a correlation
-matrix, and says so. Give \code{"R"} if some estimates are outside that range.}
+matrix, which keeps its unit diagonal. \code{NULL}, the default, guesses the
+type from the diagonal: a matrix with a unit diagonal is a correlation
+matrix, and a message says so. Off-diagonal estimates outside [-1, 1]
+don't change the guess. Give \code{type} to skip the detection.}
 }
 \value{
 The filled matrix, on the scale of \code{mat}. When elements were filled,
@@ -79,20 +80,20 @@ and treats all of its elements as estimates.
 RG_gaps <- RG
 RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
 
-filled <- fill_missing(RG_gaps, fill = fill_mean())
+filled <- fill_missing(RG_gaps, fill = fill_mean(), type = "R")
 filled["MAS", "MY305"]
 RG["MAS", "MY305"]
 which(attr(filled, "missing"), arr.ind = TRUE)
 
 # Bend the matrix with its missing elements, so that `bend()` knows which
 # elements were filled
-fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean())
+fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean(), type = "R")
 fit$filled["MAS", "MY305"]
 fit$result["MAS", "MY305"]
 
 # Change a filled value by hand before bending
 filled["MAS", "MY305"] <- filled["MY305", "MAS"] <- 0.1
-bend(RG_gaps, method_jorjani(), fill = fill_value(filled))
+bend(RG_gaps, method_jorjani(), fill = fill_value(filled), type = "R")
 
 # A (co)variance matrix is filled on the correlation scale too, so convert
 # its filled result before changing a value in correlation units

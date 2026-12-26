@@ -148,7 +148,9 @@ summary.bend_sensitivity <- function(object, se = NULL, ...) {
 #' @rdname summary.bend_sensitivity
 #' @export
 print.summary.bend_sensitivity <- function(x, digits = 3, n = 20, ...) {
+  rlang::check_dots_empty()
   rlang::check_number_whole(n, min = 1, allow_infinite = TRUE)
+  rlang::check_number_whole(digits, min = 1)
   bends <- x$bends
   cat_cli({
     cli::cli_text("{.cls {class(x)}} {matrix_label(x$dim, x$type)}")

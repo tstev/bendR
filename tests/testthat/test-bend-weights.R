@@ -1,5 +1,5 @@
 test_that("user-supplied functions are checked when weight methods are created", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     new_weight_method(init = \(x) 1)
     new_weight_method(init = \() 1, update = \(x) x)
   })

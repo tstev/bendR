@@ -248,3 +248,85 @@
         digits           1 decimal
         trace            TRUE
 
+# print() checks its arguments
+
+    Code
+      print(fit, SE = W)
+    Condition <rlib_error_dots_nonempty>
+      Error in `print()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * SE = W
+    Code
+      print(method_jorjani(), bogus = 1)
+    Condition <rlib_error_dots_nonempty>
+      Error in `print()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * bogus = 1
+    Code
+      print(weights_none(), bogus = 1)
+    Condition <rlib_error_dots_nonempty>
+      Error in `print()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * bogus = 1
+    Code
+      print(fill_trio(), bogus = 1)
+    Condition <rlib_error_dots_nonempty>
+      Error in `print()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * bogus = 1
+    Code
+      print(bend_control(), bogus = 1)
+    Condition <rlib_error_dots_nonempty>
+      Error in `print()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * bogus = 1
+    Code
+      print(sens, bogus = 1)
+    Condition <rlib_error_dots_nonempty>
+      Error in `print()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * bogus = 1
+    Code
+      print(summary(fit), bogus = 1)
+    Condition <rlib_error_dots_nonempty>
+      Error in `print()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * bogus = 1
+    Code
+      print(summary(sens), bogus = 1)
+    Condition <rlib_error_dots_nonempty>
+      Error in `print()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * bogus = 1
+
+# print() checks that digits is a whole number
+
+    Code
+      print(fit, digits = "a")
+    Condition <rlang_error>
+      Error in `print()`:
+      ! `digits` must be a whole number, not the string "a".
+    Code
+      print(summary(fit), digits = "a")
+    Condition <rlang_error>
+      Error in `print()`:
+      ! `digits` must be a whole number, not the string "a".
+    Code
+      print(sens, digits = "a")
+    Condition <rlang_error>
+      Error in `print()`:
+      ! `digits` must be a whole number, not the string "a".
+    Code
+      print(summary(sens), digits = "a")
+    Condition <rlang_error>
+      Error in `print()`:
+      ! `digits` must be a whole number, not the string "a".
+

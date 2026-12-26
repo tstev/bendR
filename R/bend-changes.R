@@ -80,9 +80,7 @@ variance_changes <- function(from, to) {
 match_se <- function(se, object, call = rlang::caller_env()) {
   check_symmetric_matrix(se, allow_na = TRUE, call = call)
   check_numeric(se, allow_na = TRUE, call = call)
-  if (any(se < 0, na.rm = TRUE)) {
-    cli::cli_abort("{.arg se} can't contain negative values.", call = call)
-  }
+  check_non_negative(se, call = call)
 
   mat <- object$input
   se <- match_names(

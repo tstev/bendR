@@ -29,16 +29,25 @@
 #' RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
 #'
 #' # The mean of all known correlations
-#' filled <- fill_missing(RG_gaps, fill = fill_mean())
+#' filled <- fill_missing(RG_gaps, fill = fill_mean(), type = "R")
 #' filled["MAS", "MY305"]
 #'
 #' # The mean of the known correlations between disease and milk production
 #' # traits
 #' groups <- stats::setNames(ren_traits$group, ren_traits$trait)
-#' filled <- fill_missing(RG_gaps, fill = fill_mean(groups = groups))
+#' filled <- fill_missing(
+#'   RG_gaps,
+#'   fill = fill_mean(groups = groups),
+#'   type = "R"
+#' )
 #' filled["MAS", "MY305"]
 #'
-#' bend(RG_gaps, method_jorjani(), fill = fill_mean(groups = groups))
+#' bend(
+#'   RG_gaps,
+#'   method_jorjani(),
+#'   fill = fill_mean(groups = groups),
+#'   type = "R"
+#' )
 #'
 #' @export
 fill_mean <- function(groups = NULL) {

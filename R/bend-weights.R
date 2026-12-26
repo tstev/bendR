@@ -36,7 +36,7 @@
 #'   new_weight_method(init = \() 0.5)
 #' }
 #'
-#' bend(V, method_jorjani(), weights = weights_half())
+#' bend(V, method_jorjani(), weights = weights_half(), type = "V")
 #'
 #' # A custom `update()` computes the next matrix itself; see
 #' # vignette("extending-bendR") for an example
@@ -80,7 +80,7 @@ new_weight_method <- function(
 #' @family weight methods
 #'
 #' @examples
-#' bend(V, method_jorjani(), weights = weights_none())
+#' bend(V, method_jorjani(), weights = weights_none(), type = "V")
 #'
 #' @export
 weights_none <- function() {

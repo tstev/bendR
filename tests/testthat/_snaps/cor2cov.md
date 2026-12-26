@@ -2,17 +2,17 @@
 
     Code
       cor2cov(diag(2), c(1, -1))
-    Condition
+    Condition <rlang_error>
       Error in `cor2cov()`:
       ! `var` must be a numeric vector of 2 non-negative variances.
     Code
       cor2cov(diag(2), diag(2))
-    Condition
+    Condition <rlang_error>
       Error in `cor2cov()`:
       ! `var` must be a numeric vector of 2 non-negative variances.
     Code
       cor2cov(diag(2), c(1, 2, 3))
-    Condition
+    Condition <rlang_error>
       Error in `cor2cov()`:
       ! `var` must be a numeric vector of 2 non-negative variances.
 

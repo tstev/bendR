@@ -58,7 +58,8 @@
 #' fit <- bend(
 #'   RG_gaps,
 #'   method = method_jorjani(),
-#'   fill = fill_within_bounds(fill_value(RP))
+#'   fill = fill_within_bounds(fill_value(RP)),
+#'   type = "R"
 #' )
 #' summary(fit)$filled
 #'

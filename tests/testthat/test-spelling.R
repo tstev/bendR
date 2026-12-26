@@ -9,8 +9,9 @@ test_that("spell check", {
 
   num_spelling_errors <- nrow(err)
 
-  expect_true(
-    num_spelling_errors == 0,
+  expect_equal(
+    num_spelling_errors,
+    0,
     info = paste(
       c("\nSpelling errors:", capture.output(err)),
       collapse = "\n"

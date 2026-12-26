@@ -32,6 +32,11 @@
 #'   [weights_none()] does. Use it for a method that weights the change
 #'   itself, as [method_weighted_nearest()] does, or whose algorithm needs full
 #'   steps, as [method_higham()] does.
+#' @param fixed `NULL`, or a function returning the off-diagonal elements that
+#'   [bend()] keeps fixed, as a logical vector or matrix. It has the argument
+#'   `state`, the result of `init()`. A self-weighting method, which carries
+#'   the standard errors itself, uses it to say which elements have a standard
+#'   error of 0; see [method_weighted_nearest()].
 #' @param call The call shown in messages about the method and stored in the
 #'   result of [bend()]. The default, the call that created the method, such as
 #'   `method_clip(floor = 0.001)`, rarely needs changing.
@@ -54,7 +59,7 @@
 #'   )
 #' }
 #'
-#' bend(V, method = method_floor())
+#' bend(V, method = method_floor(), type = "V")
 #'
 #' # The same method for correlation matrices too. Without `supports` it
 #' # supports both types, and bend() rescales a correlation matrix to a unit
@@ -69,7 +74,7 @@
 #'   )
 #' }
 #'
-#' bend(RG, method = method_clip())
+#' bend(RG, method = method_clip(), type = "R")
 #'
 #' # `init()` and a `state` argument let a method remember the input; see
 #' # vignette("extending-bendR") for examples
@@ -82,6 +87,7 @@ new_bend_method <- function(
   init = NULL,
   supports = NULL,
   weights = "any",
+  fixed = NULL,
   call = rlang::caller_call()
 ) {
   call <- creation_call(call, rlang::current_call())
@@ -91,6 +97,7 @@ new_bend_method <- function(
     optional = c("mat", "type", "missing"),
     allow_null = TRUE
   )
+  check_function_args(fixed, required = "state", allow_null = TRUE)
   if (!is.null(supports)) {
     supports <- rlang::arg_match(supports, c("V", "R"), multiple = TRUE)
   }
@@ -117,6 +124,8 @@ new_bend_method <- function(
       },
       supports = supports,
       weights = weights,
+      fixed = fixed,
+      fixed_args = if (!is.null(fixed)) plugin_args(fixed, "state"),
       call = call
     ),
     class = "bendR_method"

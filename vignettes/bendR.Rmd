@@ -65,7 +65,12 @@ Pass it with `weights_hadamard()`:
 
 ```{r weighted-v}
 W
-fit_vw <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
+fit_vw <- bend(
+  V,
+  method_jorjani(),
+  weights = weights_hadamard(n = W),
+  type = "V"
+)
 round(as.matrix(fit_vw) - V, 2)
 ```
 
@@ -204,7 +209,7 @@ With weights, the changes grow with the standard errors, as intended.
 Bending lifted the three negative eigenvalues just above 0 and left the
 others almost as they were:
 
-```{r plot-eigen, eval = has_ggplot2, fig.width = 7, fig.height = 4.5, fig.alt = "The 14 eigenvalues of RG before and after bending, from the largest to the smallest. The three negative eigenvalues before bending are just above 0 after it; the others barely change."}
+```{r plot-eigen, eval = has_ggplot2, fig.width = 7, fig.height = 4.5, fig.alt = "Line chart of the 14 eigenvalues of RG before and after bending, from the largest to the smallest. The three negative eigenvalues before bending are just above 0 after it; the others barely change."}
 plot(fit, type = "eigen")
 ```
 
@@ -316,7 +321,8 @@ rarely converges with them, as on `V`:
 fit_sw <- bend(
   V,
   method = method_schaeffer(),
-  weights = weights_hadamard(n = W)
+  weights = weights_hadamard(n = W),
+  type = "V"
 )
 ```
 
@@ -432,148 +438,11 @@ values before bending.
 
 ## Check how much your choices matter
 
-Bending involves choices, such as whether to weight, how to fill and which
-floor to use. `bend_sensitivity()` takes the arguments of `bend()`, bends
-once for every entry of the lists you give it, and shows how much the bent
-correlations differ. Start with the fill, at the two ends and in the middle
-of the interval that the known correlations allow:
-
-```{r sensitivity-fill}
-sens <- bend_sensitivity(
-  RG_gaps,
-  method = method_jorjani(),
-  fill = list(
-    middle = fill_trio(),
-    lower = fill_trio(at = "lower"),
-    upper = fill_trio(at = "upper")
-  ),
-  type = "R"
-)
-sens
-```
-
-The range of a correlation is its largest minus its smallest bent value over
-the three bends. The filled correlation itself has a large range, as
-expected. Most known correlations don't depend on the fill, as the median
-range shows, but a few that share a trait with the missing element do.
-
-```{r child = "../man/rmd/sensitivity-range.Rmd"}
-```
-
-The same works for the weight method, the bend method and the settings of
-`bend_control()`, and for several of them at once. The first entry of each
-list is the reference, here weighting with the standard errors and
-`method_jorjani()`:
-
-```{r sensitivity-weights}
-sens_w <- bend_sensitivity(
-  RG,
-  method = list(
-    jorjani = method_jorjani(eps = 0.005),
-    scaled_clip = method_scaled_clip(eps = 2e-3)
-  ),
-  weights = list(
-    se = weights_hadamard(se = RG_SE),
-    none = weights_none()
-  ),
-  type = "R",
-  control = bend_control(max_condition = 1000)
-)
-sens_w
-```
-
-The columns say which choice a correlation depends on. `weights` is the
-range over the two weight methods with the reference bend method, and
-`method` the range over the two bend methods with the reference weights. For
-`RG`, both matter, most for the imprecise correlations of `CI`, which absorb
-most of the change. With several missing elements, `fill_mix = TRUE` also
-tries fills that differ between them, and the bends can run in parallel; see
-`?bend_sensitivity`.
-
-`plot()` shows the correlations that depend most on the choices, from their
-lowest to their highest value over all bends:
-
-```{r plot-sensitivity, eval = has_ggplot2, fig.width = 7, fig.height = 5, fig.alt = "Range of the 15 correlations of RG that depend most on the choices, over 4 bends, with markers for the input and the reference bend. The correlation of CTFS with CI has the widest range, from 0.11 to 0.51, and is 0.66 in the input. Nine of the 15 correlations are those of CI."}
-plot(sens_w)
-```
-
-## Compare the bends
-
-The ranges show how much the choices matter, not what each bend did to the
-matrix. `summary()` compares the bends on that:
-
-```{r summary-sensitivity}
-comparison <- summary(sens_w, se = RG_SE)
-comparison
-```
-
-The `*` marks the best value of each column. Here no bend is best in all of
-them, so it depends on which criteria matter for your analysis.
-
-### Distance from the input
-
-@nilforooshan2020 compares bending methods on how far they move the matrix, and
-calls absolute distances, such as the root mean square of the changes, the most
-important statistics to judge them by. `change` and `largest` are distances of
-this kind. For weighted bending the paper uses distances that are weighted by
-the precision of the elements, as `rms SE` is.
-
-In the examples of that paper, weighted bending had smaller weighted distances
-than unweighted bending, at the cost of larger unweighted ones. `RG` shows the
-same. The weighted bends, 1 and 2, have the larger `change` and the smaller
-`rms SE`. The paper recommends weighted bending when the precision of the
-elements is known. It also notes that the preferable method might differ between
-matrices, depending on the type of matrix, its size and its negative
-eigenvalues.
-
-All these distances are from the input, which has errors of its own. They don't
-say which bend is closest to the true matrix.
-
-### Condition number
-
-A bend can be close to the input and still be nearly singular. How low the
-condition number should be depends on what you use the matrix for; see
-`vignette("condition-number")`. Here `max_condition` gave all bends the same
-limit, so that their distances are comparable.
-
-### Your own criteria
-
-`bends` in the summary is a data frame, so you can set your own limits. As an
-example, these are the bends with a condition number of at most 1000 and at most
-10 correlations that changed by more than 2 standard errors, in order of
-`rms SE`:
-
-```{r choose-bend}
-chosen <- subset(
-  comparison$bends,
-  converged & condition <= 1000 & se_over_2 <= 10
-)
-chosen <- chosen[order(chosen$se_rmsd), ]
-chosen[c("bend", "method", "weights", "se_rmsd", "se_over_2", "condition")]
-```
-
-You may also want some correlations to change as little as possible, because you
-trust them more than their standard errors say or because they matter most for
-your analysis. `tidy()` has the change of every correlation in every bend. This
-is the largest change of the correlations between milk, protein and fat yield:
-
-```{r trusted}
-yields <- c("MY305", "PY305", "FY305")
-trusted <- subset(tidy(sens_w), row %in% yields & col %in% yields)
-aggregate(abs(change) ~ bend, data = trusted, FUN = max)
-```
-
-### Look at one bend
-
-`plot()` with the number of a bend draws that bend, with the same `type` as for a
-`bend()` result. This is the last one, scaled clip without weights:
-
-```{r plot-one-bend, eval = has_ggplot2, fig.width = 7, fig.height = 5, fig.alt = "Heat map of the change from bending RG with method_scaled_clip() without weights. The largest changes are in the row of CI, from about -0.2 to 0.2, and most others are close to 0."}
-plot(sens_w, bend = 4, type = "difference")
-```
-
-`sens_w$results[[4]]` is the `bend()` result itself, for `summary()` or
-`write_matrix()`.
+Bending involves choices: whether to weight, how to fill, and which method and
+floor to use. `bend_sensitivity()` bends once for every combination of the
+choices you give it, and shows how much the result depends on each; `summary()`
+then compares the bends so that you can choose one. See `vignette("choices")`
+for the missing element, the weights and the bend method of `RG`.
 
 ## Summary
 
@@ -598,8 +467,8 @@ plot(sens_w, bend = 4, type = "difference")
 - Fill missing elements with `fill = `, such as `fill_trio()`, and report
   how they were filled.
 - Check how much the result depends on your choices with
-  `bend_sensitivity()`, and report the choices that matter. Compare the bends
-  with `summary()`, on the criteria that matter for your analysis.
+  `bend_sensitivity()`, and compare the bends with `summary()`; see
+  `vignette("choices")`.
 - To keep the variances fixed, or to compare bending a covariance matrix with
   bending its correlation matrix, see `vignette("covariance-or-correlation")`.
 - To bend or fill in another way, write your own bend, weight or fill

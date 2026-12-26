@@ -12,7 +12,8 @@ bend_sensitivity(
   type = NULL,
   control = bend_control(),
   fill_mix = FALSE,
-  max_bends = 250
+  max_bends = 250,
+  ...
 )
 }
 \arguments{
@@ -27,9 +28,10 @@ Off-diagonal elements can be \code{NA} if you choose a fill method.}
 used when \code{mat} has missing elements.}
 
 \item{type}{\code{"V"} for a (co)variance matrix or \code{"R"} for a correlation
-matrix, which keeps its unit diagonal. \code{NULL}, the default, takes a matrix
-with a unit diagonal and no value outside [-1, 1] for a correlation
-matrix, and says so. Give \code{"R"} if some estimates are outside that range.}
+matrix, which keeps its unit diagonal. \code{NULL}, the default, guesses the
+type from the diagonal: a matrix with a unit diagonal is a correlation
+matrix, and a message says so. Off-diagonal estimates outside [-1, 1]
+don't change the guess. Give \code{type} to skip the detection.}
 
 \item{control}{Iteration settings, created by \code{\link[=bend_control]{bend_control()}}, or a list
 of them to compare.}
@@ -40,6 +42,8 @@ different fill method of the list in \code{fill}. See "Missing elements".}
 \item{max_bends}{The largest number of bends to run. With \code{fill_mix = TRUE},
 the mixed fills are sampled when there are more. Otherwise
 \code{bend_sensitivity()} stops when the lists ask for more.}
+
+\item{...}{Must be empty.}
 }
 \value{
 An object of class \code{bend_sensitivity}: a list with
@@ -159,7 +163,8 @@ errors" in \link{bendR-extending} says what a method of your own needs there.
 sens <- bend_sensitivity(
   V,
   method = method_jorjani(),
-  weights = list(none = weights_none(), records = weights_hadamard(n = W))
+  weights = list(none = weights_none(), records = weights_hadamard(n = W)),
+  type = "V"
 )
 sens
 sens$range$all
@@ -176,14 +181,16 @@ bend_sensitivity(
     middle = fill_trio(),
     lower = fill_trio(at = "lower"),
     upper = fill_trio(at = "upper")
-  )
+  ),
+  type = "R"
 )
 
 # Different fill methods, with two floors for the eigenvalues
 bend_sensitivity(
   RG_gaps,
   method = list(method_jorjani(eps = 1e-4), method_jorjani(eps = 1e-2)),
-  fill = list(trio = fill_trio(), mean = fill_mean())
+  fill = list(trio = fill_trio(), mean = fill_mean()),
+  type = "R"
 )
 
 }

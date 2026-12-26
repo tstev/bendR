@@ -14,7 +14,7 @@ An object of class \code{bendR_weights}.
 element moves fully to the target proposed by the bend method.
 }
 \examples{
-bend(V, method_jorjani(), weights = weights_none())
+bend(V, method_jorjani(), weights = weights_none(), type = "V")
 
 }
 \seealso{

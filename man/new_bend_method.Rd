@@ -9,6 +9,7 @@ new_bend_method(
   init = NULL,
   supports = NULL,
   weights = "any",
+  fixed = NULL,
   call = rlang::caller_call()
 )
 }
@@ -36,6 +37,12 @@ the weights move every element fully to the target, as
 \code{\link[=weights_none]{weights_none()}} does. Use it for a method that weights the change
 itself, as \code{\link[=method_weighted_nearest]{method_weighted_nearest()}} does, or whose algorithm needs full
 steps, as \code{\link[=method_higham]{method_higham()}} does.}
+
+\item{fixed}{\code{NULL}, or a function returning the off-diagonal elements that
+\code{\link[=bend]{bend()}} keeps fixed, as a logical vector or matrix. It has the argument
+\code{state}, the result of \code{init()}. A self-weighting method, which carries
+the standard errors itself, uses it to say which elements have a standard
+error of 0; see \code{\link[=method_weighted_nearest]{method_weighted_nearest()}}.}
 
 \item{call}{The call shown in messages about the method and stored in the
 result of \code{\link[=bend]{bend()}}. The default, the call that created the method, such as
@@ -72,7 +79,7 @@ method_floor <- function(floor = 1e-6) {
   )
 }
 
-bend(V, method = method_floor())
+bend(V, method = method_floor(), type = "V")
 
 # The same method for correlation matrices too. Without `supports` it
 # supports both types, and bend() rescales a correlation matrix to a unit
@@ -87,7 +94,7 @@ method_clip <- function(floor = 1e-6) {
   )
 }
 
-bend(RG, method = method_clip())
+bend(RG, method = method_clip(), type = "R")
 
 # `init()` and a `state` argument let a method remember the input; see
 # vignette("extending-bendR") for examples

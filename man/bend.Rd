@@ -10,7 +10,8 @@ bend(
   weights = weights_none(),
   fill = fill_none(),
   type = NULL,
-  control = bend_control()
+  control = bend_control(),
+  ...
 )
 }
 \arguments{
@@ -30,11 +31,14 @@ bending, such as \code{\link[=fill_trio]{fill_trio()}} or \code{\link[=fill_mean
 \code{\link[=fill_none]{fill_none()}}, stops when \code{mat} has missing elements.}
 
 \item{type}{\code{"V"} for a (co)variance matrix or \code{"R"} for a correlation
-matrix, which keeps its unit diagonal. \code{NULL}, the default, takes a matrix
-with a unit diagonal and no value outside [-1, 1] for a correlation
-matrix, and says so. Give \code{"R"} if some estimates are outside that range.}
+matrix, which keeps its unit diagonal. \code{NULL}, the default, guesses the
+type from the diagonal: a matrix with a unit diagonal is a correlation
+matrix, and a message says so. Off-diagonal estimates outside [-1, 1]
+don't change the guess. Give \code{type} to skip the detection.}
 
 \item{control}{Iteration settings, created by \code{\link[=bend_control]{bend_control()}}.}
+
+\item{...}{Must be empty.}
 }
 \value{
 An object of class \code{bend}, a list. These elements are used most:
@@ -79,16 +83,21 @@ filled and how.
 
 \examples{
 # Unweighted bending
-bend(V, method_jorjani())
+bend(V, method_jorjani(), type = "V")
 
 # Weighted bending with the number of records behind each element
-fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
+fit <- bend(
+  V,
+  method_jorjani(),
+  weights = weights_hadamard(n = W),
+  type = "V"
+)
 fit
 as.matrix(fit)
 summary(fit)
 
 # Schaeffer's method on a correlation matrix
-bend(RG, method = method_schaeffer())
+bend(RG, method = method_schaeffer(), type = "R")
 
 # The iteration trace
 head(fit$trace)
@@ -96,13 +105,13 @@ head(fit$trace)
 # A matrix with a missing element: choose how to fill it
 RG_gaps <- RG
 RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
-fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean())
+fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean(), type = "R")
 fit$filled["MAS", "MY305"]
 fit$result["MAS", "MY305"]
 
 # Plot the input and the result side by side, and the change
 if (rlang::is_installed("ggplot2")) {
-  fit <- bend(V, method_jorjani())
+  fit <- bend(V, method_jorjani(), type = "V")
   plot(fit)
   plot(fit, type = "difference")
 }

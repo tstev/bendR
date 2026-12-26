@@ -47,7 +47,7 @@ to it. You choose the bend method, here the one of the same paper:
 ``` r
 library(bendR)
 
-fit <- bend(V, method_jorjani())
+fit <- bend(V, method_jorjani(), type = "V")
 fit
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 1 iteration
@@ -80,8 +80,10 @@ plot(fit)
 
 - `vignette("bendR")` starts from this example and then works through a
   published genetic correlation matrix (Ren et al. 2024), covering
-  weighting, the condition number, missing elements, writing the result
-  and checking how much your choices matter.
+  weighting, the condition number, missing elements and writing the
+  result.
+- `vignette("choices")` shows how to check how much the bent matrix
+  depends on your choices and how to compare the bends to choose one.
 - `vignette("condition-number")` explains why a PD matrix can still be
   too close to singular.
 - `vignette("covariance-or-correlation")` compares bending a covariance

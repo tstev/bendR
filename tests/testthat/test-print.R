@@ -100,6 +100,34 @@ test_that("the rounding is labelled in the singular and the plural", {
   expect_equal(rounding_label(4L, "significant"), "4 significant digits")
 })
 
+test_that("print() checks its arguments", {
+  fit <- bend(V, method_jorjani(), control = no_trace)
+  sens <- bend_sensitivity(V, method_jorjani(), weights = two_weights())
+
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
+    print(fit, SE = W)
+    print(method_jorjani(), bogus = 1)
+    print(weights_none(), bogus = 1)
+    print(fill_trio(), bogus = 1)
+    print(bend_control(), bogus = 1)
+    print(sens, bogus = 1)
+    print(summary(fit), bogus = 1)
+    print(summary(sens), bogus = 1)
+  })
+})
+
+test_that("print() checks that digits is a whole number", {
+  fit <- bend(V, method_jorjani(), control = no_trace)
+  sens <- bend_sensitivity(V, method_jorjani(), weights = two_weights())
+
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
+    print(fit, digits = "a")
+    print(summary(fit), digits = "a")
+    print(sens, digits = "a")
+    print(summary(sens), digits = "a")
+  })
+})
+
 test_that("print() returns its input invisibly", {
   fit <- bend(V, method_jorjani(), control = no_trace)
   sens <- bend_sensitivity(V, method_jorjani(), weights = two_weights())

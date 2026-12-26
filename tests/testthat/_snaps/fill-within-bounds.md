@@ -2,20 +2,20 @@
 
     Code
       fill_within_bounds("mean")
-    Condition
+    Condition <rlang_error>
       Error in `fill_within_bounds()`:
       ! `fill` must be a fill method, not the string "mean".
       i Use a call such as `fill_mean()`.
     Code
       fill_within_bounds(fill_none())
-    Condition
+    Condition <rlang_error>
       Error in `fill_within_bounds()`:
       ! `fill` must be a fill method that fills missing elements.
       x `fill_none()` doesn't fill them.
     Code
       bend(with_gaps(V), method_jorjani(), fill = fill_within_bounds(fill_returning(
         function(mat) mat)))
-    Condition
+    Condition <rlang_error>
       Error in `fill_within_bounds()`:
       ! Can't fill the missing elements.
       Caused by error in `fill_returning()`:
@@ -24,7 +24,7 @@
     Code
       bend(with_gaps(V), method = method_jorjani(), fill = fill_within_bounds(
         fill_returning(function(mat) stop("Not today."))))
-    Condition
+    Condition <rlang_error>
       Error in `fill_within_bounds()`:
       ! Can't fill the missing elements.
       Caused by error in `fill_returning()`:

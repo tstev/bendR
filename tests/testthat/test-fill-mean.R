@@ -43,7 +43,7 @@ test_that("fill_mean() checks its groups", {
   all_missing <- matrix(c(1, NA, NA, 1), nrow = 2)
   other_names <- stats::setNames(1:14, c("other", rownames(RG)[-1]))
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     fill_mean(groups = list(1, 2))
     fill_mean(groups = c("a", NA))
     bend(gaps, method_jorjani(), fill = fill_mean(groups = 1:3))

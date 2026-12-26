@@ -70,7 +70,7 @@
 #' @family bend methods
 #'
 #' @examples
-#' fit <- bend(V, method = method_scaled_clip())
+#' fit <- bend(V, method = method_scaled_clip(), type = "V")
 #' summary(fit)$condition
 #'
 #' # A condition number of at most 1000, also with weights
@@ -78,7 +78,8 @@
 #'   V,
 #'   method = method_scaled_clip(eps = 2e-3),
 #'   weights = weights_hadamard(n = W),
-#'   control = bend_control(max_condition = 1000)
+#'   control = bend_control(max_condition = 1000),
+#'   type = "V"
 #' )
 #'
 #' @export
@@ -88,8 +89,7 @@ method_scaled_clip <- function(eps = 1e-3) {
   new_bend_method(
     init = function(mat) scaled_clip_floor(mat, eps),
     step = function(mat, state) {
-      eig <- eigen(mat, symmetric = TRUE)
-      list(target = reconstruct(eig, pmax(eig$values, state)), state = state)
+      list(target = floor_eigenvalues(mat, state), state = state)
     }
   )
 }

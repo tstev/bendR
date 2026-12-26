@@ -87,6 +87,7 @@
 #' @param max_bends The largest number of bends to run. With `fill_mix = TRUE`,
 #'   the mixed fills are sampled when there are more. Otherwise
 #'   `bend_sensitivity()` stops when the lists ask for more.
+#' @param ... Must be empty.
 #'
 #' @return An object of class `bend_sensitivity`: a list with
 #'   * `bends`: a data frame with one row per bend, with the labels of its
@@ -120,7 +121,8 @@
 #' sens <- bend_sensitivity(
 #'   V,
 #'   method = method_jorjani(),
-#'   weights = list(none = weights_none(), records = weights_hadamard(n = W))
+#'   weights = list(none = weights_none(), records = weights_hadamard(n = W)),
+#'   type = "V"
 #' )
 #' sens
 #' sens$range$all
@@ -137,14 +139,16 @@
 #'     middle = fill_trio(),
 #'     lower = fill_trio(at = "lower"),
 #'     upper = fill_trio(at = "upper")
-#'   )
+#'   ),
+#'   type = "R"
 #' )
 #'
 #' # Different fill methods, with two floors for the eigenvalues
 #' bend_sensitivity(
 #'   RG_gaps,
 #'   method = list(method_jorjani(eps = 1e-4), method_jorjani(eps = 1e-2)),
-#'   fill = list(trio = fill_trio(), mean = fill_mean())
+#'   fill = list(trio = fill_trio(), mean = fill_mean()),
+#'   type = "R"
 #' )
 #'
 #' @export
@@ -156,8 +160,10 @@ bend_sensitivity <- function(
   type = NULL,
   control = bend_control(),
   fill_mix = FALSE,
-  max_bends = 250
+  max_bends = 250,
+  ...
 ) {
+  rlang::check_dots_empty()
   check_partial_matrix(mat)
   if (missing(method)) {
     abort_no_method()
@@ -172,7 +178,12 @@ bend_sensitivity <- function(
   rlang::check_number_whole(max_bends, min = 2)
 
   call <- rlang::current_env()
-  type <- resolve_type(mat, type, call)
+  type <- resolve_type(
+    mat,
+    type,
+    call,
+    hint = "Bending brings {cli::qty(n)}{?it/them} into range."
+  )
 
   fills <- fill_choices(mat, type, choices$fill, fill_mix, call)
   choices$fill <- fills$choices

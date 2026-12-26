@@ -46,7 +46,7 @@ test_that("write_matrix() chooses 6 digits when none are given", {
   file <- withr::local_tempfile()
   fit <- bend(V, method = method_scaled_clip(), control = no_trace)
 
-  expect_snapshot(write_matrix(fit, file))
+  expect_snapshot(write_matrix(fit, file), cnd_class = TRUE)
   expect_equal(readLines(file)[1], "103.25")
 
   expect_message(write_matrix(diag(2), file), class = "bendR_message_digits")
@@ -57,11 +57,7 @@ test_that("write_matrix() warns when rounding undoes the bend", {
   file <- withr::local_tempfile()
   fit <- bend(V, method_jorjani(), control = no_trace)
 
-  expect_snapshot(write_matrix(fit, file, digits = 4))
-  expect_warning(
-    write_matrix(fit, file, digits = 4),
-    class = "bendR_warning_not_pd_as_written"
-  )
+  expect_snapshot(write_matrix(fit, file, digits = 4), cnd_class = TRUE)
   expect_length(readLines(file), 5)
 })
 
@@ -78,7 +74,7 @@ test_that("write_matrix() writes the digits it checked", {
 
 test_that("write_matrix() checks its input", {
   file <- withr::local_tempfile()
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     write_matrix(matrix(1:6, 2), file)
     write_matrix(diag(2), file, form = "upper")
     write_matrix(diag(2), file, digits = -1)

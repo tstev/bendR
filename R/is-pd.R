@@ -13,7 +13,7 @@
 #' the default `tol`. Such a matrix is PD on paper but nearly singular, and
 #' can cause trouble when inverted.
 #'
-#' @param A A numeric \eqn{n \times n} [base::matrix()].
+#' @param mat A numeric \eqn{n \times n} [base::matrix()].
 #' @param tol The threshold that the smallest eigenvalue must exceed for the
 #'   matrix to count as positive-definite. The default is about `1.5e-8`.
 #'
@@ -34,12 +34,12 @@
 #' for real matrices.
 #'
 #' @export
-is_pd <- function(A, tol = sqrt(.Machine$double.eps)) {
-  check_symmetric_matrix(A)
-  check_numeric(A)
+is_pd <- function(mat, tol = sqrt(.Machine$double.eps)) {
+  check_symmetric_matrix(mat)
+  check_numeric(mat)
   check_positive_number(tol)
 
-  eig <- eigen(A, symmetric = TRUE, only.values = TRUE)
+  eig <- eigen(mat, symmetric = TRUE, only.values = TRUE)
 
   is_pd_values(eig$values, tol)
 }
@@ -52,9 +52,9 @@ is_pd_values <- function(values, tol) {
 
 #' @rdname is_pd
 #' @export
-is_pd2 <- function(A) {
-  check_symmetric_matrix(A)
-  check_numeric(A)
+is_pd2 <- function(mat) {
+  check_symmetric_matrix(mat)
+  check_numeric(mat)
 
-  !inherits(tryCatch(chol(A), error = \(e) e), "error")
+  !inherits(tryCatch(chol(mat), error = \(e) e), "error")
 }

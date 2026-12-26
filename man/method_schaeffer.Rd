@@ -74,7 +74,7 @@ iteration, as in \code{\link[=method_jorjani]{method_jorjani()}}.
 }
 
 \examples{
-bend(V, method = method_schaeffer())
+bend(V, method = method_schaeffer(), type = "V")
 
 }
 \references{

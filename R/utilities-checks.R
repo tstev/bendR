@@ -81,6 +81,18 @@ check_fraction <- function(
   )
 }
 
+# a matrix or vector with no negative values, e.g. standard errors or weights
+check_non_negative <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (any(x < 0, na.rm = TRUE)) {
+    cli::cli_abort("{.arg {arg}} can't contain negative values.", call = call)
+  }
+  invisible(NULL)
+}
+
 # the variances on the diagonal, for what is done on the correlation scale.
 # `problem` says what can't be done without them
 check_positive_variances <- function(
@@ -351,6 +363,27 @@ check_partial_matrix <- function(
   rlang::check_required(x, arg = arg, call = call)
   check_square_matrix(x, allow_na = TRUE, arg = arg, call = call)
   check_numeric(x, allow_na = TRUE, arg = arg, call = call)
+
+  nan <- which(is.nan(x), arr.ind = TRUE)
+  if (nrow(nan) > 0L) {
+    elements <- cli::cli_vec(
+      sprintf(
+        "[%s, %s]",
+        element_label(rownames(x), nan[, 1]),
+        element_label(colnames(x), nan[, 2])
+      ),
+      list("vec-trunc" = 5, "vec-trunc-style" = "head")
+    )
+    cli::cli_abort(
+      c(
+        "{.arg {arg}} can't contain NaN values.",
+        "x" = "NaN at {elements}.",
+        "i" = "NaN usually means a failed calculation. Use NA for a missing element."
+      ),
+      arg = arg,
+      call = call
+    )
+  }
 
   if (anyNA(x)) {
     missing <- is.na(x)

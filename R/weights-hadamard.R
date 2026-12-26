@@ -86,21 +86,32 @@
 #' @family weight methods
 #'
 #' @examples
-#' bend(V, method_jorjani(), weights = weights_hadamard(n = W))
+#' bend(V, method_jorjani(), weights = weights_hadamard(n = W), type = "V")
 #'
 #' # The same bending: 1 / W scaled to a maximum of 1
-#' bend(V, method_jorjani(), weights = weights_hadamard(multipliers = 1 / W))
+#' bend(
+#'   V,
+#'   method_jorjani(),
+#'   weights = weights_hadamard(multipliers = 1 / W),
+#'   type = "V"
+#' )
 #'
 #' # Cap an outlying standard error at a plausible maximum
 #' se <- RG_SE
 #' se["MAS", "MY305"] <- se["MY305", "MAS"] <- 24.1
-#' bend(RG, method_jorjani(), weights = weights_hadamard(se = pmin(se, 0.3)))
+#' bend(
+#'   RG,
+#'   method_jorjani(),
+#'   weights = weights_hadamard(se = pmin(se, 0.3)),
+#'   type = "R"
+#' )
 #'
 #' # Standard errors of 0 from rounding to two decimals: floor them at 0.005
 #' bend(
 #'   RP,
 #'   method = method_jorjani(),
-#'   weights = weights_hadamard(se = pmax(RP_SE, 0.005))
+#'   weights = weights_hadamard(se = pmax(RP_SE, 0.005)),
+#'   type = "R"
 #' )
 #'
 #' # A missing correlation has no standard error. It is filled, and moves
@@ -110,7 +121,13 @@
 #' RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
 #' RG_SE_gaps["MAS", "MY305"] <- RG_SE_gaps["MY305", "MAS"] <- NA
 #' weights <- weights_hadamard(se = RG_SE_gaps)
-#' bend(RG_gaps, method_jorjani(), weights = weights, fill = fill_mean())
+#' bend(
+#'   RG_gaps,
+#'   method_jorjani(),
+#'   weights = weights,
+#'   fill = fill_mean(),
+#'   type = "R"
+#' )
 #'
 #' @export
 weights_hadamard <- function(
@@ -129,10 +146,7 @@ weights_hadamard <- function(
   # `NA` is accepted at the filled elements, which are only known in `init()`
   check_symmetric_matrix(x, allow_na = TRUE, arg = arg)
   check_numeric(x, allow_na = TRUE, arg = arg)
-
-  if (any(x < 0, na.rm = TRUE)) {
-    cli::cli_abort("{.arg {arg}} can't contain negative values.")
-  }
+  check_non_negative(x, arg = arg)
 
   values <- switch(arg, multipliers = x, n = 1 / x, se = x^2)
 

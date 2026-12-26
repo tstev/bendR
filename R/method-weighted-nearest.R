@@ -103,7 +103,7 @@
 #' @examples
 #' # Two standard errors are 0 because they are rounded to two decimals
 #' se <- pmax(RG_SE, 0.005)
-#' fit <- bend(RG, method = method_weighted_nearest(se = se))
+#' fit <- bend(RG, method = method_weighted_nearest(se = se), type = "R")
 #' fit
 #'
 #' # The change of each element in standard errors
@@ -112,12 +112,12 @@
 #' # A covariance matrix, with approximate standard errors from the numbers of
 #' # records. The variances can change
 #' se <- sqrt((outer(diag(V), diag(V)) + V^2) / W)
-#' fit <- bend(V, method = method_weighted_nearest(se = se))
+#' fit <- bend(V, method = method_weighted_nearest(se = se), type = "V")
 #' diag(fit$result)
 #'
 #' # Keep the variances
 #' diag(se) <- 0
-#' fit <- bend(V, method = method_weighted_nearest(se = se))
+#' fit <- bend(V, method = method_weighted_nearest(se = se), type = "V")
 #' diag(fit$result)
 #'
 #' # Correlations with separate variances: make a covariance matrix. The
@@ -128,7 +128,8 @@
 #' diag(se) <- 0.1 * variances
 #' fit <- bend(
 #'   cor2cov(RG, variances),
-#'   method = method_weighted_nearest(se = se)
+#'   method = method_weighted_nearest(se = se),
+#'   type = "V"
 #' )
 #' diag(fit$result)
 #' cov2cor(fit$result)[1:3, 1:3]
@@ -136,7 +137,7 @@
 #' # Keep one correlation as it is
 #' se <- pmax(RG_SE, 0.005)
 #' se[1, 2] <- se[2, 1] <- 0
-#' fit <- bend(RG, method = method_weighted_nearest(se = se))
+#' fit <- bend(RG, method = method_weighted_nearest(se = se), type = "R")
 #' fit$result[1, 2] - RG[1, 2]
 #'
 #' @export
@@ -144,9 +145,7 @@ method_weighted_nearest <- function(se, eps = 1e-4, conv_tol = 1e-8) {
   rlang::check_required(se)
   check_symmetric_matrix(se, allow_na = TRUE)
   check_numeric(se, allow_na = TRUE)
-  if (any(se < 0, na.rm = TRUE)) {
-    cli::cli_abort("{.arg se} can't contain negative values.")
-  }
+  check_non_negative(se)
   check_fraction(eps)
   check_fraction(conv_tol, allow_one = TRUE)
 
@@ -157,10 +156,10 @@ method_weighted_nearest <- function(se, eps = 1e-4, conv_tol = 1e-8) {
     step = function(mat, state) {
       weighted_nearest_step(mat, state, eps, conv_tol)
     },
-    weights = "none"
+    weights = "none",
+    # the standard errors keep elements fixed, as a weight method would
+    fixed = \(state) state$fixed
   )
-  # tells `bend()` which elements the standard errors keep fixed
-  method$fixed <- \(state) state$fixed
   method
 }
 
@@ -209,11 +208,6 @@ weighted_nearest_init <- function(mat, type, missing, se, eps) {
     rho = 1,
     iteration = 0L
   )
-}
-
-floor_eigenvalues <- function(x, eps) {
-  eig <- eigen(x, symmetric = TRUE)
-  reconstruct(eig, pmax(eig$values, eps))
 }
 
 # One iteration of the algorithm, with the over-relaxation (section 3.4.3) and

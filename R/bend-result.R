@@ -76,7 +76,12 @@
 #' @seealso [bend()], and [bend_control()] for the settings.
 #'
 #' @examples
-#' fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
+#' fit <- bend(
+#'   V,
+#'   method_jorjani(),
+#'   weights = weights_hadamard(n = W),
+#'   type = "V"
+#' )
 #' as.matrix(fit)
 #' fit$eigenvalues
 #' tail(fit$trace, 3)

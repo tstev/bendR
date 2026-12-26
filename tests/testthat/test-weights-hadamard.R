@@ -74,7 +74,8 @@ test_that("the diagonal of n is only needed for covariance matrices", {
   diag(n_v) <- 0
   expect_snapshot(
     bend(V, method_jorjani(), weights = weights_hadamard(n = n_v), type = "V"),
-    error = TRUE
+    error = TRUE,
+    cnd_class = TRUE
   )
 })
 
@@ -121,7 +122,7 @@ test_that("the filled elements are matched to the weights by name", {
 })
 
 test_that("weights can only be missing at the filled elements", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend(
       with_gaps(V),
       method = method_jorjani(),
@@ -132,7 +133,7 @@ test_that("weights can only be missing at the filled elements", {
 })
 
 test_that("weights_hadamard() checks its input", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     weights_hadamard()
     weights_hadamard(multipliers = W, n = W)
     weights_hadamard(n = -W)

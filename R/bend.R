@@ -37,10 +37,12 @@
 #'   bending, such as [fill_trio()] or [fill_mean()]. The default,
 #'   [fill_none()], stops when `mat` has missing elements.
 #' @param type `"V"` for a (co)variance matrix or `"R"` for a correlation
-#'   matrix, which keeps its unit diagonal. `NULL`, the default, takes a matrix
-#'   with a unit diagonal and no value outside \[-1, 1\] for a correlation
-#'   matrix, and says so. Give `"R"` if some estimates are outside that range.
+#'   matrix, which keeps its unit diagonal. `NULL`, the default, guesses the
+#'   type from the diagonal: a matrix with a unit diagonal is a correlation
+#'   matrix, and a message says so. Off-diagonal estimates outside \[-1, 1\]
+#'   don't change the guess. Give `type` to skip the detection.
 #' @param control Iteration settings, created by [bend_control()].
+#' @param ... Must be empty.
 #'
 #' @return An object of class `bend`, a list. These elements are used most:
 #'   * `result`: the bent matrix, also available with `as.matrix()`.
@@ -59,16 +61,21 @@
 #'
 #' @examples
 #' # Unweighted bending
-#' bend(V, method_jorjani())
+#' bend(V, method_jorjani(), type = "V")
 #'
 #' # Weighted bending with the number of records behind each element
-#' fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
+#' fit <- bend(
+#'   V,
+#'   method_jorjani(),
+#'   weights = weights_hadamard(n = W),
+#'   type = "V"
+#' )
 #' fit
 #' as.matrix(fit)
 #' summary(fit)
 #'
 #' # Schaeffer's method on a correlation matrix
-#' bend(RG, method = method_schaeffer())
+#' bend(RG, method = method_schaeffer(), type = "R")
 #'
 #' # The iteration trace
 #' head(fit$trace)
@@ -76,13 +83,13 @@
 #' # A matrix with a missing element: choose how to fill it
 #' RG_gaps <- RG
 #' RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
-#' fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean())
+#' fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean(), type = "R")
 #' fit$filled["MAS", "MY305"]
 #' fit$result["MAS", "MY305"]
 #'
 #' # Plot the input and the result side by side, and the change
 #' if (rlang::is_installed("ggplot2")) {
-#'   fit <- bend(V, method_jorjani())
+#'   fit <- bend(V, method_jorjani(), type = "V")
 #'   plot(fit)
 #'   plot(fit, type = "difference")
 #' }
@@ -94,8 +101,10 @@ bend <- function(
   weights = weights_none(),
   fill = fill_none(),
   type = NULL,
-  control = bend_control()
+  control = bend_control(),
+  ...
 ) {
+  rlang::check_dots_empty()
   check_partial_matrix(mat)
   if (missing(method)) {
     abort_no_method()
@@ -106,7 +115,12 @@ bend <- function(
   check_inherits(control, "bendR_control", "a `bend_control()` object")
 
   call <- rlang::current_env()
-  type <- resolve_type(mat, type, call)
+  type <- resolve_type(
+    mat,
+    type,
+    call,
+    hint = "Bending brings {cli::qty(n)}{?it/them} into range."
+  )
   check_method_type(method, type, call)
   control <- resolve_rounding(control, type, call)
 

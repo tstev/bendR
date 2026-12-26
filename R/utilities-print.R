@@ -48,9 +48,9 @@ print_table <- function(table) {
 }
 
 # a matrix, or its first traits when it is wider than the console
-print_matrix <- function(x, digits, ...) {
+print_matrix <- function(x, digits) {
   shown <- seq_len(traits_that_fit(x, digits))
-  print(x[shown, shown, drop = FALSE], digits = digits, ...)
+  print(x[shown, shown, drop = FALSE], digits = digits)
 
   n_hidden <- nrow(x) - length(shown)
   if (n_hidden > 0L) {

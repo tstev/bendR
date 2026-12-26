@@ -229,7 +229,7 @@ test_that("multipliers are matched to the matrix by name", {
 
   other <- n
   dimnames(other) <- list(paste0("x", 1:5), paste0("x", 1:5))
-  expect_snapshot(bend_with(other), error = TRUE)
+  expect_snapshot(bend_with(other), error = TRUE, cnd_class = TRUE)
 })
 
 test_that("elements with a multiplier of 0 stay fixed in correlation matrices", {
@@ -318,7 +318,8 @@ test_that("non-convergence is reported", {
       method = method_jorjani(),
       weights = weights_hadamard(n = W),
       control = bend_control(max_iter = 2, trace = FALSE)
-    )
+    ),
+    cnd_class = TRUE
   )
   expect_false(fit$converged)
   expect_warning(
@@ -348,7 +349,8 @@ test_that("the warning points to an outlying weight that dominates", {
       method = method_jorjani(),
       weights = weights_hadamard(se = se),
       control = bend_control(max_iter = 20, trace = FALSE)
-    )
+    ),
+    cnd_class = TRUE
   )
   expect_false(fit$converged)
 })
@@ -373,6 +375,12 @@ test_that("max_condition keeps bending until the matrix is well-conditioned", {
   expect_true(weighted$converged)
   expect_gt(weighted$iterations, pd_only$iterations)
   expect_lte(condition(weighted), 1e3)
+})
+
+test_that("a method that stops changing the matrix stays above max_condition", {
+  condition <- function(fit) {
+    max(fit$eigenvalues$after) / min(fit$eigenvalues$after)
+  }
 
   # Schaeffer's method stops changing the matrix once it is PD
   expect_snapshot(
@@ -380,20 +388,23 @@ test_that("max_condition keeps bending until the matrix is well-conditioned", {
       V,
       method = method_schaeffer(),
       control = bend_control(max_condition = 100, trace = FALSE)
-    )
+    ),
+    cnd_class = TRUE
   )
   expect_false(schaeffer$converged)
   expect_true(is_pd(schaeffer$result))
   expect_lt(schaeffer$iterations, 5L)
   expect_gt(condition(schaeffer), 100)
+})
 
-  # input that already meets both conditions is returned unchanged
+test_that("input that already meets the limits is returned unchanged", {
   pd <- pd_cov_matrix()
   fit <- bend(
     pd,
     method_jorjani(),
     control = bend_control(max_condition = 100, trace = FALSE)
   )
+
   expect_equal(fit$iterations, 0L)
   expect_equal(fit$result, pd)
 })
@@ -461,7 +472,7 @@ test_that("digits are significant digits for a (co)variance matrix", {
   expect_equal(fit$iterations, 0L)
   expect_equal(fit$result, signif(pd, 3))
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend(V, method_jorjani(), control = bend_control(digits = 0))
   })
 })
@@ -469,7 +480,7 @@ test_that("digits are significant digits for a (co)variance matrix", {
 test_that("digits needs a bend method with a floor that fits", {
   # the default floor of 1e-4 is below what rounding changes
   decimals <- bend_control(digits = 2, rounding = "decimals", trace = FALSE)
-  expect_snapshot({
+  expect_snapshot(cnd_class = TRUE, {
     fit_decimals <- bend(V, method_jorjani(), control = decimals)
     fit_significant <- bend(
       V,
@@ -479,14 +490,6 @@ test_that("digits needs a bend method with a floor that fits", {
   })
   expect_lt(min(fit_decimals$eigenvalues$after), 0)
   expect_lt(min(fit_significant$eigenvalues$after), 0)
-  expect_warning(
-    bend(
-      V,
-      method_jorjani(),
-      control = bend_control(digits = 4, trace = FALSE)
-    ),
-    class = "bendR_warning_stalled"
-  )
 
   # the floor that the warning gives
   expect_no_warning(
@@ -585,7 +588,7 @@ test_that("max_correlation can't cap fixed elements", {
   dimnames(named) <- list(paste0("t", 1:5), paste0("t", 1:5))
   control <- bend_control(max_correlation = 0.8)
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend(
       V,
       method_jorjani(),
@@ -670,7 +673,7 @@ test_that("fixed elements can't go over the limit during bending", {
   expect_true(fit$converged)
   expect_equal(fit$result[1, 2], 0.78)
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend(
       v,
       method = method_keep_total,
@@ -694,7 +697,11 @@ test_that("the symmetry check ignores attributes other than the names", {
 
   other_names <- V
   dimnames(other_names) <- list(letters[1:5], LETTERS[1:5])
-  expect_snapshot(error = TRUE, bend(other_names, method_jorjani()))
+  expect_snapshot(
+    error = TRUE,
+    cnd_class = TRUE,
+    bend(other_names, method_jorjani())
+  )
 })
 
 test_that("helpful errors for invalid input", {
@@ -702,7 +709,7 @@ test_that("helpful errors for invalid input", {
     new_bend_method(supports = "V", step = \(mat) mat)
   }
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend(V[, 1:2], method_jorjani())
     bend(non_symmetric_matrix(), method_jorjani())
     bend(V + upper.tri(V) * 1e-10, method_jorjani())
@@ -711,6 +718,8 @@ test_that("helpful errors for invalid input", {
     bend(V, method_jorjani(), control = list(max_iter = 10))
     bend(RG, method = method_only_v())
     bend(V, method_jorjani(), type = "R")
+    bend(replace(V, c(1, 2), NaN), method_jorjani())
+    bend(V, method_jorjani(), bogus = 1)
   })
 })
 
@@ -719,11 +728,8 @@ test_that("type = \"R\" bends correlations outside [-1, 1] into range", {
   out_of_range[1, 2] <- out_of_range[2, 1] <- 1.05
 
   expect_snapshot(
-    fit <- bend(out_of_range, method_jorjani(), type = "R", control = no_trace)
-  )
-  expect_warning(
-    bend(out_of_range, method_jorjani(), type = "R", control = no_trace),
-    class = "bendR_warning_out_of_range"
+    fit <- bend(out_of_range, method_jorjani(), type = "R", control = no_trace),
+    cnd_class = TRUE
   )
 
   expect_equal(fit$type, "R")
@@ -741,7 +747,7 @@ test_that("type is a single string or NULL", {
     "R"
   )
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend(V, method_jorjani(), type = c("V", "R"))
     bend(V, method_jorjani(), type = c("R", "V"))
     bend(V, method_jorjani(), type = "C")
@@ -757,7 +763,7 @@ test_that("results of user-supplied functions are checked", {
     new_weight_method(init = \() init, update = update)
   }
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend(V, method = step_returning(list(target = V)))
     bend(V, method = step_returning(list(target = V, states = NULL)))
     bend(V, method = step_returning(list(target = V[1:2, 1:2], state = NULL)))
@@ -790,7 +796,7 @@ test_that("the result of step() is checked at every call", {
     )
   }
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend(V, method = method_drops_state(), weights = weights_hadamard(n = W))
   })
 })
@@ -803,12 +809,19 @@ test_that("bend() refuses updates that could diverge", {
   }
 
   se <- matrix(2, nrow = 5, ncol = 5)
+  over <- matrix(1, nrow = 5, ncol = 5)
+  over[1, 2] <- over[2, 1] <- 1.1
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend(
       V,
       method_jorjani(),
       weights = weights_hadamard(se = se, scale = FALSE)
+    )
+    bend(
+      V,
+      method_jorjani(),
+      weights = weights_hadamard(multipliers = over, scale = FALSE)
     )
     bend(RG, method = method_negative(), type = "R")
   })
@@ -819,7 +832,11 @@ test_that("errors inside user-supplied functions name the method", {
     new_bend_method(step = \(mat) stop("something went wrong"))
   }
 
-  expect_snapshot(bend(V, method = method_broken()), error = TRUE)
+  expect_snapshot(
+    bend(V, method = method_broken()),
+    error = TRUE,
+    cnd_class = TRUE
+  )
 })
 
 test_that("a stack overflow inside a user-supplied function names the method", {
@@ -843,6 +860,9 @@ test_that("a stack overflow inside a user-supplied function names the method", {
 })
 
 test_that("names for error messages are only formatted when an error occurs", {
+  # plugin_name() formats "`step()` of the bend method" for an error, which is
+  # too slow to do in every iteration. It must run only when an error occurs,
+  # so a successful bend() never calls it; this guards that speed-up.
   local_mocked_bindings(plugin_name = function(...) stop("name was formatted"))
 
   expect_no_error(
@@ -863,14 +883,30 @@ test_that("names for error messages are only formatted when an error occurs", {
   )
 })
 
-test_that("bend() says when it detected a correlation matrix", {
+test_that("bend() guesses a correlation matrix from its diagonal", {
   withr::local_options(rlib_message_verbosity = "default")
 
-  expect_snapshot(fit <- bend(RG, method_jorjani(), control = no_trace))
-  expect_message(
-    bend(RG, method_jorjani(), control = no_trace),
-    class = "bendR_message_type"
+  expect_snapshot(
+    fit <- bend(RG, method_jorjani(), control = no_trace),
+    cnd_class = TRUE
   )
+  expect_equal(fit$type, "R")
+
+  # an estimate outside [-1, 1] doesn't change the guess: the diagonal is 1
+  out_of_range <- RG
+  out_of_range[1, 2] <- out_of_range[2, 1] <- 1.05
+  expect_snapshot(
+    fit <- bend(out_of_range, method_jorjani(), control = no_trace),
+    cnd_class = TRUE
+  )
+  expect_equal(fit$type, "R")
+
+  # a diagonal that is 1 up to rounding is still a unit diagonal
+  nearly <- RG
+  diag(nearly) <- 1 + 1e-10
+  fit <- suppressMessages(bend(nearly, method_jorjani(), control = no_trace))
+  expect_equal(fit$type, "R")
+
   expect_no_message(bend(RG, method_jorjani(), type = "R", control = no_trace))
   expect_no_message(bend(V, method_jorjani(), control = no_trace))
   expect_no_message(bend(V, method_jorjani(), type = "V", control = no_trace))

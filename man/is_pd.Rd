@@ -5,12 +5,12 @@
 \alias{is_pd2}
 \title{Check whether a matrix is positive-definite}
 \usage{
-is_pd(A, tol = sqrt(.Machine$double.eps))
+is_pd(mat, tol = sqrt(.Machine$double.eps))
 
-is_pd2(A)
+is_pd2(mat)
 }
 \arguments{
-\item{A}{A numeric \eqn{n \times n} \code{\link[base:matrix]{base::matrix()}}.}
+\item{mat}{A numeric \eqn{n \times n} \code{\link[base:matrix]{base::matrix()}}.}
 
 \item{tol}{The threshold that the smallest eigenvalue must exceed for the
 matrix to count as positive-definite. The default is about \code{1.5e-8}.}

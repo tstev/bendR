@@ -1,5 +1,7 @@
 #' @export
 print.bend <- function(x, digits = 3, ...) {
+  rlang::check_dots_empty()
+  rlang::check_number_whole(digits, min = 1)
   before <- min(x$eigenvalues$before)
   after <- min(x$eigenvalues$after)
   condition <- condition_number(x$eigenvalues$after)
@@ -24,7 +26,7 @@ print.bend <- function(x, digits = 3, ...) {
     cli_fields(fields)
     cli::cli_verbatim("")
   })
-  print_matrix(x$result, digits, ...)
+  print_matrix(x$result, digits)
 
   summary <- fn_link("summary", "summary.bend")
   plot <- fn_link("plot", "autoplot.bend")
@@ -34,6 +36,7 @@ print.bend <- function(x, digits = 3, ...) {
 
 #' @export
 print.bendR_method <- function(x, ...) {
+  rlang::check_dots_empty()
   types <- toString(vapply(x$supports, type_label, character(1)))
   weights <- if (identical(x$weights, "any")) "any" else "weights_none() only"
 
@@ -47,6 +50,7 @@ print.bendR_method <- function(x, ...) {
 
 #' @export
 print.bendR_weights <- function(x, ...) {
+  rlang::check_dots_empty()
   cat_cli({
     cli::cli_text("{.cls {class(x)}} {call_link(x$call)}")
     cli_fields(list("Update" = if (!is.null(x$update)) "its own update()"))
@@ -57,6 +61,7 @@ print.bendR_weights <- function(x, ...) {
 
 #' @export
 print.bendR_fill <- function(x, ...) {
+  rlang::check_dots_empty()
   bend <- code_link("bend(fill = )", "bend")
   cat_cli({
     cli::cli_text("{.cls {class(x)}} {call_link(x$call)}")
@@ -67,6 +72,7 @@ print.bendR_fill <- function(x, ...) {
 
 #' @export
 print.bendR_control <- function(x, ...) {
+  rlang::check_dots_empty()
   digits <- if (is.null(x$digits)) {
     "no rounding"
   } else if (is.null(x$rounding)) {

@@ -122,7 +122,7 @@ additions of bendR.
 \examples{
 # Two standard errors are 0 because they are rounded to two decimals
 se <- pmax(RG_SE, 0.005)
-fit <- bend(RG, method = method_weighted_nearest(se = se))
+fit <- bend(RG, method = method_weighted_nearest(se = se), type = "R")
 fit
 
 # The change of each element in standard errors
@@ -131,12 +131,12 @@ summary(fit, se = se)
 # A covariance matrix, with approximate standard errors from the numbers of
 # records. The variances can change
 se <- sqrt((outer(diag(V), diag(V)) + V^2) / W)
-fit <- bend(V, method = method_weighted_nearest(se = se))
+fit <- bend(V, method = method_weighted_nearest(se = se), type = "V")
 diag(fit$result)
 
 # Keep the variances
 diag(se) <- 0
-fit <- bend(V, method = method_weighted_nearest(se = se))
+fit <- bend(V, method = method_weighted_nearest(se = se), type = "V")
 diag(fit$result)
 
 # Correlations with separate variances: make a covariance matrix. The
@@ -147,7 +147,8 @@ se <- pmax(RG_SE, 0.005) * outer(sd, sd)
 diag(se) <- 0.1 * variances
 fit <- bend(
   cor2cov(RG, variances),
-  method = method_weighted_nearest(se = se)
+  method = method_weighted_nearest(se = se),
+  type = "V"
 )
 diag(fit$result)
 cov2cor(fit$result)[1:3, 1:3]
@@ -155,7 +156,7 @@ cov2cor(fit$result)[1:3, 1:3]
 # Keep one correlation as it is
 se <- pmax(RG_SE, 0.005)
 se[1, 2] <- se[2, 1] <- 0
-fit <- bend(RG, method = method_weighted_nearest(se = se))
+fit <- bend(RG, method = method_weighted_nearest(se = se), type = "R")
 fit$result[1, 2] - RG[1, 2]
 
 }

@@ -1,6 +1,8 @@
 #' @export
 print.bend_sensitivity <- function(x, digits = 3, n = 5, ...) {
+  rlang::check_dots_empty()
   rlang::check_number_whole(n, min = 1, allow_infinite = TRUE)
+  rlang::check_number_whole(digits, min = 1)
   is_missing <- !is.null(x$missing)
 
   known <- upper.tri(x$input)

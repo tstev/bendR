@@ -21,6 +21,20 @@ test_that("user-defined methods work", {
   )
 })
 
+test_that("bend() symmetrises a target that isn't symmetric", {
+  asymmetric <- new_bend_method(
+    step = function(mat) {
+      target <- schaeffer_target(mat)
+      target[1, 2] <- target[1, 2] + 0.1
+      target
+    }
+  )
+
+  fit <- bend(V, method = asymmetric, control = no_trace)
+
+  expect_equal(fit$result, t(fit$result))
+})
+
 test_that("step() gets only the arguments it has", {
   seen <- NULL
   method_record <- \(step) new_bend_method(step = step)
@@ -75,7 +89,7 @@ test_that("a step() with `state` must return it", {
     new_bend_method(step = \(mat, state) mat)
   }
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend(V, method = method_no_state())
   })
 })
@@ -133,7 +147,11 @@ test_that("`done` of a step() must be TRUE or FALSE", {
     })
   }
 
-  expect_snapshot(bend(V, method = method_bad_done()), error = TRUE)
+  expect_snapshot(
+    bend(V, method = method_bad_done()),
+    error = TRUE,
+    cnd_class = TRUE
+  )
 })
 
 test_that("bend() warns when it stops before the method is done", {
@@ -248,6 +266,24 @@ test_that("self-weighting methods work with weights_none()", {
   expect_gt(fit$iterations, 1L)
 })
 
+test_that("a method declares elements as fixed with `fixed`", {
+  fixed <- matrix(FALSE, 5, 5)
+  fixed[1, 2] <- fixed[2, 1] <- TRUE
+  method <- new_bend_method(
+    init = \(mat) fixed,
+    step = function(mat, state) {
+      eig <- eigen(mat, symmetric = TRUE)
+      list(target = reconstruct(eig, pmax(eig$values, 1e-3)), state = state)
+    },
+    fixed = \(state) state
+  )
+
+  fit <- bend(V, method = method, control = no_trace)
+
+  expect_identical(fit$fixed, fixed)
+  expect_equal(summary(fit)$fixed, 1L)
+})
+
 test_that("methods created in a loop keep their own arguments", {
   methods <- list()
   for (eps in c(1e-3, 0.5)) {
@@ -299,7 +335,7 @@ test_that("targets with a unit diagonal keep it through the update", {
 })
 
 test_that("bend method constructors check their input", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     new_bend_method(step = "not a function")
     new_bend_method(step = \(mat) NULL, supports = "C")
     new_bend_method(step = \(mat) NULL, weights = "some")
@@ -313,17 +349,18 @@ test_that("bend methods only support the declared types", {
   only_r <- new_bend_method(step = \(mat) NULL, supports = "R")
   expect_equal(only_r$supports, "R")
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     new_bend_method(step = \(mat) NULL, supports = character())
     new_bend_method(step = \(mat) NULL, supports = 1)
   })
 })
 
 test_that("user-supplied functions are checked when methods are created", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     new_bend_method(step = \(x) x)
     new_bend_method(step = \(mat, type, state, extra) mat)
     new_bend_method(step = \(...) NULL, init = \(x) NULL)
+    new_bend_method(step = \(mat) NULL, fixed = \(x) x)
   })
 
   # `...` satisfies the required arguments

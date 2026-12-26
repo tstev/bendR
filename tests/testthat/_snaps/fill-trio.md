@@ -2,7 +2,7 @@
 
     Code
       fill_trio(at = "centre")
-    Condition
+    Condition <rlang_error>
       Error in `fill_trio()`:
       ! `at` must be one of "middle", "lower", "upper", or "random", not "centre".
 
