@@ -46,7 +46,7 @@ test_that("method_jorjani() floors a correlation matrix at 2 * eps and rescales 
 })
 
 test_that("method_jorjani() checks its input", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     method_jorjani(eps = -1)
   })
 })

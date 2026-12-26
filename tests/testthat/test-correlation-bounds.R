@@ -35,7 +35,7 @@ test_that("correlation_bounds() gives the gap between intervals that don't overl
 })
 
 test_that("correlation_bounds() checks its input", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     correlation_bounds(1:3)
     correlation_bounds(with_gaps(V))
   })

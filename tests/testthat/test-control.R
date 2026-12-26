@@ -1,5 +1,5 @@
 test_that("bend_control() checks its input", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend_control(trace = "yes")
     bend_control(max_iter = 0)
     bend_control(max_iter = 1e10)

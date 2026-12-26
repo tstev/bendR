@@ -3,7 +3,7 @@
     Code
       fit <- bend(V, method = method_schaeffer(), weights = weights_hadamard(n = W),
       control = no_trace)
-    Condition
+    Condition <bendR_warning_stalled>
       Warning in `bend()`:
       Bending with `method_schaeffer()` and `weights_hadamard(n = W)` stalled at iteration <n> before converging.
       x The result isn't positive-definite: its smallest eigenvalue is <x>.
@@ -14,7 +14,7 @@
     Code
       fit <- bend(tiny_negative_matrix(), method = method_schaeffer(), type = "V",
       control = no_trace)
-    Condition
+    Condition <bendR_warning_stalled>
       Warning in `bend()`:
       Bending with `method_schaeffer()` and `weights_none()` stalled at iteration 2 before converging.
       x The smallest eigenvalue of the result, 1e-08, is positive but not above `tol = 1.49e-08`.
@@ -24,7 +24,7 @@
 
     Code
       bend(-diag(3), method = method_schaeffer(), type = "V")
-    Condition
+    Condition <bendR_error_input>
       Error in `method_schaeffer()`:
       ! `mat` must have a positive eigenvalue.
       x Its largest eigenvalue is -1.

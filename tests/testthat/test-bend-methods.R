@@ -89,7 +89,7 @@ test_that("a step() with `state` must return it", {
     new_bend_method(step = \(mat, state) mat)
   }
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend(V, method = method_no_state())
   })
 })
@@ -147,7 +147,11 @@ test_that("`done` of a step() must be TRUE or FALSE", {
     })
   }
 
-  expect_snapshot(bend(V, method = method_bad_done()), error = TRUE)
+  expect_snapshot(
+    bend(V, method = method_bad_done()),
+    error = TRUE,
+    cnd_class = TRUE
+  )
 })
 
 test_that("bend() warns when it stops before the method is done", {
@@ -313,7 +317,7 @@ test_that("targets with a unit diagonal keep it through the update", {
 })
 
 test_that("bend method constructors check their input", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     new_bend_method(step = "not a function")
     new_bend_method(step = \(mat) NULL, supports = "C")
     new_bend_method(step = \(mat) NULL, weights = "some")
@@ -327,14 +331,14 @@ test_that("bend methods only support the declared types", {
   only_r <- new_bend_method(step = \(mat) NULL, supports = "R")
   expect_equal(only_r$supports, "R")
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     new_bend_method(step = \(mat) NULL, supports = character())
     new_bend_method(step = \(mat) NULL, supports = 1)
   })
 })
 
 test_that("user-supplied functions are checked when methods are created", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     new_bend_method(step = \(x) x)
     new_bend_method(step = \(mat, type, state, extra) mat)
     new_bend_method(step = \(...) NULL, init = \(x) NULL)

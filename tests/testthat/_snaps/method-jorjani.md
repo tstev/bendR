@@ -2,7 +2,7 @@
 
     Code
       method_jorjani(eps = -1)
-    Condition
+    Condition <rlang_error>
       Error in `method_jorjani()`:
       ! `eps` must be a positive number, not -1.
 

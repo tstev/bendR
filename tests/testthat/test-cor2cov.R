@@ -9,7 +9,7 @@ test_that("cor2cov is inverse of cov2cor", {
 })
 
 test_that("cor2cov() checks the variances", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     cor2cov(diag(2), c(1, -1))
     cor2cov(diag(2), diag(2))
     cor2cov(diag(2), c(1, 2, 3))

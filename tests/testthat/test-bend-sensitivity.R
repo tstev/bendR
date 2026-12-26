@@ -187,7 +187,7 @@ test_that("fill_mix = TRUE samples when there are too many combinations", {
 
 test_that("fill_mix = TRUE says when there is nothing to mix", {
   withr::local_options(rlib_message_verbosity = "default")
-  expect_snapshot({
+  expect_snapshot(cnd_class = TRUE, {
     sens <- bend_sensitivity(
       with_gaps(V),
       method = method_jorjani(),
@@ -209,20 +209,14 @@ test_that("bend_sensitivity() reports the elements it filled", {
   withr::local_options(rlib_message_verbosity = "default")
   gaps <- with_gaps(RG, cbind(1, 4))
 
-  expect_message(
-    bend_sensitivity(gaps, method_jorjani(), fill = trio_places()),
-    "Filled 1 missing element with each of 3 fill methods",
-    class = "bendR_message_filled"
-  )
-  expect_message(
-    bend_sensitivity(
+  expect_snapshot(cnd_class = TRUE, {
+    sens <- bend_sensitivity(gaps, method_jorjani(), fill = trio_places())
+    sens <- bend_sensitivity(
       with_gaps(V),
       method = list(method_jorjani(), method_jorjani(eps = 0.01)),
       fill = fill_value(0)
-    ),
-    "Filled 1 missing element with",
-    class = "bendR_message_filled"
-  )
+    )
+  })
 })
 
 test_that("bend_sensitivity() says once for which weights elements won't move", {
@@ -274,7 +268,7 @@ test_that("bend_sensitivity() checks what it is asked to compare", {
   gaps <- with_gaps(RG, rbind(c(1, 4), c(2, 9), c(3, 5)))
   failing <- new_bend_method(step = \(mat) stop("Not today."))
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend_sensitivity(V, method_jorjani())
     bend_sensitivity(V, method_jorjani(), fill = trio_places())
     bend_sensitivity(V, method_jorjani(), weights = "none")

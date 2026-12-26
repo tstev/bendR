@@ -20,7 +20,7 @@ test_that("is_pd() and is_pd2() need a numeric matrix with finite values", {
   text <- matrix(c("a", "b", "b", "d"), nrow = 2)
   infinite <- matrix(c(1, Inf, Inf, 1), nrow = 2)
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     is_pd(text)
     is_pd2(text)
     is_pd(matrix(numeric(), 0, 0))

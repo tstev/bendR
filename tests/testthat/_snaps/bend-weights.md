@@ -2,14 +2,14 @@
 
     Code
       new_weight_method(init = function(x) 1)
-    Condition
+    Condition <rlang_error>
       Error in `new_weight_method()`:
       ! `init` must be a function that `bend()` can call.
       x It requires the argument `x`, which `bend()` doesn't supply.
       i It can have `mat`, `type`, and `missing`.
     Code
       new_weight_method(init = function() 1, update = function(x) x)
-    Condition
+    Condition <rlang_error>
       Error in `new_weight_method()`:
       ! `update` must be a function that `bend()` can call.
       x It lacks the arguments `mat` and `target`.

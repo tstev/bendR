@@ -36,7 +36,7 @@ test_that("fill_trio() fills at other places in the interval", {
   expect_equal(drawn[1, 4], drawn[4, 1])
   expect_all_true(drawn[is.na(gaps)] >= bounds$lower[is.na(gaps)])
   expect_all_true(drawn[is.na(gaps)] <= bounds$upper[is.na(gaps)])
-  expect_snapshot(fill_trio(at = "centre"), error = TRUE)
+  expect_snapshot(fill_trio(at = "centre"), error = TRUE, cnd_class = TRUE)
 })
 
 test_that("fill_lower(), fill_middle() and fill_upper() are fill_trio()", {

@@ -9,6 +9,7 @@ test_that("bend() stops when a step no longer changes the matrix", {
       weights = weights_hadamard(n = W),
       control = no_trace
     ),
+    cnd_class = TRUE,
     transform = function(x) {
       x <- sub("iteration [0-9]+", "iteration <n>", x)
       sub("eigenvalue is -?[0-9.]+(e[-+]?[0-9]+)?", "eigenvalue is <x>", x)
@@ -27,7 +28,8 @@ test_that("small negative eigenvalues can end up below tol", {
       method = method_schaeffer(),
       type = "V",
       control = no_trace
-    )
+    ),
+    cnd_class = TRUE
   )
   expect_gt(min(fit$eigenvalues$after), 0)
 })
@@ -35,7 +37,8 @@ test_that("small negative eigenvalues can end up below tol", {
 test_that("method_schaeffer() needs a positive eigenvalue", {
   expect_snapshot(
     bend(-diag(3), method = method_schaeffer(), type = "V"),
-    error = TRUE
+    error = TRUE,
+    cnd_class = TRUE
   )
 })
 

@@ -35,7 +35,7 @@ test_that("fill_within_bounds() keeps a fill without a shared known trait", {
 })
 
 test_that("fill_within_bounds() checks its fill method and what it returns", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     fill_within_bounds("mean")
     fill_within_bounds(fill_none())
     bend(

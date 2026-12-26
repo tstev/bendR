@@ -48,7 +48,7 @@ test_that("fill_value() checks its value", {
   one_sided_na <- RG
   one_sided_na[1, 2] <- NA
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     fill_value(2)
     fill_value("a")
     fill_value(non_symmetric_matrix())

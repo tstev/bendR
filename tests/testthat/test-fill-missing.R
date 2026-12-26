@@ -44,7 +44,7 @@ test_that("fill_missing() warns about estimates outside [-1, 1]", {
 })
 
 test_that("fill_missing() checks its arguments", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     fill_missing(with_gaps(V))
     fill_missing(with_gaps(V), fill = "mean")
     fill_missing(1:3, fill = fill_zero())

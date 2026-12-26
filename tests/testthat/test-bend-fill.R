@@ -1,5 +1,5 @@
 test_that("the fill function is checked when a fill method is created", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     new_fill_method(fill = 1)
     new_fill_method(fill = \(x) x)
     new_fill_method(fill = \(mat, type) mat)
@@ -44,7 +44,7 @@ test_that("a (co)variance matrix is filled on the correlation scale", {
 })
 
 test_that("the default, fill_none(), doesn't accept missing elements", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend(with_gaps(V), method_jorjani())
     fill_missing(with_gaps(V), fill = fill_none())
   })
@@ -58,7 +58,7 @@ test_that("the pattern of missing elements is checked", {
   not_positive <- with_gaps(V)
   not_positive[2, 2] <- 0
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend(one_sided, method_jorjani(), fill = fill_zero())
     bend(diagonal, method_jorjani(), fill = fill_zero())
     bend(not_positive, method_jorjani(), fill = fill_zero())
@@ -67,7 +67,7 @@ test_that("the pattern of missing elements is checked", {
 
 test_that("the result of fill() is checked", {
   gaps <- with_gaps(V)
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     bend(gaps, method_jorjani(), fill = fill_returning(\(mat) mat))
     bend(gaps, method_jorjani(), fill = fill_returning(\(mat) "a"))
     bend(gaps, method_jorjani(), fill = fill_returning(\(mat) mat[-1, -1]))
@@ -117,7 +117,7 @@ test_that("a matrix without missing elements isn't filled", {
 test_that("bend() says that it filled, with a classed message", {
   withr::local_options(rlib_message_verbosity = "default")
 
-  expect_snapshot({
+  expect_snapshot(cnd_class = TRUE, {
     fit <- bend(with_gaps(V), method_jorjani(), fill = fill_zero())
     fit <- bend(
       with_gaps(V, rbind(c(1, 3), c(2, 5))),
@@ -125,8 +125,4 @@ test_that("bend() says that it filled, with a classed message", {
       fill = fill_zero()
     )
   })
-  expect_message(
-    bend(with_gaps(V), method_jorjani(), fill = fill_zero()),
-    class = "bendR_message_filled"
-  )
 })

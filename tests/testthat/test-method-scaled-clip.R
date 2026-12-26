@@ -60,12 +60,13 @@ test_that("method_scaled_clip() reaches max_condition with weights", {
 test_that("method_scaled_clip() needs a positive eigenvalue", {
   expect_snapshot(
     bend(-diag(3), method = method_scaled_clip(), type = "V"),
-    error = TRUE
+    error = TRUE,
+    cnd_class = TRUE
   )
 })
 
 test_that("method_scaled_clip() checks its input", {
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, cnd_class = TRUE, {
     method_scaled_clip(eps = -1)
     method_scaled_clip(eps = 1)
   })

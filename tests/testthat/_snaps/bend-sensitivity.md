@@ -3,17 +3,34 @@
     Code
       sens <- bend_sensitivity(with_gaps(V), method = method_jorjani(), fill = trio_places(),
       fill_mix = TRUE)
-    Message
+    Message <bendR_message_filled>
       Filled 1 missing element with each of 3 fill methods.
+    Message <bendR_message_nothing_to_mix>
       `fill_mix = TRUE` has nothing to mix.
       i `mat` has one missing element.
     Code
       sens <- bend_sensitivity(with_gaps(V, rbind(c(1, 3), c(2, 5))), method = method_jorjani(),
       weights = two_weights(), fill = fill_trio(), fill_mix = TRUE)
-    Message
+    Message <bendR_message_filled>
       Filled 2 missing elements with `fill_trio()`.
+    Message <bendR_message_nothing_to_mix>
       `fill_mix = TRUE` has nothing to mix.
       i Give `fill` a list of fill methods.
+
+# bend_sensitivity() reports the elements it filled
+
+    Code
+      sens <- bend_sensitivity(gaps, method_jorjani(), fill = trio_places())
+    Message <bendR_message_type>
+      Detected a correlation matrix (`type = "R"`).
+      i Pass `type` to skip the detection and this message.
+    Message <bendR_message_filled>
+      Filled 1 missing element with each of 3 fill methods.
+    Code
+      sens <- bend_sensitivity(with_gaps(V), method = list(method_jorjani(),
+      method_jorjani(eps = 0.01)), fill = fill_value(0))
+    Message <bendR_message_filled>
+      Filled 1 missing element with `fill_value(0)`.
 
 # bend_sensitivity() says once for which weights elements won't move
 
@@ -29,52 +46,52 @@
 
     Code
       bend_sensitivity(V, method_jorjani())
-    Condition
+    Condition <rlang_error>
       Error in `bend_sensitivity()`:
       ! There is nothing to compare: all arguments are held constant.
       i Give `method`, `weights`, `fill` or `control` a list of two or more, e.g. `weights = list(weights_none(), weights_hadamard(n = n))`.
       i A list in `fill` is only varied when `mat` has missing elements.
     Code
       bend_sensitivity(V, method_jorjani(), fill = trio_places())
-    Condition
+    Condition <rlang_error>
       Error in `bend_sensitivity()`:
       ! There is nothing to compare: all arguments are held constant.
       i Give `method`, `weights`, `fill` or `control` a list of two or more, e.g. `weights = list(weights_none(), weights_hadamard(n = n))`.
       i A list in `fill` is only varied when `mat` has missing elements.
     Code
       bend_sensitivity(V, method_jorjani(), weights = "none")
-    Condition
+    Condition <rlang_error>
       Error in `bend_sensitivity()`:
       ! `weights` must be a weight method or a list of them, not the string "none".
       i Use a call such as `weights_hadamard(n = n)`.
     Code
       bend_sensitivity(V, method_jorjani(), weights = list())
-    Condition
+    Condition <rlang_error>
       Error in `bend_sensitivity()`:
       ! `weights` must be a weight method or a list of them, not an empty list.
       i Use a call such as `weights_hadamard(n = n)`.
     Code
       bend_sensitivity(V, method_jorjani(), weights = list(weights_none(),
       method_jorjani()))
-    Condition
+    Condition <rlang_error>
       Error in `bend_sensitivity()`:
       ! `weights[[2]]` must be a weight method, not a bend method.
       i Use a call such as `weights_hadamard(n = n)`.
     Code
       bend_sensitivity(with_gaps(V), method_jorjani(), weights = two_weights())
-    Condition
+    Condition <rlang_error>
       Error in `bend_sensitivity()`:
       ! `mat` can't contain NA values.
       i Use `fill` to fill missing elements, e.g. `fill = fill_trio()`; see `fill_missing()`.
     Code
       bend_sensitivity(V, method_jorjani(), weights = two_weights(), max_bends = 1)
-    Condition
+    Condition <rlang_error>
       Error in `bend_sensitivity()`:
       ! `max_bends` must be a whole number larger than or equal to 2, not the number 1.
     Code
       bend_sensitivity(V, method_jorjani(), weights = rep(two_weights(), 3),
       max_bends = 5)
-    Condition
+    Condition <rlang_error>
       Error in `bend_sensitivity()`:
       ! The lists ask for 6 bends, more than `max_bends = 5`.
       x 6 weights.
@@ -82,14 +99,14 @@
     Code
       bend_sensitivity(gaps, method_jorjani(), fill = trio_places(), fill_mix = TRUE,
       max_bends = 5)
-    Condition
+    Condition <rlang_error>
       Error in `bend_sensitivity()`:
       ! `max_bends` is too small to mix the fills.
       x Trying each of the 3 missing elements with each fill method takes 7 bends, more than `max_bends = 5`.
       i Increase `max_bends`, or use `fill_mix = FALSE`.
     Code
       bend_sensitivity(V, method = list(method_jorjani(), failing))
-    Condition
+    Condition <rlang_error>
       Error in `bend_sensitivity()`:
       ! Can't bend 1 of the 2 combinations.
       x Bend 2 failed: Can't compute the target of the bend method. Caused by error in `step()`: ! Not today.
