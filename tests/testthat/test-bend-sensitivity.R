@@ -299,6 +299,7 @@ test_that("bend_sensitivity() checks what it is asked to compare", {
       max_bends = 5
     )
     bend_sensitivity(V, method = list(method_jorjani(), failing))
+    bend_sensitivity(V, method_jorjani(), bogus = 1)
   })
 })
 

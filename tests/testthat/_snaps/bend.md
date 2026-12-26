@@ -166,6 +166,20 @@
       ! `mat` must be a correlation matrix.
       x Its diagonal must be 1, but is 100 for trait 1.
       i Use `type = "V"` for a (co)variance matrix.
+    Code
+      bend(replace(V, c(1, 2), NaN), method_jorjani())
+    Condition <rlang_error>
+      Error in `bend()`:
+      ! `mat` can't contain NaN values.
+      x NaN at [1, 1] and [2, 1].
+      i NaN usually means a failed calculation. Use NA for a missing element.
+    Code
+      bend(V, method_jorjani(), bogus = 1)
+    Condition <rlib_error_dots_nonempty>
+      Error in `bend()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * bogus = 1
 
 # type = "R" bends correlations outside [-1, 1] into range
 

@@ -87,6 +87,7 @@
 #' @param max_bends The largest number of bends to run. With `fill_mix = TRUE`,
 #'   the mixed fills are sampled when there are more. Otherwise
 #'   `bend_sensitivity()` stops when the lists ask for more.
+#' @param ... Must be empty.
 #'
 #' @return An object of class `bend_sensitivity`: a list with
 #'   * `bends`: a data frame with one row per bend, with the labels of its
@@ -156,8 +157,10 @@ bend_sensitivity <- function(
   type = NULL,
   control = bend_control(),
   fill_mix = FALSE,
-  max_bends = 250
+  max_bends = 250,
+  ...
 ) {
+  rlang::check_dots_empty()
   check_partial_matrix(mat)
   if (missing(method)) {
     abort_no_method()

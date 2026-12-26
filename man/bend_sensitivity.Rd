@@ -12,7 +12,8 @@ bend_sensitivity(
   type = NULL,
   control = bend_control(),
   fill_mix = FALSE,
-  max_bends = 250
+  max_bends = 250,
+  ...
 )
 }
 \arguments{
@@ -41,6 +42,8 @@ different fill method of the list in \code{fill}. See "Missing elements".}
 \item{max_bends}{The largest number of bends to run. With \code{fill_mix = TRUE},
 the mixed fills are sampled when there are more. Otherwise
 \code{bend_sensitivity()} stops when the lists ask for more.}
+
+\item{...}{Must be empty.}
 }
 \value{
 An object of class \code{bend_sensitivity}: a list with

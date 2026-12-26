@@ -42,6 +42,7 @@
 #'   matrix, and a message says so. Off-diagonal estimates outside \[-1, 1\]
 #'   don't change the guess. Give `type` to skip the detection.
 #' @param control Iteration settings, created by [bend_control()].
+#' @param ... Must be empty.
 #'
 #' @return An object of class `bend`, a list. These elements are used most:
 #'   * `result`: the bent matrix, also available with `as.matrix()`.
@@ -95,8 +96,10 @@ bend <- function(
   weights = weights_none(),
   fill = fill_none(),
   type = NULL,
-  control = bend_control()
+  control = bend_control(),
+  ...
 ) {
+  rlang::check_dots_empty()
   check_partial_matrix(mat)
   if (missing(method)) {
     abort_no_method()

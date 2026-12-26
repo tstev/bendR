@@ -10,7 +10,8 @@ bend(
   weights = weights_none(),
   fill = fill_none(),
   type = NULL,
-  control = bend_control()
+  control = bend_control(),
+  ...
 )
 }
 \arguments{
@@ -36,6 +37,8 @@ matrix, and a message says so. Off-diagonal estimates outside [-1, 1]
 don't change the guess. Give \code{type} to skip the detection.}
 
 \item{control}{Iteration settings, created by \code{\link[=bend_control]{bend_control()}}.}
+
+\item{...}{Must be empty.}
 }
 \value{
 An object of class \code{bend}, a list. These elements are used most:

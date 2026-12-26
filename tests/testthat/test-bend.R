@@ -710,6 +710,8 @@ test_that("helpful errors for invalid input", {
     bend(V, method_jorjani(), control = list(max_iter = 10))
     bend(RG, method = method_only_v())
     bend(V, method_jorjani(), type = "R")
+    bend(replace(V, c(1, 2), NaN), method_jorjani())
+    bend(V, method_jorjani(), bogus = 1)
   })
 })
 

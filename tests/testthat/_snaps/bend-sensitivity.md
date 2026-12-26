@@ -110,6 +110,13 @@
       Error in `bend_sensitivity()`:
       ! Can't bend 1 of the 2 combinations.
       x Bend 2 failed: Can't compute the target of the bend method. Caused by error in `step()`: ! Not today.
+    Code
+      bend_sensitivity(V, method_jorjani(), bogus = 1)
+    Condition <rlib_error_dots_nonempty>
+      Error in `bend_sensitivity()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * bogus = 1
 
 # print() checks the number of ranges to show
 
