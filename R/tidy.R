@@ -64,7 +64,7 @@ generics::tidy
 #' head(changes[order(-abs(changes$change)), ])
 #'
 #' # The variances of a covariance matrix
-#' tidy(bend(V, method_jorjani()), type = "variances")
+#' tidy(bend(V, method_jorjani(), type = "V"), type = "variances")
 #'
 #' # The bent correlation of two traits in every bend
 #' sens <- bend_sensitivity(

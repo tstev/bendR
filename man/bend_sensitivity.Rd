@@ -163,7 +163,8 @@ errors" in \link{bendR-extending} says what a method of your own needs there.
 sens <- bend_sensitivity(
   V,
   method = method_jorjani(),
-  weights = list(none = weights_none(), records = weights_hadamard(n = W))
+  weights = list(none = weights_none(), records = weights_hadamard(n = W)),
+  type = "V"
 )
 sens
 sens$range$all
@@ -180,14 +181,16 @@ bend_sensitivity(
     middle = fill_trio(),
     lower = fill_trio(at = "lower"),
     upper = fill_trio(at = "upper")
-  )
+  ),
+  type = "R"
 )
 
 # Different fill methods, with two floors for the eigenvalues
 bend_sensitivity(
   RG_gaps,
   method = list(method_jorjani(eps = 1e-4), method_jorjani(eps = 1e-2)),
-  fill = list(trio = fill_trio(), mean = fill_mean())
+  fill = list(trio = fill_trio(), mean = fill_mean()),
+  type = "R"
 )
 
 }

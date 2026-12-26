@@ -78,15 +78,15 @@
 #' @family bend methods
 #'
 #' @examples
-#' fit <- bend(RG, method = method_higham())
+#' fit <- bend(RG, method = method_higham(), type = "R")
 #' fit$iterations
 #'
 #' # Higham's method changes the matrix less than Jorjani's
 #' summary(fit)$distance
-#' summary(bend(RG, method_jorjani()))$distance
+#' summary(bend(RG, method_jorjani(), type = "R"))$distance
 #'
 #' # A covariance matrix keeps its variances
-#' fit <- bend(V, method = method_higham())
+#' fit <- bend(V, method = method_higham(), type = "V")
 #' all.equal(diag(fit$result), diag(V))
 #'
 #' @export

@@ -74,7 +74,7 @@ new_fill_method <- function(fill, call = rlang::caller_call()) {
 #' @family fill methods
 #'
 #' @examples
-#' bend(V, method_jorjani(), fill = fill_none())
+#' bend(V, method_jorjani(), fill = fill_none(), type = "V")
 #'
 #' @export
 fill_none <- function() {

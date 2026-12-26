@@ -48,7 +48,8 @@
 #'     V,
 #'     method = method_jorjani(),
 #'     weights = weights_hadamard(n = W),
-#'     control = bend_control(max_iter = 5)
+#'     control = bend_control(max_iter = 5),
+#'     type = "V"
 #'   ),
 #'   bendR_warning_not_converged = function(cnd) {
 #'     message("Not converged, so this matrix is skipped.")

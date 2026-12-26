@@ -139,7 +139,8 @@ bend(
   V,
   method = method_jorjani(),
   weights = weights_hadamard(n = W),
-  control = bend_control(max_iter = 1000, trace = FALSE)
+  control = bend_control(max_iter = 1000, trace = FALSE),
+  type = "V"
 )
 
 # Keep bending until the condition number is at most 1000; the largest
@@ -148,7 +149,8 @@ fit <- bend(
   V,
   method = method_jorjani(eps = 0.8),
   weights = weights_hadamard(n = W),
-  control = bend_control(max_condition = 1000)
+  control = bend_control(max_condition = 1000),
+  type = "V"
 )
 fit
 
@@ -156,7 +158,8 @@ fit
 fit <- bend(
   RG,
   method = method_jorjani(),
-  control = bend_control(max_correlation = 0.8)
+  control = bend_control(max_correlation = 0.8),
+  type = "R"
 )
 max(abs(fit$result[upper.tri(fit$result)]))
 
@@ -166,7 +169,8 @@ max(abs(fit$result[upper.tri(fit$result)]))
 fit <- bend(
   RG,
   method = method_jorjani(eps = 0.01),
-  control = bend_control(digits = 2)
+  control = bend_control(digits = 2),
+  type = "R"
 )
 is_pd(round(as.matrix(fit), 2))
 
@@ -175,7 +179,8 @@ is_pd(round(as.matrix(fit), 2))
 fit <- bend(
   V,
   method = method_scaled_clip(eps = 1e-4),
-  control = bend_control(digits = 4)
+  control = bend_control(digits = 4),
+  type = "V"
 )
 fit
 

@@ -61,16 +61,21 @@
 #'
 #' @examples
 #' # Unweighted bending
-#' bend(V, method_jorjani())
+#' bend(V, method_jorjani(), type = "V")
 #'
 #' # Weighted bending with the number of records behind each element
-#' fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
+#' fit <- bend(
+#'   V,
+#'   method_jorjani(),
+#'   weights = weights_hadamard(n = W),
+#'   type = "V"
+#' )
 #' fit
 #' as.matrix(fit)
 #' summary(fit)
 #'
 #' # Schaeffer's method on a correlation matrix
-#' bend(RG, method = method_schaeffer())
+#' bend(RG, method = method_schaeffer(), type = "R")
 #'
 #' # The iteration trace
 #' head(fit$trace)
@@ -78,13 +83,13 @@
 #' # A matrix with a missing element: choose how to fill it
 #' RG_gaps <- RG
 #' RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
-#' fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean())
+#' fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean(), type = "R")
 #' fit$filled["MAS", "MY305"]
 #' fit$result["MAS", "MY305"]
 #'
 #' # Plot the input and the result side by side, and the change
 #' if (rlang::is_installed("ggplot2")) {
-#'   fit <- bend(V, method_jorjani())
+#'   fit <- bend(V, method_jorjani(), type = "V")
 #'   plot(fit)
 #'   plot(fit, type = "difference")
 #' }

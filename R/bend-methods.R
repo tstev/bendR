@@ -59,7 +59,7 @@
 #'   )
 #' }
 #'
-#' bend(V, method = method_floor())
+#' bend(V, method = method_floor(), type = "V")
 #'
 #' # The same method for correlation matrices too. Without `supports` it
 #' # supports both types, and bend() rescales a correlation matrix to a unit
@@ -74,7 +74,7 @@
 #'   )
 #' }
 #'
-#' bend(RG, method = method_clip())
+#' bend(RG, method = method_clip(), type = "R")
 #'
 #' # `init()` and a `state` argument let a method remember the input; see
 #' # vignette("extending-bendR") for examples

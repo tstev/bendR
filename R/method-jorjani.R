@@ -81,7 +81,7 @@
 #' @family bend methods
 #'
 #' @examples
-#' bend(V, method = method_jorjani(eps = 1e-3))
+#' bend(V, method = method_jorjani(eps = 1e-3), type = "V")
 #'
 #' @export
 method_jorjani <- function(eps = 1e-4) {

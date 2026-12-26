@@ -16,7 +16,7 @@ method, such as \code{\link[=fill_trio]{fill_trio()}}, \code{\link[=fill_mean]{f
 they are filled.
 }
 \examples{
-bend(V, method_jorjani(), fill = fill_none())
+bend(V, method_jorjani(), fill = fill_none(), type = "V")
 
 }
 \seealso{

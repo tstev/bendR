@@ -155,7 +155,12 @@ The first ten are printed.
 }
 
 \examples{
-fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
+fit <- bend(
+  V,
+  method_jorjani(),
+  weights = weights_hadamard(n = W),
+  type = "V"
+)
 summary(fit)
 
 # The statistics as a list

@@ -96,7 +96,7 @@ published. Without weights, \eqn{W} is a matrix of ones.
 }
 
 \examples{
-bend(V, method = method_jorjani(eps = 1e-3))
+bend(V, method = method_jorjani(eps = 1e-3), type = "V")
 
 }
 \references{

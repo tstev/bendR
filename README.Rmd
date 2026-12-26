@@ -60,7 +60,7 @@ method, here the one of the same paper:
 ```{r usage}
 library(bendR)
 
-fit <- bend(V, method_jorjani())
+fit <- bend(V, method_jorjani(), type = "V")
 fit
 ```
 

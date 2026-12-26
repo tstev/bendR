@@ -65,7 +65,12 @@ Pass it with `weights_hadamard()`:
 
 ```{r weighted-v}
 W
-fit_vw <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
+fit_vw <- bend(
+  V,
+  method_jorjani(),
+  weights = weights_hadamard(n = W),
+  type = "V"
+)
 round(as.matrix(fit_vw) - V, 2)
 ```
 
@@ -316,7 +321,8 @@ rarely converges with them, as on `V`:
 fit_sw <- bend(
   V,
   method = method_schaeffer(),
-  weights = weights_hadamard(n = W)
+  weights = weights_hadamard(n = W),
+  type = "V"
 )
 ```
 

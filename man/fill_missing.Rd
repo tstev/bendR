@@ -80,20 +80,20 @@ and treats all of its elements as estimates.
 RG_gaps <- RG
 RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
 
-filled <- fill_missing(RG_gaps, fill = fill_mean())
+filled <- fill_missing(RG_gaps, fill = fill_mean(), type = "R")
 filled["MAS", "MY305"]
 RG["MAS", "MY305"]
 which(attr(filled, "missing"), arr.ind = TRUE)
 
 # Bend the matrix with its missing elements, so that `bend()` knows which
 # elements were filled
-fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean())
+fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean(), type = "R")
 fit$filled["MAS", "MY305"]
 fit$result["MAS", "MY305"]
 
 # Change a filled value by hand before bending
 filled["MAS", "MY305"] <- filled["MY305", "MAS"] <- 0.1
-bend(RG_gaps, method_jorjani(), fill = fill_value(filled))
+bend(RG_gaps, method_jorjani(), fill = fill_value(filled), type = "R")
 
 # A (co)variance matrix is filled on the correlation scale too, so convert
 # its filled result before changing a value in correlation units

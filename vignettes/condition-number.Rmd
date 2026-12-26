@@ -40,7 +40,7 @@ This article uses `V`, the small covariance matrix that @jorjani2003 use to
 illustrate bending:
 
 ```{r summary-condition}
-fit <- bend(V, method_jorjani())
+fit <- bend(V, method_jorjani(), type = "V")
 summary(fit)$condition
 ```
 
@@ -121,7 +121,8 @@ G0 <- as.matrix(bend(
   V,
   method = method_jorjani(eps = 0.8),
   weights = weights_hadamard(n = W),
-  control = bend_control(max_condition = 1000)
+  control = bend_control(max_condition = 1000),
+  type = "V"
 ))
 A <- matrix(c(1, 0.5, 0.5, 0.5, 1, 0.25, 0.5, 0.25, 1), nrow = 3)
 
@@ -206,12 +207,18 @@ The largest eigenvalue of `V` is about 400, so a limit of 1000 needs `eps` of
 about 0.8:
 
 ```{r choose}
-fit_default <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
+fit_default <- bend(
+  V,
+  method_jorjani(),
+  weights = weights_hadamard(n = W),
+  type = "V"
+)
 fit_limit <- bend(
   V,
   method = method_jorjani(eps = 0.8),
   weights = weights_hadamard(n = W),
-  control = bend_control(max_condition = 1000)
+  control = bend_control(max_condition = 1000),
+  type = "V"
 )
 
 rbind(
@@ -254,7 +261,8 @@ does not make the matrix well-conditioned. In `V`, whose largest correlation is
 fit_cap <- bend(
   V,
   method = method_jorjani(),
-  control = bend_control(max_correlation = 0.8)
+  control = bend_control(max_correlation = 0.8),
+  type = "V"
 )
 summary(fit_cap)$condition
 ```
@@ -267,7 +275,8 @@ Use both limits when you need both:
 fit_both <- bend(
   V,
   method = method_jorjani(eps = 0.8),
-  control = bend_control(max_condition = 1000, max_correlation = 0.8)
+  control = bend_control(max_condition = 1000, max_correlation = 0.8),
+  type = "V"
 )
 summary(fit_both)$condition
 max(abs(stats::cov2cor(as.matrix(fit_both))[upper.tri(V)]))

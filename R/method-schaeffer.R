@@ -60,7 +60,7 @@
 #' @family bend methods
 #'
 #' @examples
-#' bend(V, method = method_schaeffer())
+#' bend(V, method = method_schaeffer(), type = "V")
 #'
 #' @export
 method_schaeffer <- function() {

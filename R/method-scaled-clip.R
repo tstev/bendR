@@ -70,7 +70,7 @@
 #' @family bend methods
 #'
 #' @examples
-#' fit <- bend(V, method = method_scaled_clip())
+#' fit <- bend(V, method = method_scaled_clip(), type = "V")
 #' summary(fit)$condition
 #'
 #' # A condition number of at most 1000, also with weights
@@ -78,7 +78,8 @@
 #'   V,
 #'   method = method_scaled_clip(eps = 2e-3),
 #'   weights = weights_hadamard(n = W),
-#'   control = bend_control(max_condition = 1000)
+#'   control = bend_control(max_condition = 1000),
+#'   type = "V"
 #' )
 #'
 #' @export

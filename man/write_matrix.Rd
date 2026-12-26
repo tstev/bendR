@@ -74,7 +74,8 @@ correlation matrix.
 fit <- bend(
   V,
   method = method_scaled_clip(),
-  control = bend_control(digits = 4)
+  control = bend_control(digits = 4),
+  type = "V"
 )
 
 file <- tempfile(fileext = ".txt")
