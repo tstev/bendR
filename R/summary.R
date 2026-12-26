@@ -88,7 +88,7 @@
 #'   the comparison out. See "Changes relative to the standard errors".
 #' @param x A `summary.bend` object.
 #' @param digits Number of significant digits to print.
-#' @param ... Must be empty for `summary()`, and isn't used by `print()`.
+#' @param ... Must be empty.
 #'
 #' @return `summary()` returns an object of class `summary.bend`, a list with
 #'   * `method`, `weights`, `fill`, `type`, `iterations`, `positive_definite`,
@@ -199,6 +199,8 @@ summary.bend <- function(object, se = NULL, ...) {
 #' @rdname summary.bend
 #' @export
 print.summary.bend <- function(x, digits = 3, ...) {
+  rlang::check_dots_empty()
+  rlang::check_number_whole(digits, min = 1)
   cat_cli({
     cli::cli_text("{.cls {class(x)}} {matrix_label(x$dim, x$type)}")
     cli_status(x)
