@@ -43,18 +43,18 @@ the next; only needed to write your own methods, see \link{bendR-extending}.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://tstev.github.io/bendR}
+  \item \url{https://tstev.github.io/bendR/}
   \item \url{https://github.com/tstev/bendR}
   \item Report bugs at \url{https://github.com/tstev/bendR/issues}
 }
 
 }
 \author{
-\strong{Maintainer}: Tomas Stevens \email{tomas@stevens.co.nl}
+\strong{Maintainer}: Tomas Stevens \email{tomas@stevens.co.nl} [copyright holder]
 
 Authors:
 \itemize{
-  \item Tomas Stevens \email{tomas@stevens.co.nl}
+  \item Tomas Stevens \email{tomas@stevens.co.nl} [copyright holder]
 }
 
 }

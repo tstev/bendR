@@ -3,7 +3,10 @@ template:
   bslib:
     brand: "_brand.yml"
 
-url: https://tstev.github.io/bendR
+url: https://tstev.github.io/bendR/
+
+development:
+  mode: auto
 
 articles:
 - title: Articles
