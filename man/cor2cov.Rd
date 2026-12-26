@@ -4,13 +4,13 @@
 \alias{cor2cov}
 \title{Convert a correlation matrix to a covariance matrix}
 \usage{
-cor2cov(R, var)
+cor2cov(mat, var)
 }
 \arguments{
-\item{R}{A numeric correlation matrix.}
+\item{mat}{A numeric correlation matrix.}
 
 \item{var}{A numeric vector with the variance of each trait, in the same
-order as the rows of \code{R}.}
+order as the rows of \code{mat}.}
 }
 \value{
 A numeric covariance matrix.

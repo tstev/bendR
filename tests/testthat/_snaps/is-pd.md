@@ -4,25 +4,25 @@
       is_pd(text)
     Condition <rlang_error>
       Error in `is_pd()`:
-      ! `A` must be a numeric matrix, not a character matrix.
+      ! `mat` must be a numeric matrix, not a character matrix.
     Code
       is_pd2(text)
     Condition <rlang_error>
       Error in `is_pd2()`:
-      ! `A` must be a numeric matrix, not a character matrix.
+      ! `mat` must be a numeric matrix, not a character matrix.
     Code
       is_pd(matrix(numeric(), 0, 0))
     Condition <rlang_error>
       Error in `is_pd()`:
-      ! `A` must have at least one row and column.
+      ! `mat` must have at least one row and column.
     Code
       is_pd(infinite)
     Condition <rlang_error>
       Error in `is_pd()`:
-      ! `A` can't contain infinite values.
+      ! `mat` can't contain infinite values.
     Code
       is_pd2(infinite)
     Condition <rlang_error>
       Error in `is_pd2()`:
-      ! `A` can't contain infinite values.
+      ! `mat` can't contain infinite values.
 
