@@ -41,7 +41,7 @@ pak::pak("tstev/bendR")
 ## Usage
 
 `V` is a small covariance matrix that is not PD, from the example of
-Jorjani, Klei, and Emanuelson (2003).
+Jorjani et al. (2003).
 [`bend()`](https://tstev.github.io/bendR/reference/bend.md) returns a PD
 matrix close to it. You choose the bend method, here the one of the same
 paper:
@@ -128,8 +128,7 @@ Weighted Bending of Genetic (Co)variance Matrices.” *Journal of Dairy
 Science* 86 (2): 677–79.
 <https://doi.org/10.3168/jds.S0022-0302(03)73646-7>.
 
-Ren, Xiaoli, Haibo Lu, Yachun Wang, Lei Yan, Changlei Liu, Chu Chu, Zhuo
-Yang, et al. 2024. “Phenotypic and Genetic Analyses of Mastitis,
-Endometritis, and Ketosis on Milk Production and Reproduction Traits in
-Chinese Holstein Cattle.” *Animals* 14 (16): 2372.
-<https://doi.org/10.3390/ani14162372>.
+Ren, Xiaoli, Haibo Lu, Yachun Wang, et al. 2024. “Phenotypic and Genetic
+Analyses of Mastitis, Endometritis, and Ketosis on Milk Production and
+Reproduction Traits in Chinese Holstein Cattle.” *Animals* 14 (16):
+2372. <https://doi.org/10.3390/ani14162372>.
