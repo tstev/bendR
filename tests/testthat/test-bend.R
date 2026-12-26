@@ -803,12 +803,19 @@ test_that("bend() refuses updates that could diverge", {
   }
 
   se <- matrix(2, nrow = 5, ncol = 5)
+  over <- matrix(1, nrow = 5, ncol = 5)
+  over[1, 2] <- over[2, 1] <- 1.1
 
   expect_snapshot(error = TRUE, {
     bend(
       V,
       method_jorjani(),
       weights = weights_hadamard(se = se, scale = FALSE)
+    )
+    bend(
+      V,
+      method_jorjani(),
+      weights = weights_hadamard(multipliers = over, scale = FALSE)
     )
     bend(RG, method = method_negative(), type = "R")
   })

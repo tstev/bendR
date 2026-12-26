@@ -276,6 +276,13 @@
       x The largest is 4. A multiplier above 1 moves an element past the target, so bending can diverge.
       i Divide them by their largest value, e.g. with `scale = TRUE` in `weights_hadamard()`.
     Code
+      bend(V, method_jorjani(), weights = weights_hadamard(multipliers = over, scale = FALSE))
+    Condition
+      Error in `weights_hadamard()`:
+      ! The multipliers of `weights_hadamard(...)` must be at most 1.
+      x The largest is 1.1. A multiplier above 1 moves an element past the target, so bending can diverge.
+      i Divide them by their largest value, e.g. with `scale = TRUE` in `weights_hadamard()`.
+    Code
       bend(RG, method = method_negative(), type = "R")
     Condition
       Error in `method_negative()`:

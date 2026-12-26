@@ -33,6 +33,18 @@ test_that("bending matches the mbend reference results", {
   )
 })
 
+test_that("method_jorjani() floors a correlation matrix at 2 * eps and rescales the trace", {
+  eps <- 1e-4
+  mat <- unname(RG)
+  eig <- eigen(mat, symmetric = TRUE)
+
+  floored <- pmax(eig$values, 2 * eps)
+  rescaled <- floored * (sum(eig$values) / sum(floored))
+  expected <- eig$vectors %*% diag(rescaled) %*% t(eig$vectors)
+
+  expect_equal(unname(jorjani_target(mat, eps, "R")), expected)
+})
+
 test_that("method_jorjani() checks its input", {
   expect_snapshot(error = TRUE, {
     method_jorjani(eps = -1)

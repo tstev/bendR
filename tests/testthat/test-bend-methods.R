@@ -21,6 +21,20 @@ test_that("user-defined methods work", {
   )
 })
 
+test_that("bend() symmetrises a target that isn't symmetric", {
+  asymmetric <- new_bend_method(
+    step = function(mat) {
+      target <- schaeffer_target(mat)
+      target[1, 2] <- target[1, 2] + 0.1
+      target
+    }
+  )
+
+  fit <- bend(V, method = asymmetric, control = no_trace)
+
+  expect_equal(fit$result, t(fit$result))
+})
+
 test_that("step() gets only the arguments it has", {
   seen <- NULL
   method_record <- \(step) new_bend_method(step = step)
