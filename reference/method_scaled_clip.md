@@ -100,7 +100,7 @@ Other bend methods:
 ## Examples
 
 ``` r
-fit <- bend(V, method = method_scaled_clip())
+fit <- bend(V, method = method_scaled_clip(), type = "V")
 summary(fit)$condition
 #> before  after 
 #>     NA   1000 
@@ -110,7 +110,8 @@ bend(
   V,
   method = method_scaled_clip(eps = 2e-3),
   weights = weights_hadamard(n = W),
-  control = bend_control(max_condition = 1000)
+  control = bend_control(max_condition = 1000),
+  type = "V"
 )
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 111 iterations

@@ -56,9 +56,7 @@ RG_gaps <- RG
 RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
 
 # The mean of all known correlations
-filled <- fill_missing(RG_gaps, fill = fill_mean())
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+filled <- fill_missing(RG_gaps, fill = fill_mean(), type = "R")
 #> Filled 1 missing element with `fill_mean()`.
 filled["MAS", "MY305"]
 #> [1] 0.1872222
@@ -66,16 +64,21 @@ filled["MAS", "MY305"]
 # The mean of the known correlations between disease and milk production
 # traits
 groups <- stats::setNames(ren_traits$group, ren_traits$trait)
-filled <- fill_missing(RG_gaps, fill = fill_mean(groups = groups))
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+filled <- fill_missing(
+  RG_gaps,
+  fill = fill_mean(groups = groups),
+  type = "R"
+)
 #> Filled 1 missing element with `fill_mean(groups = groups)`.
 filled["MAS", "MY305"]
 #> [1] 0.05625
 
-bend(RG_gaps, method_jorjani(), fill = fill_mean(groups = groups))
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+bend(
+  RG_gaps,
+  method_jorjani(),
+  fill = fill_mean(groups = groups),
+  type = "R"
+)
 #> Filled 1 missing element with `fill_mean(groups = groups)`.
 #> <bend> 14x14 correlation matrix
 #> ✔ Positive-definite after 1 iteration

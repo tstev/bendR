@@ -156,9 +156,7 @@ Other bend methods:
 ``` r
 # Two standard errors are 0 because they are rounded to two decimals
 se <- pmax(RG_SE, 0.005)
-fit <- bend(RG, method = method_weighted_nearest(se = se))
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+fit <- bend(RG, method = method_weighted_nearest(se = se), type = "R")
 fit
 #> <bend> 14x14 correlation matrix
 #> ✔ Positive-definite after 128 iterations
@@ -210,13 +208,13 @@ summary(fit, se = se)
 # A covariance matrix, with approximate standard errors from the numbers of
 # records. The variances can change
 se <- sqrt((outer(diag(V), diag(V)) + V^2) / W)
-fit <- bend(V, method = method_weighted_nearest(se = se))
+fit <- bend(V, method = method_weighted_nearest(se = se), type = "V")
 diag(fit$result)
 #> [1] 100.1183 100.4608 100.4749 100.1816 100.1188
 
 # Keep the variances
 diag(se) <- 0
-fit <- bend(V, method = method_weighted_nearest(se = se))
+fit <- bend(V, method = method_weighted_nearest(se = se), type = "V")
 diag(fit$result)
 #> [1] 100 100 100 100 100
 
@@ -228,7 +226,8 @@ se <- pmax(RG_SE, 0.005) * outer(sd, sd)
 diag(se) <- 0.1 * variances
 fit <- bend(
   cor2cov(RG, variances),
-  method = method_weighted_nearest(se = se)
+  method = method_weighted_nearest(se = se),
+  type = "V"
 )
 diag(fit$result)
 #>       MAS       MET       KET     MY305     PY305     FY305      ASCS     ADSCC 
@@ -244,9 +243,7 @@ cov2cor(fit$result)[1:3, 1:3]
 # Keep one correlation as it is
 se <- pmax(RG_SE, 0.005)
 se[1, 2] <- se[2, 1] <- 0
-fit <- bend(RG, method = method_weighted_nearest(se = se))
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+fit <- bend(RG, method = method_weighted_nearest(se = se), type = "R")
 #> 1 element won't move, because its standard error is 0.
 #> ℹ The other elements take all the change.
 #> ℹ If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,

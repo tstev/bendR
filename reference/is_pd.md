@@ -6,14 +6,14 @@ positive.
 ## Usage
 
 ``` r
-is_pd(A, tol = sqrt(.Machine$double.eps))
+is_pd(mat, tol = sqrt(.Machine$double.eps))
 
-is_pd2(A)
+is_pd2(mat)
 ```
 
 ## Arguments
 
-- A:
+- mat:
 
   A numeric \\n \times n\\
   [`base::matrix()`](https://rdrr.io/r/base/matrix.html).

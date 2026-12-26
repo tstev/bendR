@@ -27,7 +27,8 @@ weights_hadamard() is built the same way, and is the example to read."><meta pro
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/condition-number.html">Condition numbers</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/choices.html">Check how much your choices matter</a></li>
+    <li><a class="dropdown-item" href="../articles/condition-number.html">Condition numbers</a></li>
     <li><a class="dropdown-item" href="../articles/covariance-or-correlation.html">Covariance or correlation matrix?</a></li>
     <li><a class="dropdown-item" href="../articles/weighting.html">Weighting with standard errors</a></li>
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
@@ -120,7 +121,7 @@ update. <a href="bendR-extending.html">bendR-extending</a> has the full contract
 <span class="r-in"><span>  <span class="fu">new_weight_method</span><span class="op">(</span>init <span class="op">=</span> \<span class="op">(</span><span class="op">)</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, weights <span class="op">=</span> <span class="fu">weights_half</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, weights <span class="op">=</span> <span class="fu">weights_half</span><span class="op">(</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"V"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;bend&gt;</span> 5x5 (co)variance matrix</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Positive-definite after 18 iterations</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Method                      method_jorjani()</span>

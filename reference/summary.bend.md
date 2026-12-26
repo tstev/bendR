@@ -34,8 +34,7 @@ print(x, digits = 3, ...)
 
 - ...:
 
-  Must be empty for [`summary()`](https://rdrr.io/r/base/summary.html),
-  and isn't used by [`print()`](https://rdrr.io/r/base/print.html).
+  Must be empty.
 
 - x:
 
@@ -197,7 +196,12 @@ Other bending functions:
 ## Examples
 
 ``` r
-fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
+fit <- bend(
+  V,
+  method_jorjani(),
+  weights = weights_hadamard(n = W),
+  type = "V"
+)
 summary(fit)
 #> <summary.bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 428 iterations

@@ -114,9 +114,7 @@ Other bend methods:
 ## Examples
 
 ``` r
-fit <- bend(RG, method = method_higham())
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+fit <- bend(RG, method = method_higham(), type = "R")
 fit$iterations
 #> [1] 28
 
@@ -124,14 +122,12 @@ fit$iterations
 summary(fit)$distance
 #>     total  relative  spectral 
 #> 0.6599525 0.1053122 0.5352040 
-summary(bend(RG, method_jorjani()))$distance
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+summary(bend(RG, method_jorjani(), type = "R"))$distance
 #>     total  relative  spectral 
 #> 0.7167593 0.1143772 0.5295993 
 
 # A covariance matrix keeps its variances
-fit <- bend(V, method = method_higham())
+fit <- bend(V, method = method_higham(), type = "V")
 all.equal(diag(fit$result), diag(V))
 #> [1] TRUE
 ```

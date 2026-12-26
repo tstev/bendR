@@ -96,28 +96,24 @@ Other fill methods:
 RG_gaps <- RG
 RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
 
-filled <- fill_missing(RG_gaps, fill = fill_trio())
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+filled <- fill_missing(RG_gaps, fill = fill_trio(), type = "R")
 #> Filled 1 missing element with `fill_trio()`.
 filled["MAS", "MY305"]
 #> [1] 0.2052588
 
 # The two ends of the interval
-fill_missing(RG_gaps, fill = fill_trio(at = "lower"))["MAS", "MY305"]
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+fill_missing(
+  RG_gaps,
+  fill = fill_trio(at = "lower"),
+  type = "R"
+)["MAS", "MY305"]
 #> Filled 1 missing element with `fill_trio(at = "lower")`.
 #> [1] -0.05794364
-fill_missing(RG_gaps, fill = fill_upper())["MAS", "MY305"]
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+fill_missing(RG_gaps, fill = fill_upper(), type = "R")["MAS", "MY305"]
 #> Filled 1 missing element with `fill_trio(at = "upper")`.
 #> [1] 0.4684613
 
-bend(RG_gaps, method_jorjani(), fill = fill_trio())
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+bend(RG_gaps, method_jorjani(), fill = fill_trio(), type = "R")
 #> Filled 1 missing element with `fill_trio()`.
 #> <bend> 14x14 correlation matrix
 #> ✔ Positive-definite after 1 iteration

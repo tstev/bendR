@@ -113,7 +113,12 @@ for the settings.
 ## Examples
 
 ``` r
-fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
+fit <- bend(
+  V,
+  method_jorjani(),
+  weights = weights_hadamard(n = W),
+  type = "V"
+)
 as.matrix(fit)
 #>           [,1]      [,2]      [,3]      [,4]      [,5]
 #> [1,] 100.16154  94.51747  82.93843  43.56681  39.18292

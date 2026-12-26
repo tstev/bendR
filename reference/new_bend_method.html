@@ -33,7 +33,8 @@ method_weighted_nearest(), are built the same way."><meta property="og:image" co
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/condition-number.html">Condition numbers</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/choices.html">Check how much your choices matter</a></li>
+    <li><a class="dropdown-item" href="../articles/condition-number.html">Condition numbers</a></li>
     <li><a class="dropdown-item" href="../articles/covariance-or-correlation.html">Covariance or correlation matrix?</a></li>
     <li><a class="dropdown-item" href="../articles/weighting.html">Weighting with standard errors</a></li>
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
@@ -76,6 +77,7 @@ both matrix types. The built-in methods, <code><a href="method_jorjani.html">met
 <span>  init <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  supports <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  weights <span class="op">=</span> <span class="st">"any"</span>,</span>
+<span>  fixed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  call <span class="op">=</span> <span class="fu">rlang</span><span class="fu">::</span><span class="fu"><a href="https://rlang.r-lib.org/reference/stack.html" class="external-link">caller_call</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -114,6 +116,14 @@ the weights move every element fully to the target, as
 <code><a href="weights_none.html">weights_none()</a></code> does. Use it for a method that weights the change
 itself, as <code><a href="method_weighted_nearest.html">method_weighted_nearest()</a></code> does, or whose algorithm needs full
 steps, as <code><a href="method_higham.html">method_higham()</a></code> does.</p></dd>
+
+
+<dt id="arg-fixed">fixed<a class="anchor" aria-label="anchor" href="#arg-fixed"></a></dt>
+<dd><p><code>NULL</code>, or a function returning the off-diagonal elements that
+<code><a href="bend.html">bend()</a></code> keeps fixed, as a logical vector or matrix. It has the argument
+<code>state</code>, the result of <code>init()</code>. A self-weighting method, which carries
+the standard errors itself, uses it to say which elements have a standard
+error of 0; see <code><a href="method_weighted_nearest.html">method_weighted_nearest()</a></code>.</p></dd>
 
 
 <dt id="arg-call">call<a class="anchor" aria-label="anchor" href="#arg-call"></a></dt>
@@ -156,7 +166,7 @@ result of <code><a href="bend.html">bend()</a></code>. The default, the call tha
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, method <span class="op">=</span> <span class="fu">method_floor</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, method <span class="op">=</span> <span class="fu">method_floor</span><span class="op">(</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"V"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;bend&gt;</span> 5x5 (co)variance matrix</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Positive-definite after 1 iteration</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Method                      method_floor()</span>
@@ -187,9 +197,7 @@ result of <code><a href="bend.html">bend()</a></code>. The default, the call tha
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">RG</span>, method <span class="op">=</span> <span class="fu">method_clip</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Detected a correlation matrix (`type = "R"`).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `type` to skip the detection and this message.</span>
+<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">RG</span>, method <span class="op">=</span> <span class="fu">method_clip</span><span class="op">(</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"R"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;bend&gt;</span> 14x14 correlation matrix</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Positive-definite after 1 iteration</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Method                      method_clip()</span>

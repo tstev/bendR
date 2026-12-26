@@ -45,7 +45,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/condition-number.html">Condition numbers</a></li>
+<li><a class="dropdown-item" href="articles/choices.html">Check how much your choices matter</a></li>
+    <li><a class="dropdown-item" href="articles/condition-number.html">Condition numbers</a></li>
     <li><a class="dropdown-item" href="articles/covariance-or-correlation.html">Covariance or correlation matrix?</a></li>
     <li><a class="dropdown-item" href="articles/weighting.html">Weighting with standard errors</a></li>
     <li><a class="dropdown-item" href="articles/extending-bendR.html">Extending bendR</a></li>
@@ -105,7 +106,7 @@
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tstev.github.io/bendR">bendR</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"V"</span><span class="op">)</span></span>
 <span><span class="va">fit</span></span>
 <span><span class="co">#&gt; &lt;bend&gt; 5x5 (co)variance matrix</span></span>
 <span><span class="co">#&gt; ✔ Positive-definite after 1 iteration</span></span>
@@ -133,7 +134,9 @@
 </h2>
 <ul>
 <li>
-<code><a href="articles/bendR.html">vignette("bendR")</a></code> starts from this example and then works through a published genetic correlation matrix (Ren et al. 2024), covering weighting, the condition number, missing elements, writing the result and checking how much your choices matter.</li>
+<code><a href="articles/bendR.html">vignette("bendR")</a></code> starts from this example and then works through a published genetic correlation matrix (Ren et al. 2024), covering weighting, the condition number, missing elements and writing the result.</li>
+<li>
+<code><a href="articles/choices.html">vignette("choices")</a></code> shows how to check how much the bent matrix depends on your choices and how to compare the bends to choose one.</li>
 <li>
 <code><a href="articles/condition-number.html">vignette("condition-number")</a></code> explains why a PD matrix can still be too close to singular.</li>
 <li>

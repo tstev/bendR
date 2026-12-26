@@ -17,7 +17,8 @@ bend_sensitivity(
   type = NULL,
   control = bend_control(),
   fill_mix = FALSE,
-  max_bends = 250
+  max_bends = 250,
+  ...
 )
 ```
 
@@ -44,10 +45,10 @@ bend_sensitivity(
 - type:
 
   `"V"` for a (co)variance matrix or `"R"` for a correlation matrix,
-  which keeps its unit diagonal. `NULL`, the default, takes a matrix
-  with a unit diagonal and no value outside \[-1, 1\] for a correlation
-  matrix, and says so. Give `"R"` if some estimates are outside that
-  range.
+  which keeps its unit diagonal. `NULL`, the default, guesses the type
+  from the diagonal: a matrix with a unit diagonal is a correlation
+  matrix, and a message says so. Off-diagonal estimates outside \[-1,
+  1\] don't change the guess. Give `type` to skip the detection.
 
 - control:
 
@@ -65,6 +66,10 @@ bend_sensitivity(
   The largest number of bends to run. With `fill_mix = TRUE`, the mixed
   fills are sampled when there are more. Otherwise `bend_sensitivity()`
   stops when the lists ask for more.
+
+- ...:
+
+  Must be empty.
 
 ## Value
 
@@ -215,7 +220,8 @@ Other bending functions:
 sens <- bend_sensitivity(
   V,
   method = method_jorjani(),
-  weights = list(none = weights_none(), records = weights_hadamard(n = W))
+  weights = list(none = weights_none(), records = weights_hadamard(n = W)),
+  type = "V"
 )
 sens
 #> <bend_sensitivity> 5x5 (co)variance matrix
@@ -260,10 +266,9 @@ bend_sensitivity(
     middle = fill_trio(),
     lower = fill_trio(at = "lower"),
     upper = fill_trio(at = "upper")
-  )
+  ),
+  type = "R"
 )
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
 #> Filled 1 missing element with each of 3 fill methods.
 #> <bend_sensitivity> 14x14 correlation matrix
 #> ✔ 3 of 3 bends converged
@@ -288,10 +293,9 @@ bend_sensitivity(
 bend_sensitivity(
   RG_gaps,
   method = list(method_jorjani(eps = 1e-4), method_jorjani(eps = 1e-2)),
-  fill = list(trio = fill_trio(), mean = fill_mean())
+  fill = list(trio = fill_trio(), mean = fill_mean()),
+  type = "R"
 )
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
 #> Filled 1 missing element with each of 2 fill methods.
 #> <bend_sensitivity> 14x14 correlation matrix
 #> ✔ 4 of 4 bends converged

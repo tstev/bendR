@@ -43,7 +43,7 @@ paper:
 
 library(bendR)
 
-fit <- bend(V, method_jorjani())
+fit <- bend(V, method_jorjani(), type = "V")
 fit
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 1 iteration
@@ -80,8 +80,10 @@ correlations. Bending lowers the largest correlations, for example from
 - [`vignette("bendR")`](https://tstev.github.io/bendR/articles/bendR.md)
   starts from this example and then works through a published genetic
   correlation matrix (Ren et al. 2024), covering weighting, the
-  condition number, missing elements, writing the result and checking
-  how much your choices matter.
+  condition number, missing elements and writing the result.
+- [`vignette("choices")`](https://tstev.github.io/bendR/articles/choices.md)
+  shows how to check how much the bent matrix depends on your choices
+  and how to compare the bends to choose one.
 - [`vignette("condition-number")`](https://tstev.github.io/bendR/articles/condition-number.md)
   explains why a PD matrix can still be too close to singular.
 - [`vignette("covariance-or-correlation")`](https://tstev.github.io/bendR/articles/covariance-or-correlation.md)
@@ -280,6 +282,8 @@ warnings of bendR in code.
 ### Articles
 
 - [Getting started](https://tstev.github.io/bendR/articles/bendR.md):
+- [Check how much your choices
+  matter](https://tstev.github.io/bendR/articles/choices.md):
 - [Condition
   numbers](https://tstev.github.io/bendR/articles/condition-number.md):
 - [Covariance or correlation

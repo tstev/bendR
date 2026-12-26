@@ -186,7 +186,8 @@ bend(
   V,
   method = method_jorjani(),
   weights = weights_hadamard(n = W),
-  control = bend_control(max_iter = 1000, trace = FALSE)
+  control = bend_control(max_iter = 1000, trace = FALSE),
+  type = "V"
 )
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 428 iterations
@@ -211,7 +212,8 @@ fit <- bend(
   V,
   method = method_jorjani(eps = 0.8),
   weights = weights_hadamard(n = W),
-  control = bend_control(max_condition = 1000)
+  control = bend_control(max_condition = 1000),
+  type = "V"
 )
 fit
 #> <bend> 5x5 (co)variance matrix
@@ -235,10 +237,9 @@ fit
 fit <- bend(
   RG,
   method = method_jorjani(),
-  control = bend_control(max_correlation = 0.8)
+  control = bend_control(max_correlation = 0.8),
+  type = "R"
 )
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
 max(abs(fit$result[upper.tri(fit$result)]))
 #> [1] 0.7992936
 
@@ -248,10 +249,9 @@ max(abs(fit$result[upper.tri(fit$result)]))
 fit <- bend(
   RG,
   method = method_jorjani(eps = 0.01),
-  control = bend_control(digits = 2)
+  control = bend_control(digits = 2),
+  type = "R"
 )
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
 is_pd(round(as.matrix(fit), 2))
 #> [1] TRUE
 
@@ -260,7 +260,8 @@ is_pd(round(as.matrix(fit), 2))
 fit <- bend(
   V,
   method = method_scaled_clip(eps = 1e-4),
-  control = bend_control(digits = 4)
+  control = bend_control(digits = 4),
+  type = "V"
 )
 fit
 #> <bend> 5x5 (co)variance matrix

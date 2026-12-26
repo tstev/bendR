@@ -3,6 +3,8 @@
 ### Articles
 
 - [Getting started](https://tstev.github.io/bendR/articles/bendR.md):
+- [Check how much your choices
+  matter](https://tstev.github.io/bendR/articles/choices.md):
 - [Condition
   numbers](https://tstev.github.io/bendR/articles/condition-number.md):
 - [Covariance or correlation

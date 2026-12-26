@@ -45,7 +45,7 @@ method_floor <- function(floor = 1e-6) {
   )
 }
 
-fit <- bend(V, method = method_floor())
+fit <- bend(V, method = method_floor(), type = "V")
 fit
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 1 iteration
@@ -162,7 +162,7 @@ method_relative_floor <- function(eps = 1e-3) {
   )
 }
 
-fit_scaled <- bend(V, method = method_relative_floor())
+fit_scaled <- bend(V, method = method_relative_floor(), type = "V")
 summary(fit_scaled)$condition
 #> before  after 
 #>     NA   1000
@@ -244,7 +244,7 @@ weights_half <- function() {
   new_weight_method(init = \() 0.5)
 }
 
-bend(V, method = method_relative_floor(), weights = weights_half())
+bend(V, method = method_relative_floor(), weights = weights_half(), type = "V")
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 6 iterations
 #>   Method                      method_relative_floor()
@@ -290,7 +290,8 @@ weights_capped <- function(fraction = 0.05) {
 fit_capped <- bend(
   V,
   method = method_relative_floor(),
-  weights = weights_capped()
+  weights = weights_capped(),
+  type = "V"
 )
 fit_capped$iterations
 #> [1] 2
@@ -334,7 +335,7 @@ fill_zero <- function() {
 V_gaps <- V
 V_gaps[1, 3] <- V_gaps[3, 1] <- NA
 
-fit_zero <- bend(V_gaps, method = method_scaled_clip(), fill = fill_zero())
+fit_zero <- bend(V_gaps, method = method_scaled_clip(), fill = fill_zero(), type = "V")
 #> Filled 1 missing element with `fill_zero()`.
 fit_zero$filled[1, 3]
 #> [1] 0
@@ -364,7 +365,7 @@ fill_quantile <- function(prob = 0.5) {
   )
 }
 
-filled <- fill_missing(V_gaps, fill = fill_quantile(0.25))
+filled <- fill_missing(V_gaps, fill = fill_quantile(0.25), type = "V")
 #> Filled 1 missing element with `fill_quantile(0.25)`.
 filled[1, 3]
 #> [1] 40
@@ -391,7 +392,7 @@ nearest value they allow:
 
 ``` r
 
-filled <- fill_missing(V_gaps, fill = fill_within_bounds(fill_quantile(0.25)))
+filled <- fill_missing(V_gaps, fill = fill_within_bounds(fill_quantile(0.25)), type = "V")
 #> Filled 1 missing element with `fill_within_bounds(fill_quantile(0.25))`.
 filled[1, 3]
 #> [1] 66.61818
@@ -413,7 +414,8 @@ any other:
 bend_sensitivity(
   V_gaps,
   method = list(jorjani = method_jorjani(), scaled = method_scaled_clip()),
-  fill = list(trio = fill_trio(), zero = fill_zero())
+  fill = list(trio = fill_trio(), zero = fill_zero()),
+  type = "V"
 )
 #> Filled 1 missing element with each of 2 fill methods.
 #> <bend_sensitivity> 5x5 (co)variance matrix
@@ -467,7 +469,7 @@ tests of your own package, with testthat:
 ``` r
 
 test_that("method_floor() bends V", {
-  fit <- bend(V, method = method_floor())
+  fit <- bend(V, method = method_floor(), type = "V")
 
   expect_true(fit$converged)
   expect_true(is_pd(as.matrix(fit)))

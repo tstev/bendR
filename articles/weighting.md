@@ -308,8 +308,9 @@ bend_sensitivity(
 ```
 
 Most correlations hardly depend on the choice, but a few do, by up to
-the size of the largest change above. Report the choice you made, and
-why.
+the widest range shown by
+[`bend_sensitivity()`](https://tstev.github.io/bendR/reference/bend_sensitivity.md).
+Report the choice you made, and why.
 
 ## Summary
 

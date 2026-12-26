@@ -25,7 +25,8 @@ Supply exactly one of multipliers, n or se."><meta property="og:image" content="
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/condition-number.html">Condition numbers</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/choices.html">Check how much your choices matter</a></li>
+    <li><a class="dropdown-item" href="../articles/condition-number.html">Condition numbers</a></li>
     <li><a class="dropdown-item" href="../articles/covariance-or-correlation.html">Covariance or correlation matrix?</a></li>
     <li><a class="dropdown-item" href="../articles/weighting.html">Weighting with standard errors</a></li>
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
@@ -191,7 +192,7 @@ and <code><a href="../articles/weighting.html">vignette("weighting")</a></code> 
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, weights <span class="op">=</span> <span class="fu">weights_hadamard</span><span class="op">(</span>n <span class="op">=</span> <span class="va">W</span><span class="op">)</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, weights <span class="op">=</span> <span class="fu">weights_hadamard</span><span class="op">(</span>n <span class="op">=</span> <span class="va">W</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"V"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;bend&gt;</span> 5x5 (co)variance matrix</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Positive-definite after 428 iterations</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Method                      method_jorjani()</span>
@@ -210,7 +211,12 @@ and <code><a href="../articles/weighting.html">vignette("weighting")</a></code> 
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #555555;"># `summary()` shows all changes, `plot()` draws them</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The same bending: 1 / W scaled to a maximum of 1</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, weights <span class="op">=</span> <span class="fu">weights_hadamard</span><span class="op">(</span>multipliers <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">W</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">V</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  weights <span class="op">=</span> <span class="fu">weights_hadamard</span><span class="op">(</span>multipliers <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">W</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  type <span class="op">=</span> <span class="st">"V"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;bend&gt;</span> 5x5 (co)variance matrix</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Positive-definite after 428 iterations</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Method                      method_jorjani()</span>
@@ -231,9 +237,12 @@ and <code><a href="../articles/weighting.html">vignette("weighting")</a></code> 
 <span class="r-in"><span><span class="co"># Cap an outlying standard error at a plausible maximum</span></span></span>
 <span class="r-in"><span><span class="va">se</span> <span class="op">&lt;-</span> <span class="va">RG_SE</span></span></span>
 <span class="r-in"><span><span class="va">se</span><span class="op">[</span><span class="st">"MAS"</span>, <span class="st">"MY305"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">se</span><span class="op">[</span><span class="st">"MY305"</span>, <span class="st">"MAS"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">24.1</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">RG</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, weights <span class="op">=</span> <span class="fu">weights_hadamard</span><span class="op">(</span>se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">se</span>, <span class="fl">0.3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Detected a correlation matrix (`type = "R"`).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `type` to skip the detection and this message.</span>
+<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">RG</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  weights <span class="op">=</span> <span class="fu">weights_hadamard</span><span class="op">(</span>se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">se</span>, <span class="fl">0.3</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  type <span class="op">=</span> <span class="st">"R"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 2 elements won't move, because their multiplier is 0.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> The other elements take all the change.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> If the 0 comes from rounding, use a small value instead, e.g. `pmax(se,</span>
@@ -264,10 +273,9 @@ and <code><a href="../articles/weighting.html">vignette("weighting")</a></code> 
 <span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">RP</span>,</span></span>
 <span class="r-in"><span>  method <span class="op">=</span> <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  weights <span class="op">=</span> <span class="fu">weights_hadamard</span><span class="op">(</span>se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">RP_SE</span>, <span class="fl">0.005</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  weights <span class="op">=</span> <span class="fu">weights_hadamard</span><span class="op">(</span>se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">RP_SE</span>, <span class="fl">0.005</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  type <span class="op">=</span> <span class="st">"R"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Detected a correlation matrix (`type = "R"`).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `type` to skip the detection and this message.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;bend&gt;</span> 14x14 correlation matrix</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Positive-definite after 104 iterations</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Method                      method_jorjani()</span>
@@ -295,9 +303,13 @@ and <code><a href="../articles/weighting.html">vignette("weighting")</a></code> 
 <span class="r-in"><span><span class="va">RG_gaps</span><span class="op">[</span><span class="st">"MAS"</span>, <span class="st">"MY305"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">RG_gaps</span><span class="op">[</span><span class="st">"MY305"</span>, <span class="st">"MAS"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
 <span class="r-in"><span><span class="va">RG_SE_gaps</span><span class="op">[</span><span class="st">"MAS"</span>, <span class="st">"MY305"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">RG_SE_gaps</span><span class="op">[</span><span class="st">"MY305"</span>, <span class="st">"MAS"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
 <span class="r-in"><span><span class="va">weights</span> <span class="op">&lt;-</span> <span class="fu">weights_hadamard</span><span class="op">(</span>se <span class="op">=</span> <span class="va">RG_SE_gaps</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">RG_gaps</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, weights <span class="op">=</span> <span class="va">weights</span>, fill <span class="op">=</span> <span class="fu"><a href="fill_mean.html">fill_mean</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Detected a correlation matrix (`type = "R"`).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `type` to skip the detection and this message.</span>
+<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">RG_gaps</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  weights <span class="op">=</span> <span class="va">weights</span>,</span></span>
+<span class="r-in"><span>  fill <span class="op">=</span> <span class="fu"><a href="fill_mean.html">fill_mean</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  type <span class="op">=</span> <span class="st">"R"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Filled 1 missing element with `fill_mean()`.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 2 elements won't move, because their multiplier is 0.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> The other elements take all the change.</span>

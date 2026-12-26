@@ -120,7 +120,7 @@ Other bend methods:
 ## Examples
 
 ``` r
-bend(V, method = method_jorjani(eps = 1e-3))
+bend(V, method = method_jorjani(eps = 1e-3), type = "V")
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 1 iteration
 #>   Method                      method_jorjani(eps = 0.001)

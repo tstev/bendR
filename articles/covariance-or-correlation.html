@@ -42,7 +42,8 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/condition-number.html">Condition numbers</a></li>
+<li><a class="dropdown-item" href="../articles/choices.html">Check how much your choices matter</a></li>
+    <li><a class="dropdown-item" href="../articles/condition-number.html">Condition numbers</a></li>
     <li><a class="dropdown-item" href="../articles/covariance-or-correlation.html">Covariance or correlation matrix?</a></li>
     <li><a class="dropdown-item" href="../articles/weighting.html">Weighting with standard errors</a></li>
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
@@ -100,7 +101,7 @@ bends it as it is. The second removes the variances with
 original variances back with <code><a href="../reference/cor2cov.html">cor2cov()</a></code>:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 1. Bend the covariance matrix directly</span></span>
-<span><span class="va">fit_v</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fit_v</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"V"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 2. Bend its correlation matrix, then scale back with the original variances</span></span>
 <span><span class="va">fit_r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov2cor</a></span><span class="op">(</span><span class="va">V</span><span class="op">)</span>, <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"R"</span><span class="op">)</span></span>
@@ -162,7 +163,7 @@ checking for yours.</p>
 It bends a covariance matrix on its correlation scale and keeps the
 variances, so you don’t have to convert the matrix:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_h</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, method <span class="op">=</span> <span class="fu"><a href="../reference/method_higham.html">method_higham</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fit_h</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span><span class="va">V</span>, method <span class="op">=</span> <span class="fu"><a href="../reference/method_higham.html">method_higham</a></span><span class="op">(</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"V"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit_h</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 100 100 100 100 100</span></span>
@@ -339,7 +340,8 @@ iterations, and bending may not converge:</p>
 <code class="sourceCode R"><span><span class="va">fit_f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span></span>
 <span>  <span class="va">V</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  weights <span class="op">=</span> <span class="fu"><a href="../reference/weights_hadamard.html">weights_hadamard</a></span><span class="op">(</span>multipliers <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span>, scale <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  weights <span class="op">=</span> <span class="fu"><a href="../reference/weights_hadamard.html">weights_hadamard</a></span><span class="op">(</span>multipliers <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span>, scale <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"V"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">fit_f</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"converged"</span>, <span class="st">"iterations"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $converged</span></span>
@@ -364,7 +366,8 @@ units of one trait, say from kilograms to grams:</p>
 <span><span class="va">V_ok</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="../reference/bend.html">bend</a></span><span class="op">(</span></span>
 <span>  <span class="va">V</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="../reference/method_jorjani.html">method_jorjani</a></span><span class="op">(</span>eps <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span>,</span>
-<span>  control <span class="op">=</span> <span class="fu"><a href="../reference/bend_control.html">bend_control</a></span><span class="op">(</span>max_condition <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
+<span>  control <span class="op">=</span> <span class="fu"><a href="../reference/bend_control.html">bend_control</a></span><span class="op">(</span>max_condition <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"V"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1000</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">V_grams</span> <span class="op">&lt;-</span> <span class="va">D</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">V_ok</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">D</span></span>

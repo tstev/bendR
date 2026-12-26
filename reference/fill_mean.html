@@ -23,7 +23,8 @@ of trait groups."><meta property="og:image" content="https://tstev.github.io/ben
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/condition-number.html">Condition numbers</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/choices.html">Check how much your choices matter</a></li>
+    <li><a class="dropdown-item" href="../articles/condition-number.html">Condition numbers</a></li>
     <li><a class="dropdown-item" href="../articles/covariance-or-correlation.html">Covariance or correlation matrix?</a></li>
     <li><a class="dropdown-item" href="../articles/weighting.html">Weighting with standard errors</a></li>
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
@@ -102,9 +103,7 @@ from those bounds.</p>
 <span class="r-in"><span><span class="va">RG_gaps</span><span class="op">[</span><span class="st">"MAS"</span>, <span class="st">"MY305"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">RG_gaps</span><span class="op">[</span><span class="st">"MY305"</span>, <span class="st">"MAS"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The mean of all known correlations</span></span></span>
-<span class="r-in"><span><span class="va">filled</span> <span class="op">&lt;-</span> <span class="fu"><a href="fill_missing.html">fill_missing</a></span><span class="op">(</span><span class="va">RG_gaps</span>, fill <span class="op">=</span> <span class="fu">fill_mean</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Detected a correlation matrix (`type = "R"`).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `type` to skip the detection and this message.</span>
+<span class="r-in"><span><span class="va">filled</span> <span class="op">&lt;-</span> <span class="fu"><a href="fill_missing.html">fill_missing</a></span><span class="op">(</span><span class="va">RG_gaps</span>, fill <span class="op">=</span> <span class="fu">fill_mean</span><span class="op">(</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"R"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Filled 1 missing element with `fill_mean()`.</span>
 <span class="r-in"><span><span class="va">filled</span><span class="op">[</span><span class="st">"MAS"</span>, <span class="st">"MY305"</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.1872222</span>
@@ -112,16 +111,21 @@ from those bounds.</p>
 <span class="r-in"><span><span class="co"># The mean of the known correlations between disease and milk production</span></span></span>
 <span class="r-in"><span><span class="co"># traits</span></span></span>
 <span class="r-in"><span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">ren_traits</span><span class="op">$</span><span class="va">group</span>, <span class="va">ren_traits</span><span class="op">$</span><span class="va">trait</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">filled</span> <span class="op">&lt;-</span> <span class="fu"><a href="fill_missing.html">fill_missing</a></span><span class="op">(</span><span class="va">RG_gaps</span>, fill <span class="op">=</span> <span class="fu">fill_mean</span><span class="op">(</span>groups <span class="op">=</span> <span class="va">groups</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Detected a correlation matrix (`type = "R"`).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `type` to skip the detection and this message.</span>
+<span class="r-in"><span><span class="va">filled</span> <span class="op">&lt;-</span> <span class="fu"><a href="fill_missing.html">fill_missing</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">RG_gaps</span>,</span></span>
+<span class="r-in"><span>  fill <span class="op">=</span> <span class="fu">fill_mean</span><span class="op">(</span>groups <span class="op">=</span> <span class="va">groups</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  type <span class="op">=</span> <span class="st">"R"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Filled 1 missing element with `fill_mean(groups = groups)`.</span>
 <span class="r-in"><span><span class="va">filled</span><span class="op">[</span><span class="st">"MAS"</span>, <span class="st">"MY305"</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.05625</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span><span class="va">RG_gaps</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>, fill <span class="op">=</span> <span class="fu">fill_mean</span><span class="op">(</span>groups <span class="op">=</span> <span class="va">groups</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Detected a correlation matrix (`type = "R"`).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `type` to skip the detection and this message.</span>
+<span class="r-in"><span><span class="fu"><a href="bend.html">bend</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">RG_gaps</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  fill <span class="op">=</span> <span class="fu">fill_mean</span><span class="op">(</span>groups <span class="op">=</span> <span class="va">groups</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  type <span class="op">=</span> <span class="st">"R"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Filled 1 missing element with `fill_mean(groups = groups)`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;bend&gt;</span> 14x14 correlation matrix</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Positive-definite after 1 iteration</span>

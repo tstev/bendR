@@ -27,7 +27,8 @@ and a floor for the eigenvalues is a judgement."><meta property="og:image" conte
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/condition-number.html">Condition numbers</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/choices.html">Check how much your choices matter</a></li>
+    <li><a class="dropdown-item" href="../articles/condition-number.html">Condition numbers</a></li>
     <li><a class="dropdown-item" href="../articles/covariance-or-correlation.html">Covariance or correlation matrix?</a></li>
     <li><a class="dropdown-item" href="../articles/weighting.html">Weighting with standard errors</a></li>
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
@@ -70,7 +71,8 @@ and a floor for the eigenvalues is a judgement.</p>
 <span>  type <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  control <span class="op">=</span> <span class="fu"><a href="bend_control.html">bend_control</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  fill_mix <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  max_bends <span class="op">=</span> <span class="fl">250</span></span>
+<span>  max_bends <span class="op">=</span> <span class="fl">250</span>,</span>
+<span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -98,9 +100,10 @@ used when <code>mat</code> has missing elements.</p></dd>
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
 <dd><p><code>"V"</code> for a (co)variance matrix or <code>"R"</code> for a correlation
-matrix, which keeps its unit diagonal. <code>NULL</code>, the default, takes a matrix
-with a unit diagonal and no value outside [-1, 1] for a correlation
-matrix, and says so. Give <code>"R"</code> if some estimates are outside that range.</p></dd>
+matrix, which keeps its unit diagonal. <code>NULL</code>, the default, guesses the
+type from the diagonal: a matrix with a unit diagonal is a correlation
+matrix, and a message says so. Off-diagonal estimates outside [-1, 1]
+don't change the guess. Give <code>type</code> to skip the detection.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
@@ -117,6 +120,10 @@ different fill method of the list in <code>fill</code>. See "Missing elements".<
 <dd><p>The largest number of bends to run. With <code>fill_mix = TRUE</code>,
 the mixed fills are sampled when there are more. Otherwise
 <code>bend_sensitivity()</code> stops when the lists ask for more.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Must be empty.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -233,7 +240,8 @@ errors" in <a href="bendR-extending.html">bendR-extending</a> says what a method
 <span class="r-in"><span><span class="va">sens</span> <span class="op">&lt;-</span> <span class="fu">bend_sensitivity</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">V</span>,</span></span>
 <span class="r-in"><span>  method <span class="op">=</span> <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>none <span class="op">=</span> <span class="fu"><a href="weights_none.html">weights_none</a></span><span class="op">(</span><span class="op">)</span>, records <span class="op">=</span> <span class="fu"><a href="weights_hadamard.html">weights_hadamard</a></span><span class="op">(</span>n <span class="op">=</span> <span class="va">W</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>none <span class="op">=</span> <span class="fu"><a href="weights_none.html">weights_none</a></span><span class="op">(</span><span class="op">)</span>, records <span class="op">=</span> <span class="fu"><a href="weights_hadamard.html">weights_hadamard</a></span><span class="op">(</span>n <span class="op">=</span> <span class="va">W</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  type <span class="op">=</span> <span class="st">"V"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">sens</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;bend_sensitivity&gt;</span> 5x5 (co)variance matrix</span>
@@ -278,10 +286,9 @@ errors" in <a href="bendR-extending.html">bendR-extending</a> says what a method
 <span class="r-in"><span>    middle <span class="op">=</span> <span class="fu"><a href="fill_trio.html">fill_trio</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    lower <span class="op">=</span> <span class="fu"><a href="fill_trio.html">fill_trio</a></span><span class="op">(</span>at <span class="op">=</span> <span class="st">"lower"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    upper <span class="op">=</span> <span class="fu"><a href="fill_trio.html">fill_trio</a></span><span class="op">(</span>at <span class="op">=</span> <span class="st">"upper"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  type <span class="op">=</span> <span class="st">"R"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Detected a correlation matrix (`type = "R"`).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `type` to skip the detection and this message.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Filled 1 missing element with each of 3 fill methods.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;bend_sensitivity&gt;</span> 14x14 correlation matrix</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> 3 of 3 bends converged</span>
@@ -306,10 +313,9 @@ errors" in <a href="bendR-extending.html">bendR-extending</a> says what a method
 <span class="r-in"><span><span class="fu">bend_sensitivity</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">RG_gaps</span>,</span></span>
 <span class="r-in"><span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span>eps <span class="op">=</span> <span class="fl">1e-4</span><span class="op">)</span>, <span class="fu"><a href="method_jorjani.html">method_jorjani</a></span><span class="op">(</span>eps <span class="op">=</span> <span class="fl">1e-2</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>trio <span class="op">=</span> <span class="fu"><a href="fill_trio.html">fill_trio</a></span><span class="op">(</span><span class="op">)</span>, mean <span class="op">=</span> <span class="fu"><a href="fill_mean.html">fill_mean</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>trio <span class="op">=</span> <span class="fu"><a href="fill_trio.html">fill_trio</a></span><span class="op">(</span><span class="op">)</span>, mean <span class="op">=</span> <span class="fu"><a href="fill_mean.html">fill_mean</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  type <span class="op">=</span> <span class="st">"R"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Detected a correlation matrix (`type = "R"`).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Pass `type` to skip the detection and this message.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Filled 1 missing element with each of 2 fill methods.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;bend_sensitivity&gt;</span> 14x14 correlation matrix</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> 4 of 4 bends converged</span>

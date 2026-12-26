@@ -42,7 +42,8 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/condition-number.html">Condition numbers</a></li>
+<li><a class="dropdown-item" href="../articles/choices.html">Check how much your choices matter</a></li>
+    <li><a class="dropdown-item" href="../articles/condition-number.html">Condition numbers</a></li>
     <li><a class="dropdown-item" href="../articles/covariance-or-correlation.html">Covariance or correlation matrix?</a></li>
     <li><a class="dropdown-item" href="../articles/weighting.html">Weighting with standard errors</a></li>
     <li><a class="dropdown-item" href="../articles/extending-bendR.html">Extending bendR</a></li>
@@ -353,8 +354,8 @@ much each correlation depends on them:</p>
 <span><span class="co">#&gt; <span style="color: #555555;"># 86 more in `$range`</span></span></span>
 <span><span class="co">#&gt; <span style="color: #555555;"># `summary()` compares the bends, `plot()` draws the ranges</span></span></span></code></pre></div>
 <p>Most correlations hardly depend on the choice, but a few do, by up to
-the size of the largest change above. Report the choice you made, and
-why.</p>
+the widest range shown by <code><a href="../reference/bend_sensitivity.html">bend_sensitivity()</a></code>. Report the
+choice you made, and why.</p>
 </div>
 <div class="section level2">
 <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>

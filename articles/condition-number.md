@@ -32,7 +32,7 @@ illustrate bending:
 
 ``` r
 
-fit <- bend(V, method_jorjani())
+fit <- bend(V, method_jorjani(), type = "V")
 summary(fit)$condition
 #>  before   after 
 #>      NA 3994760
@@ -130,7 +130,8 @@ G0 <- as.matrix(bend(
   V,
   method = method_jorjani(eps = 0.8),
   weights = weights_hadamard(n = W),
-  control = bend_control(max_condition = 1000)
+  control = bend_control(max_condition = 1000),
+  type = "V"
 ))
 A <- matrix(c(1, 0.5, 0.5, 0.5, 1, 0.25, 0.5, 0.25, 1), nrow = 3)
 
@@ -238,12 +239,18 @@ The largest eigenvalue of `V` is about 400, so a limit of 1000 needs
 
 ``` r
 
-fit_default <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
+fit_default <- bend(
+  V,
+  method_jorjani(),
+  weights = weights_hadamard(n = W),
+  type = "V"
+)
 fit_limit <- bend(
   V,
   method = method_jorjani(eps = 0.8),
   weights = weights_hadamard(n = W),
-  control = bend_control(max_condition = 1000)
+  control = bend_control(max_condition = 1000),
+  type = "V"
 )
 
 rbind(
@@ -289,7 +296,8 @@ whose largest correlation is 0.95, a cap of 0.8 gives:
 fit_cap <- bend(
   V,
   method = method_jorjani(),
-  control = bend_control(max_correlation = 0.8)
+  control = bend_control(max_correlation = 0.8),
+  type = "V"
 )
 summary(fit_cap)$condition
 #>  before   after 
@@ -304,7 +312,8 @@ Use both limits when you need both:
 fit_both <- bend(
   V,
   method = method_jorjani(eps = 0.8),
-  control = bend_control(max_condition = 1000, max_correlation = 0.8)
+  control = bend_control(max_condition = 1000, max_correlation = 0.8),
+  type = "V"
 )
 summary(fit_both)$condition
 #>   before    after 

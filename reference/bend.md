@@ -18,7 +18,8 @@ bend(
   weights = weights_none(),
   fill = fill_none(),
   type = NULL,
-  control = bend_control()
+  control = bend_control(),
+  ...
 )
 ```
 
@@ -62,15 +63,19 @@ bend(
 - type:
 
   `"V"` for a (co)variance matrix or `"R"` for a correlation matrix,
-  which keeps its unit diagonal. `NULL`, the default, takes a matrix
-  with a unit diagonal and no value outside \[-1, 1\] for a correlation
-  matrix, and says so. Give `"R"` if some estimates are outside that
-  range.
+  which keeps its unit diagonal. `NULL`, the default, guesses the type
+  from the diagonal: a matrix with a unit diagonal is a correlation
+  matrix, and a message says so. Off-diagonal estimates outside \[-1,
+  1\] don't change the guess. Give `type` to skip the detection.
 
 - control:
 
   Iteration settings, created by
   [`bend_control()`](https://tstev.github.io/bendR/reference/bend_control.md).
+
+- ...:
+
+  Must be empty.
 
 ## Value
 
@@ -143,7 +148,7 @@ Other bending functions:
 
 ``` r
 # Unweighted bending
-bend(V, method_jorjani())
+bend(V, method_jorjani(), type = "V")
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 1 iteration
 #>   Method                      method_jorjani()
@@ -162,7 +167,12 @@ bend(V, method_jorjani())
 #> # `summary()` shows all changes, `plot()` draws them
 
 # Weighted bending with the number of records behind each element
-fit <- bend(V, method_jorjani(), weights = weights_hadamard(n = W))
+fit <- bend(
+  V,
+  method_jorjani(),
+  weights = weights_hadamard(n = W),
+  type = "V"
+)
 fit
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 428 iterations
@@ -208,9 +218,7 @@ summary(fit)
 #>   Spectral norm   23, the largest for a trait combination
 
 # Schaeffer's method on a correlation matrix
-bend(RG, method = method_schaeffer())
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+bend(RG, method = method_schaeffer(), type = "R")
 #> <bend> 14x14 correlation matrix
 #> ✔ Positive-definite after 1 iteration
 #>   Method                      method_schaeffer()
@@ -252,9 +260,7 @@ head(fit$trace)
 # A matrix with a missing element: choose how to fill it
 RG_gaps <- RG
 RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
-fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean())
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean(), type = "R")
 #> Filled 1 missing element with `fill_mean()`.
 fit$filled["MAS", "MY305"]
 #> [1] 0.1872222
@@ -263,7 +269,7 @@ fit$result["MAS", "MY305"]
 
 # Plot the input and the result side by side, and the change
 if (rlang::is_installed("ggplot2")) {
-  fit <- bend(V, method_jorjani())
+  fit <- bend(V, method_jorjani(), type = "V")
   plot(fit)
   plot(fit, type = "difference")
 }

@@ -95,7 +95,7 @@ Other bend methods:
 ## Examples
 
 ``` r
-bend(V, method = method_schaeffer())
+bend(V, method = method_schaeffer(), type = "V")
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 1 iteration
 #>   Method                      method_schaeffer()

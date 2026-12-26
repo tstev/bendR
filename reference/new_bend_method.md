@@ -25,6 +25,7 @@ new_bend_method(
   init = NULL,
   supports = NULL,
   weights = "any",
+  fixed = NULL,
   call = rlang::caller_call()
 )
 ```
@@ -71,6 +72,16 @@ new_bend_method(
   [`method_higham()`](https://tstev.github.io/bendR/reference/method_higham.md)
   does.
 
+- fixed:
+
+  `NULL`, or a function returning the off-diagonal elements that
+  [`bend()`](https://tstev.github.io/bendR/reference/bend.md) keeps
+  fixed, as a logical vector or matrix. It has the argument `state`, the
+  result of `init()`. A self-weighting method, which carries the
+  standard errors itself, uses it to say which elements have a standard
+  error of 0; see
+  [`method_weighted_nearest()`](https://tstev.github.io/bendR/reference/method_weighted_nearest.md).
+
 - call:
 
   The call shown in messages about the method and stored in the result
@@ -115,7 +126,7 @@ method_floor <- function(floor = 1e-6) {
   )
 }
 
-bend(V, method = method_floor())
+bend(V, method = method_floor(), type = "V")
 #> <bend> 5x5 (co)variance matrix
 #> ✔ Positive-definite after 1 iteration
 #>   Method                      method_floor()
@@ -146,9 +157,7 @@ method_clip <- function(floor = 1e-6) {
   )
 }
 
-bend(RG, method = method_clip())
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+bend(RG, method = method_clip(), type = "R")
 #> <bend> 14x14 correlation matrix
 #> ✔ Positive-definite after 1 iteration
 #>   Method                      method_clip()

@@ -28,7 +28,7 @@ matrix, and puts the original variances back with
 ``` r
 
 # 1. Bend the covariance matrix directly
-fit_v <- bend(V, method_jorjani())
+fit_v <- bend(V, method_jorjani(), type = "V")
 
 # 2. Bend its correlation matrix, then scale back with the original variances
 fit_r <- bend(stats::cov2cor(V), method_jorjani(), type = "R")
@@ -99,7 +99,7 @@ convert the matrix:
 
 ``` r
 
-fit_h <- bend(V, method = method_higham())
+fit_h <- bend(V, method = method_higham(), type = "V")
 
 round(diag(as.matrix(fit_h)), 2)
 #> [1] 100 100 100 100 100
@@ -255,7 +255,8 @@ iterations, and bending may not converge:
 fit_f <- bend(
   V,
   method = method_jorjani(),
-  weights = weights_hadamard(multipliers = 1 - diag(5), scale = FALSE)
+  weights = weights_hadamard(multipliers = 1 - diag(5), scale = FALSE),
+  type = "V"
 )
 fit_f[c("converged", "iterations")]
 #> $converged
@@ -285,7 +286,8 @@ condition_number <- function(x) {
 V_ok <- as.matrix(bend(
   V,
   method = method_jorjani(eps = 0.8),
-  control = bend_control(max_condition = 1000)
+  control = bend_control(max_condition = 1000),
+  type = "V"
 ))
 D <- diag(c(1, 1, 1, 1, 1000))
 V_grams <- D %*% V_ok %*% D

@@ -11,19 +11,19 @@ through its correlation matrix, see
 ## Usage
 
 ``` r
-cor2cov(R, var)
+cor2cov(mat, var)
 ```
 
 ## Arguments
 
-- R:
+- mat:
 
   A numeric correlation matrix.
 
 - var:
 
   A numeric vector with the variance of each trait, in the same order as
-  the rows of `R`.
+  the rows of `mat`.
 
 ## Value
 

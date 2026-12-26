@@ -29,8 +29,7 @@ print(x, digits = 3, n = 20, ...)
 
 - ...:
 
-  Must be empty for [`summary()`](https://rdrr.io/r/base/summary.html),
-  and isn't used by [`print()`](https://rdrr.io/r/base/print.html).
+  Must be empty.
 
 - x:
 

@@ -27,10 +27,10 @@ fill_missing(mat, fill, type = NULL)
 - type:
 
   `"V"` for a (co)variance matrix or `"R"` for a correlation matrix,
-  which keeps its unit diagonal. `NULL`, the default, takes a matrix
-  with a unit diagonal and no value outside \[-1, 1\] for a correlation
-  matrix, and says so. Give `"R"` if some estimates are outside that
-  range.
+  which keeps its unit diagonal. `NULL`, the default, guesses the type
+  from the diagonal: a matrix with a unit diagonal is a correlation
+  matrix, and a message says so. Off-diagonal estimates outside \[-1,
+  1\] don't change the guess. Give `type` to skip the detection.
 
 ## Value
 
@@ -117,9 +117,7 @@ Other bending functions:
 RG_gaps <- RG
 RG_gaps["MAS", "MY305"] <- RG_gaps["MY305", "MAS"] <- NA
 
-filled <- fill_missing(RG_gaps, fill = fill_mean())
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+filled <- fill_missing(RG_gaps, fill = fill_mean(), type = "R")
 #> Filled 1 missing element with `fill_mean()`.
 filled["MAS", "MY305"]
 #> [1] 0.1872222
@@ -132,9 +130,7 @@ which(attr(filled, "missing"), arr.ind = TRUE)
 
 # Bend the matrix with its missing elements, so that `bend()` knows which
 # elements were filled
-fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean())
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+fit <- bend(RG_gaps, method_jorjani(), fill = fill_mean(), type = "R")
 #> Filled 1 missing element with `fill_mean()`.
 fit$filled["MAS", "MY305"]
 #> [1] 0.1872222
@@ -143,9 +139,7 @@ fit$result["MAS", "MY305"]
 
 # Change a filled value by hand before bending
 filled["MAS", "MY305"] <- filled["MY305", "MAS"] <- 0.1
-bend(RG_gaps, method_jorjani(), fill = fill_value(filled))
-#> Detected a correlation matrix (`type = "R"`).
-#> ℹ Pass `type` to skip the detection and this message.
+bend(RG_gaps, method_jorjani(), fill = fill_value(filled), type = "R")
 #> Filled 1 missing element with `fill_value(filled)`.
 #> <bend> 14x14 correlation matrix
 #> ✔ Positive-definite after 1 iteration
