@@ -5,7 +5,7 @@
   * macOS, R release
   * Windows, R release
   * Ubuntu, R devel, R release and R oldrel-1
-* win-builder, R release
+* win-builder, R devel and R release
 
 ## R CMD check results
 
