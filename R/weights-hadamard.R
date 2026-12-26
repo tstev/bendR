@@ -129,10 +129,7 @@ weights_hadamard <- function(
   # `NA` is accepted at the filled elements, which are only known in `init()`
   check_symmetric_matrix(x, allow_na = TRUE, arg = arg)
   check_numeric(x, allow_na = TRUE, arg = arg)
-
-  if (any(x < 0, na.rm = TRUE)) {
-    cli::cli_abort("{.arg {arg}} can't contain negative values.")
-  }
+  check_non_negative(x, arg = arg)
 
   values <- switch(arg, multipliers = x, n = 1 / x, se = x^2)
 

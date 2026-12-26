@@ -4,6 +4,13 @@ eigenvalues <- function(x) {
   eigen(x, symmetric = TRUE, only.values = TRUE)$values
 }
 
+# the matrix of `x` with its eigenvalues floored at `floor`, as a bend method
+# that floors and reconstructs does; see reconstruct()
+floor_eigenvalues <- function(x, floor) {
+  eig <- eigen(x, symmetric = TRUE)
+  reconstruct(eig, pmax(eig$values, floor))
+}
+
 # largest / smallest eigenvalue; NA when the matrix isn't positive-definite
 condition_number <- function(values) {
   ev_min <- min(values)

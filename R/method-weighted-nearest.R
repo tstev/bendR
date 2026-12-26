@@ -144,9 +144,7 @@ method_weighted_nearest <- function(se, eps = 1e-4, conv_tol = 1e-8) {
   rlang::check_required(se)
   check_symmetric_matrix(se, allow_na = TRUE)
   check_numeric(se, allow_na = TRUE)
-  if (any(se < 0, na.rm = TRUE)) {
-    cli::cli_abort("{.arg se} can't contain negative values.")
-  }
+  check_non_negative(se)
   check_fraction(eps)
   check_fraction(conv_tol, allow_one = TRUE)
 
@@ -209,11 +207,6 @@ weighted_nearest_init <- function(mat, type, missing, se, eps) {
     rho = 1,
     iteration = 0L
   )
-}
-
-floor_eigenvalues <- function(x, eps) {
-  eig <- eigen(x, symmetric = TRUE)
-  reconstruct(eig, pmax(eig$values, eps))
 }
 
 # One iteration of the algorithm, with the over-relaxation (section 3.4.3) and

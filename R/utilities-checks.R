@@ -81,6 +81,18 @@ check_fraction <- function(
   )
 }
 
+# a matrix or vector with no negative values, e.g. standard errors or weights
+check_non_negative <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (any(x < 0, na.rm = TRUE)) {
+    cli::cli_abort("{.arg {arg}} can't contain negative values.", call = call)
+  }
+  invisible(NULL)
+}
+
 # the variances on the diagonal, for what is done on the correlation scale.
 # `problem` says what can't be done without them
 check_positive_variances <- function(

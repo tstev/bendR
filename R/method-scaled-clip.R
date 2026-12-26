@@ -88,8 +88,7 @@ method_scaled_clip <- function(eps = 1e-3) {
   new_bend_method(
     init = function(mat) scaled_clip_floor(mat, eps),
     step = function(mat, state) {
-      eig <- eigen(mat, symmetric = TRUE)
-      list(target = reconstruct(eig, pmax(eig$values, state)), state = state)
+      list(target = floor_eigenvalues(mat, state), state = state)
     }
   )
 }

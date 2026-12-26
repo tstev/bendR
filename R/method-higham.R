@@ -125,8 +125,7 @@ higham_step <- function(mat, state, eps, conv_tol) {
   y <- if (is.null(sd)) mat else mat / outer(sd, sd)
 
   r <- y - state$correction
-  eig <- eigen(r, symmetric = TRUE)
-  x <- reconstruct(eig, pmax(eig$values, eps))
+  x <- floor_eigenvalues(r, eps)
   state$correction <- x - r
   diag(x) <- 1
 
