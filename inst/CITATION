@@ -3,7 +3,7 @@ bibentry(
   title = sprintf("{%s}: %s", meta$Package, meta$Title),
   author = eval(parse(text = meta$`Authors@R`)),
   # the year of the first release; update it when releasing
-  year = "2026",
+  year = "2027",
   note = sprintf("R package version %s", meta$Version),
   url = sub(",.*", "", meta$URL)
 )

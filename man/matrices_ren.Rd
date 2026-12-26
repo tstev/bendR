@@ -31,6 +31,11 @@ for binary traits, scores and counts), \code{heritability} and
 }
 \source{
 \insertRef{ren2024}{bendR}
+
+The article is published under the
+\href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 licence}.
+The estimates and standard errors in its Table 2 were split into separate
+matrices, and the values were not changed.
 }
 \usage{
 RG

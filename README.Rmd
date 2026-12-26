@@ -14,7 +14,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-# bendR <a href="https://tstev.github.io/bendR"><img src="man/figures/logo.png" align="right" height="138" alt="bendR website" /></a>
+# bendR <a href="https://tstev.github.io/bendR/"><img src="man/figures/logo.png" align="right" height="138" alt="bendR website" /></a>
 
 <!-- badges: start -->
 
@@ -43,7 +43,13 @@ methods, and their help pages explain how each one works.
 
 ## Installation
 
-You can install the development version of bendR from
+You can install the released version of bendR from CRAN with:
+
+``` r
+install.packages("bendR")
+```
+
+Or install the development version from
 [GitHub](https://github.com/tstev/bendR) with:
 
 ``` r
