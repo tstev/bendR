@@ -35,7 +35,11 @@
 #' # The mean of the known correlations between disease and milk production
 #' # traits
 #' groups <- stats::setNames(ren_traits$group, ren_traits$trait)
-#' filled <- fill_missing(RG_gaps, fill = fill_mean(groups = groups), type = "R")
+#' filled <- fill_missing(
+#'   RG_gaps,
+#'   fill = fill_mean(groups = groups),
+#'   type = "R"
+#' )
 #' filled["MAS", "MY305"]
 #'
 #' bend(

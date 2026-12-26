@@ -226,7 +226,7 @@ bend_sensitivity(
 ```
 
 Most correlations hardly depend on the choice, but a few do, by up to the
-size of the largest change above. Report the choice you made, and why.
+widest range shown by `bend_sensitivity()`. Report the choice you made, and why.
 
 ## Summary
 

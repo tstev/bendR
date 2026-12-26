@@ -78,7 +78,11 @@ filled <- fill_missing(RG_gaps, fill = fill_trio(), type = "R")
 filled["MAS", "MY305"]
 
 # The two ends of the interval
-fill_missing(RG_gaps, fill = fill_trio(at = "lower"), type = "R")["MAS", "MY305"]
+fill_missing(
+  RG_gaps,
+  fill = fill_trio(at = "lower"),
+  type = "R"
+)["MAS", "MY305"]
 fill_missing(RG_gaps, fill = fill_upper(), type = "R")["MAS", "MY305"]
 
 bend(RG_gaps, method_jorjani(), fill = fill_trio(), type = "R")
