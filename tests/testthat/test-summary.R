@@ -38,7 +38,9 @@ test_that("summary() compares the result to the input", {
   expect_equal(s$correlation$aad, mean(abs(r_change)))
   expect_equal(s$correlation$rmsd, sqrt(mean(r_change^2)))
   expect_equal(s$correlation$max_change, max(abs(r_change)))
+})
 
+test_that("summary() has no correlation scale for a correlation matrix", {
   # correlation matrices: no correlation scale
   expect_null(
     summary(
@@ -46,10 +48,19 @@ test_that("summary() compares the result to the input", {
     )$correlation
   )
 
-  # locations use dimnames when present
+  # nor without positive variances
+  negative <- V
+  diag(negative)[1] <- -1
+  expect_null(
+    summary(bend(negative, method_jorjani(), control = no_trace))$correlation
+  )
+})
+
+test_that("summary() reports the locations with dimnames or by position", {
   named <- V
   dimnames(named) <- list(paste0("t", 1:5), paste0("t", 1:5))
   s <- summary(bend(named, method_jorjani(), control = no_trace))
+
   expect_equal(c(s$deviation$row, s$deviation$col), c("t2", "t2"))
   expect_equal(c(s$correlation$row, s$correlation$col), c("t2", "t4"))
   expect_equal(
@@ -58,13 +69,6 @@ test_that("summary() compares the result to the input", {
       "col"
     )],
     list(row = 2L, col = 2L)
-  )
-
-  # no correlation scale without positive variances
-  negative <- V
-  diag(negative)[1] <- -1
-  expect_null(
-    summary(bend(negative, method_jorjani(), control = no_trace))$correlation
   )
 })
 

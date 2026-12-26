@@ -32,7 +32,7 @@
       i 2 elements are kept fixed, which can make a positive-definite result impossible.
       i The median multiplier is 8.4e-06 times the largest, so most elements barely move. One very large weight may dominate the scaling; see `weights_hadamard()`.
 
-# max_condition keeps bending until the matrix is well-conditioned
+# a method that stops changing the matrix stays above max_condition
 
     Code
       schaeffer <- bend(V, method = method_schaeffer(), control = bend_control(

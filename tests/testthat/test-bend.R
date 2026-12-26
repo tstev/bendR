@@ -375,6 +375,12 @@ test_that("max_condition keeps bending until the matrix is well-conditioned", {
   expect_true(weighted$converged)
   expect_gt(weighted$iterations, pd_only$iterations)
   expect_lte(condition(weighted), 1e3)
+})
+
+test_that("a method that stops changing the matrix stays above max_condition", {
+  condition <- function(fit) {
+    max(fit$eigenvalues$after) / min(fit$eigenvalues$after)
+  }
 
   # Schaeffer's method stops changing the matrix once it is PD
   expect_snapshot(
@@ -389,14 +395,16 @@ test_that("max_condition keeps bending until the matrix is well-conditioned", {
   expect_true(is_pd(schaeffer$result))
   expect_lt(schaeffer$iterations, 5L)
   expect_gt(condition(schaeffer), 100)
+})
 
-  # input that already meets both conditions is returned unchanged
+test_that("input that already meets the limits is returned unchanged", {
   pd <- pd_cov_matrix()
   fit <- bend(
     pd,
     method_jorjani(),
     control = bend_control(max_condition = 100, trace = FALSE)
   )
+
   expect_equal(fit$iterations, 0L)
   expect_equal(fit$result, pd)
 })
@@ -852,6 +860,9 @@ test_that("a stack overflow inside a user-supplied function names the method", {
 })
 
 test_that("names for error messages are only formatted when an error occurs", {
+  # plugin_name() formats "`step()` of the bend method" for an error, which is
+  # too slow to do in every iteration. It must run only when an error occurs,
+  # so a successful bend() never calls it; this guards that speed-up.
   local_mocked_bindings(plugin_name = function(...) stop("name was formatted"))
 
   expect_no_error(
