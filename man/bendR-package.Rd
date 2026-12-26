@@ -8,7 +8,7 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Turns covariance and correlation matrices that are not positive-definite into ones that are, while keeping them close to the original. This is known as "bending". Such matrices often arise when their elements are estimated in separate analyses, for example for genetic evaluations in animal and plant breeding. Elements can be weighted by their precision, as in Jorjani et al. (2003) \doi{10.3168/jds.S0022-0302(03)73646-7}, and missing elements can be filled.
+Turns covariance and correlation matrices that are not positive-definite into ones that are, while keeping them close to the original. This is known as bending. Such matrices often arise when their elements are estimated in separate analyses, as is common in genetic evaluations in animal and plant breeding. The methods include those of Jorjani et al. (2003) \doi{10.3168/jds.S0022-0302(03)73646-7} and Higham (2002) \doi{10.1093/imanum/22.3.329}. Elements can be weighted by their precision, and missing elements can be filled before bending.
 }
 \section{Glossary}{
 

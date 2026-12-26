@@ -58,6 +58,11 @@ NULL
 #' @source
 #' \insertRef{ren2024}{bendR}
 #'
+#' The article is published under the
+#' [Creative Commons Attribution 4.0 licence](https://creativecommons.org/licenses/by/4.0/).
+#' The estimates and standard errors in its Table 2 were split into separate
+#' matrices, and the values were not changed.
+#'
 #' @examples
 #' is_pd(RG)
 #' ren_traits[, c("trait", "name", "heritability")]
