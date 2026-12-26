@@ -266,6 +266,24 @@ test_that("self-weighting methods work with weights_none()", {
   expect_gt(fit$iterations, 1L)
 })
 
+test_that("a method declares elements as fixed with `fixed`", {
+  fixed <- matrix(FALSE, 5, 5)
+  fixed[1, 2] <- fixed[2, 1] <- TRUE
+  method <- new_bend_method(
+    init = \(mat) fixed,
+    step = function(mat, state) {
+      eig <- eigen(mat, symmetric = TRUE)
+      list(target = reconstruct(eig, pmax(eig$values, 1e-3)), state = state)
+    },
+    fixed = \(state) state
+  )
+
+  fit <- bend(V, method = method, control = no_trace)
+
+  expect_identical(fit$fixed, fixed)
+  expect_equal(summary(fit)$fixed, 1L)
+})
+
 test_that("methods created in a loop keep their own arguments", {
   methods <- list()
   for (eps in c(1e-3, 0.5)) {
@@ -342,6 +360,7 @@ test_that("user-supplied functions are checked when methods are created", {
     new_bend_method(step = \(x) x)
     new_bend_method(step = \(mat, type, state, extra) mat)
     new_bend_method(step = \(...) NULL, init = \(x) NULL)
+    new_bend_method(step = \(mat) NULL, fixed = \(x) x)
   })
 
   # `...` satisfies the required arguments

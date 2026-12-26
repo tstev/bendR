@@ -105,4 +105,12 @@
       ! `init` must be a function that `bend()` can call.
       x It requires the argument `x`, which `bend()` doesn't supply.
       i It can have `mat`, `type`, and `missing`.
+    Code
+      new_bend_method(step = function(mat) NULL, fixed = function(x) x)
+    Condition <rlang_error>
+      Error in `new_bend_method()`:
+      ! `fixed` must be a function that `bend()` can call.
+      x It lacks the argument `state`.
+      x It requires the argument `x`, which `bend()` doesn't supply.
+      i It must have `state`.
 

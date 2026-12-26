@@ -5,7 +5,18 @@
 # none, and what they are fixed `by`. They aren't known with a custom `update()`
 find_fixed <- function(method, state, multipliers, mat) {
   by_method <- !is.null(method$fixed)
-  elements <- if (by_method) method$fixed(state) else multipliers == 0
+  elements <- if (by_method) {
+    call_plugin(
+      method$fixed,
+      "fixed",
+      method$fixed_args,
+      list(state = state),
+      "Can't find the fixed elements of the bend method.",
+      method$call
+    )
+  } else {
+    multipliers == 0
+  }
 
   if (length(elements) > 0L) {
     elements <- matrix(elements, nrow = nrow(mat), ncol = ncol(mat))

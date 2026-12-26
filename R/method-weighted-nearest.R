@@ -157,10 +157,10 @@ method_weighted_nearest <- function(se, eps = 1e-4, conv_tol = 1e-8) {
     step = function(mat, state) {
       weighted_nearest_step(mat, state, eps, conv_tol)
     },
-    weights = "none"
+    weights = "none",
+    # the standard errors keep elements fixed, as a weight method would
+    fixed = \(state) state$fixed
   )
-  # tells `bend()` which elements the standard errors keep fixed
-  method$fixed <- \(state) state$fixed
   method
 }
 
